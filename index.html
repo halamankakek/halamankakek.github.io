@@ -7,343 +7,382 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b;font-size:14px;padding-bottom:84px}
-header{text-align:center;padding:14px 12px 4px}
-.logo{width:190px;max-width:60vw;display:block;margin:auto}
-header p{margin:2px 0 0;font-size:12px;color:#8a9682}
-.wrap{max-width:560px;margin:auto;padding:10px 12px 24px}
-.judul{font-family:'Fraunces',serif;font-size:17px;letter-spacing:1px;margin:16px 0 10px}
-.grid{display:flex;flex-direction:column;gap:10px}
-.kat{background:#fff;border:1.5px solid #dfe5d4;border-radius:18px;padding:16px;box-shadow:0 5px 0 #dfe5d4,0 8px 16px rgba(36,56,43,.10);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;-webkit-tap-highlight-color:transparent;user-select:none;display:flex;align-items:center;gap:14px;text-align:left}
-.kat:hover{transform:translateY(-2px);box-shadow:0 7px 0 #dfe5d4,0 12px 20px rgba(36,56,43,.12)}
-.kat:active{transform:translateY(4px) scale(.99);box-shadow:0 1px 0 #dfe5d4,0 3px 8px rgba(36,56,43,.10);background:#f2f5ec}
-.kat .ikon{font-size:30px;background:#f2f5ec;width:58px;height:58px;min-width:58px;border-radius:16px;display:flex;align-items:center;justify-content:center}
-.kat .teks{flex:1}
-.kat b{font-size:16px;letter-spacing:.5px}
-.kat small{display:block;color:#9aa593;margin-top:3px;font-size:12px}
-.kat .panah{color:#b7c2a8;font-size:22px;font-weight:700}
-.kembali{border:0;background:#eef2e6;color:#24382b;font-weight:700;padding:9px 15px;border-radius:999px;cursor:pointer;font-family:inherit;margin-top:12px}
-h2{font-family:'Fraunces',serif;font-size:19px;letter-spacing:1px;margin:14px 0 10px;display:flex;align-items:center;gap:7px}
-h2 .ikon{background:#eef2e6;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
-.kartu{background:#fff;border:1px solid #eef0e6;border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 6px rgba(36,56,43,.06);display:flex;align-items:center;gap:11px}
-.ikon-menu{font-size:24px;background:#f2f5ec;width:44px;height:44px;min-width:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
-.info{flex:1;min-width:0}
-.nama{font-weight:700;font-size:14px}
-.desc{font-size:11px;color:#9aa593;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.harga{color:#5f7355;font-weight:700;font-size:13px}
-.badge{display:inline-block;background:#eef2e6;color:#5f7355;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:5px;vertical-align:middle}
-.qty{display:flex;align-items:center;gap:7px}
-.qty button{width:28px;height:28px;border-radius:50%;border:1px solid #24382b;background:#fff;color:#24382b;font-size:16px;font-weight:700;cursor:pointer;line-height:1}
-.qty button.tambah{background:#24382b;color:#fff}
-.qty span{min-width:16px;text-align:center;font-weight:700}
-.btn-pilih{border:0;background:#24382b;color:#fff;font-weight:700;padding:9px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px}
-.btn-habis{border:0;background:#eef0e6;color:#9aa593;font-weight:700;padding:9px 14px;border-radius:999px;font-family:inherit;font-size:12px}
-#loading{text-align:center;color:#8a9682;padding:36px 0}
-#bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:536px;margin:auto;background:#24382b;color:#fff;border-radius:16px;padding:13px 16px;display:none;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(36,56,43,.35);cursor:pointer;z-index:5}
-#bar b{font-size:15px}
-#bar small{display:block;opacity:.75;font-size:11px}
-#bar .pesan{background:#fff;color:#24382b;font-weight:700;padding:9px 16px;border-radius:999px}
-.overlay{position:fixed;inset:0;background:rgba(36,56,43,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
-.sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px 26px;max-height:92vh;overflow:auto}
-.sheet h3{font-family:'Fraunces',serif;margin:0 0 14px;font-size:20px}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b;font-size:14px}
+.wrap{max-width:560px;margin:auto;padding:18px 14px 110px}
+h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px}
+.sub{color:#8a9682;font-size:12px;margin-bottom:16px}
+input,textarea,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
 label{font-size:12px;font-weight:700;color:#5f7355}
-input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fbfaf5}
-.ringkasan{background:#f2f5ec;border-radius:12px;padding:12px;margin-bottom:14px;font-size:13px}
-.ringkasan div{display:flex;justify-content:space-between;padding:3px 0}
-.ringkasan .total{border-top:1px dashed #c9d4bb;margin-top:7px;padding-top:9px;font-weight:700;font-size:15px}
-.btn{width:100%;padding:14px;border:0;border-radius:13px;background:#24382b;color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
-.btn-batal{width:100%;padding:11px;border:0;background:none;color:#8a9682;font-weight:700;cursor:pointer;font-family:inherit}
-.btn-batal-pesanan{width:100%;padding:12px;border:1.5px solid #e3b7b7;background:#fff5f5;color:#b23a3a;font-weight:700;border-radius:13px;cursor:pointer;font-family:inherit;margin-top:2px}
-.btn:active,.kembali:active,.qty button:active,.btn-pilih:active,.btn-batal-pesanan:active{transform:scale(.96)}
-.btn,.kembali,.qty button,.btn-pilih,.btn-batal-pesanan{transition:transform .1s ease;-webkit-tap-highlight-color:transparent}
-#bayarInfo{color:#5f7355;margin:0 0 6px}
-#bayarTotal{font-family:'Fraunces',serif;font-size:32px;margin:8px 0}
-#bayarQR{width:260px;max-width:80vw;border-radius:16px;border:1px solid #eef0e6;display:none;margin:6px auto}
-#bayarKet{color:#8a9682;font-size:12px;line-height:1.6}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.btn-batal{width:100%;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.kembali{border:0;background:#eef2e6;color:#24382b;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;font-family:inherit;margin-bottom:12px;text-decoration:none;display:inline-block}
+.grid{display:flex;flex-direction:column;gap:10px}
+.kat{background:#fff;border:1.5px solid #dfe5d4;border-radius:16px;padding:14px;box-shadow:0 4px 0 #dfe5d4;cursor:pointer;display:flex;align-items:center;gap:13px;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .12s ease,box-shadow .12s ease}
+.kat:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 #dfe5d4}
+.kat .ikon{font-size:26px;background:#f2f5ec;width:52px;height:52px;min-width:52px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.kat .teks{flex:1}
+.kat b{font-size:15px;letter-spacing:.5px}
+.kat small{display:block;color:#9aa593;margin-top:2px;font-size:11px}
+.kat .panah{color:#b7c2a8;font-size:22px;font-weight:700}
+.item{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #eef0e6;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
+.item.habis{opacity:.5}
+.item .ikon{font-size:24px;background:#f2f5ec;width:48px;height:48px;min-width:48px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.item .info{flex:1;min-width:0}
+.item small{color:#9aa593;display:block;margin-top:2px;line-height:1.4}
+.harga{font-weight:700;color:#5f7355;margin-top:4px}
+.badge{display:inline-block;background:#fdf0d5;color:#92600a;font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:5px;vertical-align:middle}
+.label-habis{display:inline-block;background:#fdecec;color:#c0392b;font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:5px;vertical-align:middle}
+.tambah{width:38px;height:38px;min-width:38px;border:0;border-radius:50%;background:#24382b;color:#fff;font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.btn-habis{border:0;background:#f0f0f0;color:#999;font-weight:700;padding:9px 12px;border-radius:999px;font-family:inherit;font-size:12px;cursor:not-allowed}
+#bar{display:none;position:fixed;left:14px;right:14px;bottom:16px;max-width:532px;margin:auto;background:#24382b;color:#fff;border-radius:16px;padding:15px 18px;cursor:pointer;box-shadow:0 10px 24px rgba(36,56,43,.3);z-index:50}
+#bar .dalam{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.modal{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:99;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:20px 18px 26px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.sheet .kecil{color:#8a9682;font-size:12px;margin-bottom:14px}
+.pilihan{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.pilihan button{padding:10px 14px;border:1.5px solid #dfe5d4;border-radius:999px;background:#fbfaf5;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+.pilihan button.aktif{background:#24382b;color:#fff;border-color:#24382b}
+.pilihan button:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
+.barisKeranjang .info{flex:1}
+.barisKeranjang small{color:#9aa593}
+.qty{display:flex;align-items:center;gap:9px}
+.qty button{width:30px;height:30px;border:0;border-radius:50%;background:#eef2e6;color:#24382b;font-size:17px;font-weight:700;cursor:pointer;line-height:1}
+.totalBaris{display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding:13px 0}
+.metode{display:flex;gap:8px;margin:6px 0 14px}
+.metode button{flex:1;padding:12px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fbfaf5;font-weight:700;cursor:pointer;font-family:inherit}
+.metode button.aktif{background:#24382b;color:#fff;border-color:#24382b}
+#qrisImg{width:100%;max-width:320px;display:block;margin:10px auto;border-radius:14px}
+.statusBox{text-align:center;padding:18px 6px}
+.statusBox .besar{font-size:44px}
+.kosong{text-align:center;color:#8a9682;padding:40px 0}
+.btn,.btn-batal,.kembali,.tambah,.pilihan button,.metode button{
+  transition:transform .1s ease,box-shadow .1s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active,.btn-batal:active,.kembali:active,.tambah:active,.pilihan button:active,.metode button:active{
+  transform:scale(.94);
+}
+.btn-batal:active,#bar:active{transform:scale(.97)}
+.qty button{
+  transition:transform .1s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.qty button:active{transform:scale(.88)}
 </style>
 </head>
 <body>
-<a id="tombolAdmin" href="admin.html" style="display:none;position:fixed;top:12px;left:12px;z-index:999;background:#24382b;color:#fff;font-weight:700;padding:9px 16px;border-radius:999px;text-decoration:none;font-size:13px;font-family:Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.2)">← Admin</a>
-<script>
-if(new URLSearchParams(location.search).get("dari") === "admin"){
-  document.getElementById("tombolAdmin").style.display = "inline-block";
-}
-</script>
-<header>
-  <img class="logo" src="logo.jpg" alt="Halaman Kakek Coffee">
-  <p>Pesan dari meja kamu, kami antar ke mejamu</p>
-</header>
-
 <div class="wrap">
-  <div id="loading">Memuat menu...</div>
-  <div id="konten"></div>
+  <a id="btnAdmin" class="kembali" href="admin.html" style="display:none">← Admin</a>
+  <h1>🌿 Halaman Kakek</h1>
+  <p class="sub">Coffee · Pilih kategori, pesan dari mejamu</p>
+  <div id="daftar">Memuat menu...</div>
 </div>
 
-<div id="bar" onclick="bukaCheckout()">
-  <div><small id="barItem">0 item</small><b id="barTotal">Rp0</b></div>
-  <div class="pesan">Pesan →</div>
+<div id="bar" onclick="bukaKeranjang()">
+  <div class="dalam"><span id="barItem">0 item</span><span id="barTotal">Rp0</span><span>Lihat Keranjang ›</span></div>
 </div>
 
-<div class="overlay" id="overlayVarian" style="z-index:15">
+<div class="modal" id="modalSub">
   <div class="sheet">
-    <h3 id="varianJudul">Pilih</h3>
-    <div id="blokJenis">
-      <label id="labelJenis">Pilih jenis</label>
-      <select id="varianJenis"></select>
-    </div>
-    <label id="labelPilihan">Pilih suhu</label>
-    <select id="varianPilihan" onchange="updateHargaVarian()"></select>
-    <label>Jumlah</label>
-    <input id="varianQty" type="number" value="1" min="1">
-    <button class="btn" id="btnVarian" onclick="tambahVarian()">Tambah</button>
-    <button class="btn-batal" onclick="tutupVarian()">Batal</button>
+    <h3 id="subJudul"></h3>
+    <p class="kecil" id="subDesc"></p>
+    <div id="subIsi"></div>
+    <button class="btn" id="btnMasukKeranjang" onclick="masukKeranjang()">Masukkan Keranjang</button>
+    <button class="btn-batal" onclick="tutup('modalSub')">Batal</button>
   </div>
 </div>
 
-<div class="overlay" id="overlay">
+<div class="modal" id="modalKeranjang">
   <div class="sheet">
-    <h3>Checkout</h3>
-    <div class="ringkasan" id="ringkasan"></div>
-    <label>Nama kamu</label>
-    <input id="nama" placeholder="Contoh: Budi">
-    <label>Nomor meja</label>
-    <input id="meja" type="number" placeholder="Contoh: 5">
-    <label>Metode bayar</label>
-    <select id="metode">
-      <option>QRIS</option>
-      <option>Tunai di kasir</option>
-    </select>
+    <h3>🧺 Keranjang</h3>
+    <p class="kecil">Cek lagi pesananmu sebelum dikirim</p>
+    <div id="isiKeranjang"></div>
+    <div class="totalBaris"><span>Total</span><span id="totalKeranjang">Rp0</span></div>
+    <label>Nama</label>
+    <input id="nama" placeholder="Nama kamu">
+    <label>Nomor Meja</label>
+    <input id="meja" inputmode="numeric" placeholder="Contoh: 5">
     <label>Catatan (boleh kosong)</label>
-    <textarea id="catatan" rows="2" placeholder="Contoh: es kopi susunya less sugar"></textarea>
-    <button class="btn" id="btnKirim" onclick="kirim()">Kirim Pesanan</button>
-    <button class="btn-batal" onclick="tutup()">Kembali pilih menu</button>
-    <button class="btn-batal-pesanan" onclick="batalkanPesanan()">🗑 Batalkan Pesanan</button>
+    <textarea id="catatan" rows="2" placeholder="Contoh: gula sedikit"></textarea>
+    <label>Metode Bayar</label>
+    <div class="metode">
+      <button id="metodeTunai" class="aktif" onclick="pilihMetode('Tunai')">💵 Tunai</button>
+      <button id="metodeQris" onclick="pilihMetode('QRIS')">📱 QRIS</button>
+    </div>
+    <button class="btn" id="btnKirim" onclick="kirimPesanan()">Kirim Pesanan</button>
+    <button class="btn-batal" onclick="tutup('modalKeranjang')">Kembali</button>
   </div>
 </div>
 
-<div class="overlay" id="overlayBayar" style="z-index:20">
-  <div class="sheet" style="text-align:center">
-    <h3 id="bayarJudul">Pembayaran</h3>
-    <p id="bayarInfo"></p>
-    <div id="bayarTotal"></div>
-    <img id="bayarQR" src="qris.jpeg" alt="QRIS Halaman Kakek">
-    <p id="bayarKet"></p>
-    <button class="btn" id="btnSelesaiBayar" onclick="selesaiBayar()">✅ Sudah Bayar / Selesai</button>
+<div class="modal" id="modalQris">
+  <div class="sheet">
+    <h3>📱 Bayar QRIS</h3>
+    <p class="kecil">Scan, bayar sesuai total, lalu tekan Sudah Bayar</p>
+    <div class="totalBaris"><span>Total Bayar</span><span id="qrisTotal">Rp0</span></div>
+    <img id="qrisImg" src="qris.jpg" alt="QRIS Halaman Kakek">
+    <button class="btn" onclick="sudahBayarQris()">✅ Sudah Bayar</button>
+    <button class="btn-batal" onclick="tutup('modalQris');bukaStatus()">Bayar Nanti</button>
+  </div>
+</div>
+
+<div class="modal" id="modalStatus">
+  <div class="sheet">
+    <div class="statusBox">
+      <div class="besar" id="statusIkon">⏳</div>
+      <h3 id="statusJudul">Pesanan Terkirim</h3>
+      <p class="kecil" id="statusTeks"></p>
+      <div id="statusIsi" style="text-align:left"></div>
+      <div class="totalBaris"><span>Total</span><span id="statusTotal">Rp0</span></div>
+    </div>
+    <button class="btn" onclick="cetakNota()">🖨️ Simpan Nota</button>
+    <button class="btn-batal" id="btnBatalPesanan" onclick="batalkanPesanan()">Batalkan Pesanan</button>
+    <button class="btn-batal" onclick="tutup('modalStatus')">Tutup</button>
   </div>
 </div>
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
-let menu = [], kategori = [], keranjang = {}, katAktif = null, notaTerakhir = null;
-let varianAktif = null;
-let VARIAN = {};
+let semuaMenu = [], semuaKategori = [], semuaVarian = [];
+let katAktif = null, keranjang = [], metode = "Tunai";
+let menuDipilih = null, pilihanSub = {};
+let pesananTerakhir = null, timerStatus = null;
 
-// Susun varian dari sheet Varian.
-// Grup tanpa harga (contoh Jenis) jadi dropdown pertama.
-// Grup dengan harga (contoh Suhu, Ukuran) jadi dropdown penentu harga.
-function bangunVarian(daftar){
-  VARIAN = {};
-  (daftar || []).forEach(v => {
-    const kunci = v.kategori + "|" + v.menu;
-    if(!VARIAN[kunci]) VARIAN[kunci] = {jenis:null, jenisLabel:"", label:"", pilihan:[]};
-    if(v.harga > 0){
-      VARIAN[kunci].label = "Pilih " + v.grup.toLowerCase();
-      VARIAN[kunci].pilihan.push([v.pilihan, v.harga]);
-    } else {
-      if(!VARIAN[kunci].jenis) VARIAN[kunci].jenis = [];
-      VARIAN[kunci].jenisLabel = "Pilih " + v.grup.toLowerCase();
-      VARIAN[kunci].jenis.push(v.pilihan);
-    }
-  });
+if(new URLSearchParams(location.search).get("dari") === "admin")
+  document.getElementById("btnAdmin").style.display = "inline-block";
+
+function isAktif(x){
+  return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 }
-function varianDari(m){ return VARIAN[m.kategori + "|" + m.nama]; }
+function varianMenu(m){
+  return semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
+}
 function teksHarga(m){
-  const v = varianDari(m);
-  if(!v || !v.pilihan.length) return rp(m.harga);
-  const harga = v.pilihan.map(p=>p[1]);
+  const harga = varianMenu(m).map(v=>Number(v.harga)).filter(h=>h>0);
+  if(!harga.length) return rp(m.harga);
   const min = Math.min(...harga), max = Math.max(...harga);
   return min === max ? rp(min) : rp(min) + " - " + rp(max);
 }
-
-const mejaQR = new URLSearchParams(location.search).get("meja");
-if(mejaQR) document.getElementById("meja").value = mejaQR;
-
 async function muat(){
   const res = await fetch(API);
   const data = await res.json();
-  menu = data.menu; kategori = data.kategori;
-  bangunVarian(data.varian);
-  document.getElementById("loading").style.display = "none";
+  semuaMenu = data.menu; semuaKategori = data.kategori; semuaVarian = data.varian || [];
   render();
-}
-function daftarItem(){ return Object.values(keranjang); }
-function totalHarga(){ return daftarItem().reduce((t,it)=>t+it.qty*it.harga,0); }
-function qtyMenu(nama){ return keranjang[nama] ? keranjang[nama].qty : 0; }
-function tombolMenu(m,i){
-  const v = varianDari(m);
-  if(v && v.pilihan.length)
-    return `<button class="btn-pilih" onclick="bukaVarian(${i})">Pilih</button>`;
-  if(v && !v.pilihan.length)
-    return `<button class="btn-habis" disabled>Habis</button>`;
-  return `<div class="qty">
-      ${qtyMenu(m.nama) ? `<button onclick="ubah(${i},-1)">−</button><span>${qtyMenu(m.nama)}</span>` : ""}
-      <button class="tambah" onclick="ubah(${i},1)">+</button>
-    </div>`;
 }
 function render(){
-  const el = document.getElementById("konten");
+  const el = document.getElementById("daftar");
   if(!katAktif){
-    el.innerHTML = `<div class="judul">Mau pesan apa?</div>
-      <div class="grid">
-      ${kategori.map(k=>{
-        const jml = menu.filter(m=>m.kategori===k.nama).length;
-        return `<div class="kat" onclick="bukaKat('${k.nama}')">
+    el.innerHTML = `<div class="grid">
+      ${semuaKategori.map(k=>{
+        const items = semuaMenu.filter(m=>m.kategori===k.nama);
+        return `<div class="kat" onclick="katAktif='${k.nama}';render()">
           <div class="ikon">${k.ikon}</div>
-          <div class="teks"><b>${k.nama}</b><small>${jml} menu</small></div>
+          <div class="teks"><b>${k.nama}</b><small>${items.length} menu</small></div>
           <div class="panah">›</div></div>`;
-      }).join("")}
+      }).join("")}</div>`;
+    return;
+  }
+  const items = semuaMenu.map((m,i)=>({m,i})).filter(x=>x.m.kategori===katAktif);
+  el.innerHTML = `
+    <button class="kembali" onclick="katAktif=null;render()">← Semua Kategori</button>
+    ${items.map(({m,i})=>{
+      const aktif = isAktif(m);
+      return `<div class="item ${aktif ? "" : "habis"}">
+        <div class="ikon">${m.ikon}</div>
+        <div class="info"><b>${m.nama}</b>${m.badge ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
+        ${m.desc ? `<small>${m.desc}</small>` : ""}
+        <div class="harga">${teksHarga(m)}</div></div>
+        ${aktif
+          ? `<button class="tambah" onclick="pilihMenu(${i})">+</button>`
+          : `<button class="btn-habis" disabled>Habis</button>`}
       </div>`;
-  } else {
-    const kat = kategori.find(k=>k.nama===katAktif);
-    const items = menu.map((m,i)=>({m,i})).filter(x=>x.m.kategori===katAktif);
-    el.innerHTML = `
-      <button class="kembali" onclick="katAktif=null;render()">← Semua Kategori</button>
-      <h2><span class="ikon">${kat.ikon}</span> ${kat.nama}</h2>
-      ${items.map(({m,i})=>`
-        <div class="kartu">
-          <div class="ikon-menu">${m.ikon}</div>
-          <div class="info">
-            <div class="nama">${m.nama}${m.badge?`<span class="badge">${m.badge}</span>`:""}</div>
-            <div class="desc">${m.desc||""}</div>
-            <div class="harga">${teksHarga(m)}</div>
-          </div>
-          ${tombolMenu(m,i)}
-        </div>`).join("") || "<p>Belum ada menu di kategori ini.</p>"}`;
+    }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
+}
+function pilihMenu(i){
+  const m = semuaMenu[i];
+  const subs = varianMenu(m);
+  if(!subs.length){
+    tambahKeKeranjang(m.nama, Number(m.harga));
+    return;
   }
-  const item = daftarItem().reduce((t,it)=>t+it.qty,0);
-  document.getElementById("bar").style.display = item ? "flex" : "none";
-  document.getElementById("barItem").textContent = item + " item";
-  document.getElementById("barTotal").textContent = rp(totalHarga());
-}
-function bukaKat(nama){ katAktif = nama; render(); window.scrollTo(0,0); }
-function tambahKeKeranjang(nama,harga,qty){
-  if(!keranjang[nama]) keranjang[nama] = {nama,harga,qty:0};
-  keranjang[nama].qty += qty;
-  if(keranjang[nama].qty<=0) delete keranjang[nama];
-  render();
-}
-function ubah(i,d){ tambahKeKeranjang(menu[i].nama, menu[i].harga, d); }
-function bukaVarian(i){
-  const m = menu[i];
-  varianAktif = {menu:m, varian:varianDari(m)};
-  document.getElementById("varianJudul").textContent = m.nama;
-  const blok = document.getElementById("blokJenis");
-  if(varianAktif.varian.jenis && varianAktif.varian.jenis.length){
-    blok.style.display = "block";
-    document.getElementById("labelJenis").textContent = varianAktif.varian.jenisLabel;
-    document.getElementById("varianJenis").innerHTML =
-      varianAktif.varian.jenis.map(j=>`<option>${j}</option>`).join("");
-  } else {
-    blok.style.display = "none";
-  }
-  document.getElementById("labelPilihan").textContent = varianAktif.varian.label;
-  document.getElementById("varianPilihan").innerHTML =
-    varianAktif.varian.pilihan.map(p=>`<option value="${p[0]}|${p[1]}">${p[0]} · ${rp(p[1])}</option>`).join("");
-  document.getElementById("varianQty").value = 1;
-  updateHargaVarian();
-  document.getElementById("overlayVarian").style.display = "flex";
-}
-function tutupVarian(){ document.getElementById("overlayVarian").style.display = "none"; }
-function updateHargaVarian(){
-  const harga = Number(document.getElementById("varianPilihan").value.split("|")[1]);
-  const qty = Math.max(1, Number(document.getElementById("varianQty").value)||1);
-  document.getElementById("btnVarian").textContent = "Tambah · " + rp(harga*qty);
-}
-document.getElementById("varianQty").addEventListener("input", updateHargaVarian);
-function tambahVarian(){
-  const [pilihan,harga] = document.getElementById("varianPilihan").value.split("|");
-  const qty = Math.max(1, Number(document.getElementById("varianQty").value)||1);
-  let nama = varianAktif.menu.nama;
-  if(varianAktif.varian.jenis && varianAktif.varian.jenis.length)
-    nama += " " + document.getElementById("varianJenis").value;
-  nama += " " + pilihan;
-  tambahKeKeranjang(nama, Number(harga), qty);
-  tutupVarian();
-}
-function bukaCheckout(){
-  let html="";
-  daftarItem().forEach(it=>{
-    html += `<div><span>${it.nama} x${it.qty}</span><span>${rp(it.harga*it.qty)}</span></div>`;
+  menuDipilih = m;
+  pilihanSub = {};
+  document.getElementById("subJudul").textContent = m.ikon + " " + m.nama;
+  document.getElementById("subDesc").textContent = m.desc || "";
+  const grups = [...new Set(subs.map(v=>v.grup))];
+  grups.forEach(g=>{
+    const pertama = subs.find(v=>v.grup===g && isAktif(v));
+    if(pertama) pilihanSub[g] = pertama.pilihan;
   });
-  html += `<div class="total"><span>Total</span><span>${rp(totalHarga())}</span></div>`;
-  document.getElementById("ringkasan").innerHTML = html;
-  document.getElementById("overlay").style.display = "flex";
+  renderSub();
+  document.getElementById("modalSub").style.display = "flex";
 }
-function tutup(){ document.getElementById("overlay").style.display = "none"; }
-function batalkanPesanan(){
-  if(!confirm("Batalkan pesanan? Semua item di keranjang akan dihapus.")) return;
-  keranjang = {};
-  katAktif = null;
-  tutup();
-  render();
-  window.scrollTo(0,0);
+function renderSub(){
+  const subs = varianMenu(menuDipilih);
+  const grups = [...new Set(subs.map(v=>v.grup))];
+  document.getElementById("subIsi").innerHTML = grups.map(g=>`
+    <label>${g}</label>
+    <div class="pilihan">
+      ${subs.filter(v=>v.grup===g).map(v=>`
+        <button class="${pilihanSub[g]===v.pilihan ? "aktif" : ""}"
+          ${isAktif(v) ? "" : "disabled"}
+          onclick="pilihanSub['${g}']='${v.pilihan}';renderSub()">
+          ${v.pilihan}${Number(v.harga)>0 ? " · " + rp(v.harga) : ""}
+        </button>`).join("")}
+    </div>`).join("");
+  const harga = hargaSubTerpilih();
+  document.getElementById("btnMasukKeranjang").textContent =
+    "Masukkan Keranjang · " + rp(harga);
 }
-async function kirim(){
+function hargaSubTerpilih(){
+  const subs = varianMenu(menuDipilih);
+  const terpilih = subs.filter(v=>pilihanSub[v.grup]===v.pilihan && Number(v.harga)>0);
+  return terpilih.length ? Number(terpilih[terpilih.length-1].harga) : Number(menuDipilih.harga||0);
+}
+function masukKeranjang(){
+  const subs = varianMenu(menuDipilih);
+  const grups = [...new Set(subs.map(v=>v.grup))];
+  const namaLengkap = menuDipilih.nama + " " + grups.map(g=>pilihanSub[g]).join(" ");
+  tambahKeKeranjang(namaLengkap, hargaSubTerpilih());
+  tutup("modalSub");
+}
+function tambahKeKeranjang(nama, harga){
+  const ada = keranjang.find(k=>k.nama===nama);
+  if(ada) ada.qty++;
+  else keranjang.push({nama, harga, qty:1});
+  renderBar();
+}
+function totalKeranjang(){
+  return keranjang.reduce((t,k)=>t + k.harga * k.qty, 0);
+}
+function renderBar(){
+  const jml = keranjang.reduce((t,k)=>t+k.qty,0);
+  const bar = document.getElementById("bar");
+  bar.style.display = jml ? "block" : "none";
+  document.getElementById("barItem").textContent = jml + " item";
+  document.getElementById("barTotal").textContent = rp(totalKeranjang());
+}
+function bukaKeranjang(){
+  renderKeranjang();
+  document.getElementById("modalKeranjang").style.display = "flex";
+}
+function renderKeranjang(){
+  document.getElementById("isiKeranjang").innerHTML = keranjang.map((k,i)=>`
+    <div class="barisKeranjang">
+      <div class="info"><b>${k.nama}</b><br><small>${rp(k.harga)}</small></div>
+      <div class="qty">
+        <button onclick="ubahQty(${i},-1)">−</button>
+        <b>${k.qty}</b>
+        <button onclick="ubahQty(${i},1)">+</button>
+      </div>
+      <b style="min-width:74px;text-align:right">${rp(k.harga*k.qty)}</b>
+    </div>`).join("") || '<div class="kosong">Keranjang kosong</div>';
+  document.getElementById("totalKeranjang").textContent = rp(totalKeranjang());
+}
+function ubahQty(i, delta){
+  keranjang[i].qty += delta;
+  if(keranjang[i].qty <= 0) keranjang.splice(i,1);
+  renderKeranjang();
+  renderBar();
+  if(!keranjang.length) tutup("modalKeranjang");
+}
+function pilihMetode(m){
+  metode = m;
+  document.getElementById("metodeTunai").classList.toggle("aktif", m==="Tunai");
+  document.getElementById("metodeQris").classList.toggle("aktif", m==="QRIS");
+}
+function tutup(id){
+  document.getElementById(id).style.display = "none";
+  if(id === "modalStatus" && timerStatus){ clearInterval(timerStatus); timerStatus = null; }
+}
+async function kirimPesanan(){
   const nama = document.getElementById("nama").value.trim();
   const meja = document.getElementById("meja").value.trim();
-  const metode = document.getElementById("metode").value;
-  const catatan = document.getElementById("catatan").value.trim();
-  if(!nama || !meja){ alert("Isi nama dan nomor meja dulu ya"); return; }
+  if(!keranjang.length) return alert("Keranjang masih kosong");
+  if(!nama) return alert("Isi nama dulu ya");
+  if(!meja) return alert("Isi nomor meja dulu ya");
   const btn = document.getElementById("btnKirim");
   btn.disabled = true; btn.textContent = "Mengirim...";
-  const items = daftarItem();
-  const pesanan = items.map(it => `${it.nama} x${it.qty}`).join(", ");
-  const nota = "HK-" + Date.now().toString().slice(-6);
-  const total = totalHarga();
-  notaTerakhir = { nota, nama, meja, metode, total, catatan,
-    items: items.map(it => ({nama:it.nama, qty:it.qty, harga:it.harga, sub:it.harga*it.qty}))
+  const data = {
+    action: "pesan",
+    nama, meja,
+    pesanan: keranjang.map(k=>k.nama + " x" + k.qty).join(", "),
+    total: totalKeranjang(),
+    metode,
+    catatan: document.getElementById("catatan").value.trim()
   };
-  await fetch(API,{method:"POST",body:JSON.stringify({
-    action:"pesan", nota, nama, meja, pesanan, catatan, total, metode
-  })});
-  document.getElementById("bayarInfo").textContent =
-    "No Nota " + nota + " · " + nama + " · Meja " + meja;
-  document.getElementById("bayarTotal").textContent = rp(total);
-  if(metode === "QRIS"){
-    document.getElementById("bayarJudul").textContent = "Scan QRIS";
-    document.getElementById("btnSelesaiBayar").textContent = "✅ Sudah Bayar";
-    document.getElementById("bayarQR").style.display = "block";
-    document.getElementById("bayarKet").textContent =
-      "Scan pakai e-wallet atau m-banking, masukkan nominal persis seperti di atas. Setelah bayar, klik tombol di bawah, nota JPEG akan ter-download otomatis.";
-  } else {
-    document.getElementById("bayarJudul").textContent = "Bayar di Kasir";
-    document.getElementById("btnSelesaiBayar").textContent = "Selesai";
-    document.getElementById("bayarQR").style.display = "none";
-    document.getElementById("bayarKet").textContent =
-      "Silakan bayar tunai di kasir, sebutkan nomor nota di atas. Pesananmu tetap kami proses.";
-  }
-  tutup();
-  document.getElementById("overlayBayar").style.display = "flex";
-  keranjang={}; katAktif=null; render();
+  const res = await fetch(API,{method:"POST",body:JSON.stringify(data)});
+  const hasil = await res.json();
   btn.disabled = false; btn.textContent = "Kirim Pesanan";
-}
-async function selesaiBayar(){
-  document.getElementById("overlayBayar").style.display = "none";
-  if(notaTerakhir && notaTerakhir.metode === "QRIS"){
-    fetch(API,{method:"POST",body:JSON.stringify({
-      action:"ubahBayar", nota:notaTerakhir.nota, bayar:"Menunggu Verifikasi"
-    })});
-    downloadNota(notaTerakhir, "Menunggu Verifikasi");
-    alert("Nota ter-download 🌿 Tunjukkan ke kasir bila diminta.");
-  } else if(notaTerakhir){
-    alert("Silahkan menuju Kasir untuk melakukan pembayaran");
-    downloadNota(notaTerakhir, "Belum Bayar");
+  pesananTerakhir = {...data, nota: hasil.nota, status:"Baru", bayar:"Belum Bayar",
+    items: JSON.parse(JSON.stringify(keranjang))};
+  keranjang = []; renderBar();
+  tutup("modalKeranjang");
+  if(metode === "QRIS"){
+    document.getElementById("qrisTotal").textContent = rp(pesananTerakhir.total);
+    document.getElementById("modalQris").style.display = "flex";
+  }else{
+    bukaStatus();
   }
 }
-function downloadNota(n, statusBayar){
+async function sudahBayarQris(){
+  await fetch(API,{method:"POST",body:JSON.stringify({
+    action:"ubahBayar", nota:pesananTerakhir.nota, bayar:"Menunggu Verifikasi"})});
+  pesananTerakhir.bayar = "Menunggu Verifikasi";
+  tutup("modalQris");
+  bukaStatus();
+}
+function bukaStatus(){
+  document.getElementById("modalStatus").style.display = "flex";
+  renderStatus();
+  cekStatus();
+  if(timerStatus) clearInterval(timerStatus);
+  timerStatus = setInterval(cekStatus, 3000);
+}
+async function cekStatus(){
+  if(!pesananTerakhir) return;
+  const res = await fetch(API + "?action=pesanan");
+  const data = await res.json();
+  const p = data.pesanan.find(x=>x.nota===pesananTerakhir.nota);
+  if(p){
+    pesananTerakhir.status = p.status;
+    pesananTerakhir.bayar = p.bayar;
+    renderStatus();
+  }
+}
+function renderStatus(){
+  const p = pesananTerakhir;
+  if(!p) return;
+  let ikon = "⏳", judul = "Pesanan Terkirim", teks = "Ditunggu ya, pesananmu sedang disiapkan.";
+  if(p.bayar === "Menunggu Verifikasi"){ ikon = "🧾"; judul = "Menunggu Verifikasi"; teks = "Pembayaran QRIS kamu sedang dicek kasir."; }
+  if(p.status === "Selesai"){ ikon = "✅"; judul = "Pesanan Selesai"; teks = "Pesananmu sudah selesai, selamat menikmati!"; }
+  if(p.status === "Ditolak"){ ikon = "🙏"; judul = "Pesanan Ditolak"; teks = "Maaf, pesananmu belum bisa kami buat. Silakan tanya kasir ya."; }
+  document.getElementById("statusIkon").textContent = ikon;
+  document.getElementById("statusJudul").textContent = judul;
+  document.getElementById("statusTeks").textContent =
+    teks + " · " + p.nota + " · Meja " + p.meja + " · " + p.metode + " · " + p.bayar;
+  document.getElementById("statusIsi").innerHTML =
+    p.items.map(k=>`<div class="barisKeranjang"><div class="info"><b>${k.nama}</b><br><small>${k.qty} x ${rp(k.harga)}</small></div><b>${rp(k.harga*k.qty)}</b></div>`).join("");
+  document.getElementById("statusTotal").textContent = rp(p.total);
+  document.getElementById("btnBatalPesanan").style.display =
+    p.status === "Baru" ? "block" : "none";
+}
+async function batalkanPesanan(){
+  if(!confirm("Batalkan pesanan ini?")) return;
+  await fetch(API,{method:"POST",body:JSON.stringify({
+    action:"ubahStatus", nota:pesananTerakhir.nota, status:"Ditolak"})});
+  pesananTerakhir.status = "Ditolak";
+  renderStatus();
+}
+function cetakNota(){
+  const p = pesananTerakhir;
+  if(!p) return;
+  const tglNota = new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+  const jam = new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":");
   const W = 384;
-  const H = 552 + n.items.length * 52 + (n.catatan ? 30 : 0);
+  const H = 526 + p.items.length * 52 + (p.catatan ? 30 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -371,30 +410,30 @@ function downloadNota(n, statusBayar){
   tengah("COFFEE", "bold 27px monospace", 30);
   tengah("Terima kasih sudah mampir", "15px monospace", 28);
   garis();
-  kiriKanan("No Nota", n.nota, "16px monospace");
-  kiriKanan("Nama", n.nama, "16px monospace");
-  kiriKanan("Meja", String(n.meja), "16px monospace");
-  kiriKanan("Tanggal", new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}), "15px monospace");
-  kiriKanan("Jam", new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}), "16px monospace");
-  kiriKanan("Bayar", n.metode, "16px monospace");
-  kiriKanan("Status", statusBayar, "15px monospace");
+  kiriKanan("No Nota", p.nota, "16px monospace");
+  kiriKanan("Nama", p.nama, "16px monospace");
+  kiriKanan("Meja", String(p.meja), "16px monospace");
+  kiriKanan("Tanggal", tglNota, "15px monospace");
+  kiriKanan("Waktu", jam, "16px monospace");
+  kiriKanan("Bayar", p.metode, "16px monospace");
+  kiriKanan("Status", p.bayar, "15px monospace");
   garis();
-  n.items.forEach(it => {
+  p.items.forEach(it => {
     kiriKanan(it.nama, "", "16px monospace");
-    kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.sub), "16px monospace");
+    kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.sub || it.harga*it.qty), "16px monospace");
   });
-  if(n.catatan){
+  if(p.catatan){
     x.font = "15px monospace"; x.textAlign = "left";
-    x.fillText("Catatan: " + n.catatan, 16, y); y += 28;
+    x.fillText("Catatan: " + p.catatan, 16, y); y += 28;
   }
   garis();
-  kiriKanan("TOTAL", rp(n.total), "bold 21px monospace");
+  kiriKanan("TOTAL", rp(p.total), "bold 21px monospace");
   y += 4; garis();
-  tengah("Pesananmu sedang", "15px monospace");
-  tengah("kami siapkan", "15px monospace");
+  tengah("Senang bisa melayanimu,", "15px monospace");
+  tengah("sampai jumpa lagi ya", "15px monospace");
   tengah("~ Halaman Kakek ~", "15px monospace");
   const a = document.createElement("a");
-  a.download = "nota-" + n.nota + ".jpg";
+  a.download = "nota-" + p.nota + ".jpg";
   a.href = c.toDataURL("image/jpeg", 0.95);
   a.click();
 }
