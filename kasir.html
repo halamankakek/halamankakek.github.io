@@ -180,6 +180,11 @@ async function masuk(){
   document.getElementById("login").style.display="none";
   document.getElementById("panel").style.display="block";
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(window.speechSynthesis){
+    const pancing = new SpeechSynthesisUtterance("");
+    pancing.volume = 0;
+    speechSynthesis.speak(pancing);
+  }
   jagaLayar();
   const res = await fetch(API);
   const data = await res.json();
@@ -225,6 +230,16 @@ function jamDari(p){
     String(d.getMinutes()).padStart(2,"0");
 }
 function bunyi(){
+  if(navigator.vibrate) navigator.vibrate([300,100,300,100,500]);
+  if(window.speechSynthesis){
+    speechSynthesis.cancel();
+    const suara = new SpeechSynthesisUtterance("Pesanan baru diterima");
+    suara.lang = "id-ID";
+    suara.rate = 0.95;
+    suara.volume = 1;
+    speechSynthesis.speak(suara);
+    return;
+  }
   if(!audioCtx) return;
   if(audioCtx.state === "suspended") audioCtx.resume();
   const nada = [880, 1174, 880, 1568];
@@ -240,14 +255,17 @@ function bunyi(){
     o.start(mulai);
     o.stop(mulai + 0.5);
   });
-  if(navigator.vibrate) navigator.vibrate([300,100,300,100,500]);
 }
 async function muat(){
   const res = await fetch(API + "?action=pesanan");
   const data = await res.json();
-  const kunci = data.pesanan.map(p => p.nota + p.bayar).join("|");
-  if(notaDikenal !== null && kunci !== notaDikenal) bunyi();
-  notaDikenal = kunci;
+  const notaMasuk = data.pesanan
+    .filter(p => p.status === "Baru")
+    .map(p => p.nota);
+  if(notaDikenal !== null &&
+     notaMasuk.some(nota => !notaDikenal.includes(nota))) bunyi();
+  notaDikenal = [...new Set([...(notaDikenal || []),
+    ...data.pesanan.map(p => p.nota)])];
   const verif = data.pesanan.filter(p=>p.bayar==="Menunggu Verifikasi").length;
   document.getElementById("info").textContent =
     verif ? "⏳ " + verif + " menunggu verifikasi" : "tidak ada verifikasi tertunda";
