@@ -45,17 +45,17 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
       <b>Dashboard</b>
       <small>Halaman pelanggan untuk pesan</small>
     </a>
-    <a class="kartu" href="backend.html">
+    <a class="kartu" href="backend.html?dari=admin">
       <span class="ikon">🍽️</span>
       <b>Backend Menu</b>
       <small>Atur menu, harga, varian, stok</small>
     </a>
-    <a class="kartu" href="kasir.html">
+    <a class="kartu" href="kasir.html?dari=admin">
       <span class="ikon">🧾</span>
       <b>Kasir</b>
       <small>Pesanan masuk dan pembayaran</small>
     </a>
-    <a class="kartu" href="laporan.html">
+    <a class="kartu" href="laporan.html?dari=admin">
       <span class="ikon">📊</span>
       <b>Laporan</b>
       <small>Rekap dan omzet penjualan</small>
@@ -67,6 +67,11 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 const PIN = "1234";
 function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
+  sessionStorage.setItem("adminLogin","1");
+  document.getElementById("login").style.display = "none";
+  document.getElementById("panel").style.display = "block";
+}
+if(sessionStorage.getItem("adminLogin") === "1"){
   document.getElementById("login").style.display = "none";
   document.getElementById("panel").style.display = "block";
 }
