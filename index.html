@@ -383,8 +383,11 @@ async function cekStatus(){
 function renderStatus(){
   const p = pesananTerakhir;
   if(!p) return;
-  let ikon = "⏳", judul = "Pesanan Terkirim", teks = "Ditunggu ya, pesananmu sedang disiapkan.";
-  if(p.bayar === "Menunggu Verifikasi"){ ikon = "🧾"; judul = "Menunggu Verifikasi"; teks = "Pembayaran QRIS kamu sedang dicek kasir."; }
+  let ikon = "⏳", judul = "Pesanan Terkirim",
+    teks = String(p.metode).toUpperCase().includes("QRIS")
+      ? "Pesanan Telah Diterima, Pesanan akan diproses setelah Verifikasi pembayaran"
+      : "Pesanan Telah Diterima, Silahkan Tunjukan Nota dan Melakukan Pembayaran di Kasir";
+  if(p.bayar === "Menunggu Verifikasi"){ ikon = "🧾"; judul = "Menunggu Verifikasi"; }
   if(p.status === "Selesai"){ ikon = "✅"; judul = "Pesanan Selesai"; teks = "Pesananmu sudah selesai, selamat menikmati!"; }
   if(p.status === "Ditolak"){ ikon = "🙏"; judul = "Pesanan Ditolak"; teks = "Maaf, pesananmu belum bisa kami buat. Silakan tanya kasir ya."; }
   document.getElementById("statusIkon").textContent = ikon;
