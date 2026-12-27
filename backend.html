@@ -122,7 +122,7 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234"; // ganti PIN kamu
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], katAktif = null;
-let subTerbuka = null, editSub = null;
+let subTerbuka = null, editSub = null, editMenu = null;
 
 function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
@@ -165,7 +165,7 @@ function render(){
       ${semuaKategori.map(k=>{
         const items = semuaMenu.filter(m=>m.kategori===k.nama);
         const habis = items.filter(m=>!isAktif(m)).length;
-        return `<div class="kat" onclick="katAktif='${k.nama}';subTerbuka=null;editSub=null;render()">
+        return `<div class="kat" onclick="katAktif='${k.nama}';subTerbuka=null;editSub=null;editMenu=null;render()">
           <div class="ikon">${k.ikon}</div>
           <div class="teks"><b>${k.nama}</b>
           <small>${items.length} menu${habis ? " · " + habis + " habis" : ""}</small></div>
@@ -176,11 +176,12 @@ function render(){
   }
   const items = semuaMenu.map((m,i)=>({m,i})).filter(x=>x.m.kategori===katAktif);
   el.innerHTML = `
-    <button class="kembali" onclick="katAktif=null;subTerbuka=null;editSub=null;render()">← Semua Kategori</button>
+    <button class="kembali" onclick="katAktif=null;subTerbuka=null;editSub=null;editMenu=null;render()">← Semua Kategori</button>
     ${items.map(({m,i})=>{
       const aktif = isAktif(m);
       const subs = varianMenu(m);
       const terbuka = subTerbuka === i;
+      const editTerbuka = editMenu === i;
       return `<div class="item ${aktif ? "" : "habis"}">
         <div class="ikon">${m.ikon}</div>
         <div class="info"><b>${m.nama}</b>${aktif ? "" : '<span class="label-habis">HABIS</span>'}<br>
@@ -188,11 +189,37 @@ function render(){
         <div class="aksi">
           <button class="switch ${aktif ? "on" : "off"}" onclick="ubahAktif(${i})" title="${aktif ? "Tersedia" : "Habis"}"></button>
           <button class="btn-sub" onclick="toggleSub(${i})">Sub (${subs.length}) ${terbuka ? "▴" : "▾"}</button>
+          <button class="btn-sub" onclick="toggleEditMenu(${i})">Edit ${editTerbuka ? "▴" : "▾"}</button>
           <button class="hapus" onclick="hapusMenu(${i})">Hapus</button>
         </div>
       </div>
+      ${editTerbuka ? panelEditMenu(m,i) : ""}
       ${terbuka ? panelSub(m,i,subs) : ""}`;
     }).join("") || "Belum ada menu di kategori ini."}`;
+}
+function panelEditMenu(m,i){
+  return `<div class="panel-sub">
+    <div class="form-sub" style="margin-top:0">
+      <label>Nama menu</label>
+      <input id="editMenuNama${i}" value="${m.nama}">
+      <div class="baris">
+        <div><label>Harga (kalau tanpa sub)</label>
+          <input id="editMenuHarga${i}" type="number" value="${m.harga || ""}" placeholder="Kosongkan kalau pakai sub"></div>
+        <div style="flex:0 0 84px"><label>Ikon</label>
+          <input id="editMenuIkon${i}" value="${m.ikon}"></div>
+      </div>
+      <label>Kategori</label>
+      <select id="editMenuKategori${i}">
+        ${semuaKategori.map(k=>`<option ${k.nama===m.kategori ? "selected" : ""}>${k.nama}</option>`).join("")}
+      </select>
+      <label>Deskripsi</label>
+      <input id="editMenuDesc${i}" value="${m.desc || ""}">
+      <label>Badge (boleh kosong)</label>
+      <input id="editMenuBadge${i}" value="${m.badge || ""}">
+      <button class="btn" onclick="simpanEditMenu(${i})">Simpan Edit</button>
+      <button class="hapus" onclick="editMenu=null;render()" style="width:100%;margin-top:6px">Batal</button>
+    </div>
+  </div>`;
 }
 function panelSub(m,i,subs){
   return `<div class="panel-sub">
@@ -231,6 +258,10 @@ function toggleSub(i){
   editSub = null;
   render();
 }
+function toggleEditMenu(i){
+  editMenu = editMenu === i ? null : i;
+  render();
+}
 async function kirim(data){
   await fetch(API,{method:"POST",body:JSON.stringify(data)});
   muat();
@@ -254,6 +285,19 @@ function tambahMenu(){
     badge:document.getElementById("menuBadge").value.trim()});
   ["menuNama","menuHarga","menuIkon","menuDesc","menuBadge"].forEach(id=>document.getElementById(id).value="");
 }
+function simpanEditMenu(i){
+  const m = semuaMenu[i];
+  const nama = document.getElementById("editMenuNama"+i).value.trim();
+  if(!nama) return alert("Isi nama menu dulu");
+  editMenu = null;
+  kirim({action:"ubahMenu",kategoriLama:m.kategori,namaLama:m.nama,
+    nama:nama,
+    harga:document.getElementById("editMenuHarga"+i).value || 0,
+    kategori:document.getElementById("editMenuKategori"+i).value,
+    ikon:document.getElementById("editMenuIkon"+i).value.trim()||"🍽️",
+    desc:document.getElementById("editMenuDesc"+i).value.trim(),
+    badge:document.getElementById("editMenuBadge"+i).value.trim()});
+}
 function ubahAktif(i){
   const m = semuaMenu[i];
   kirim({action:"ubahAktif",kategori:m.kategori,nama:m.nama,aktif:!isAktif(m)});
@@ -262,6 +306,7 @@ function hapusMenu(i){
   const m = semuaMenu[i];
   if(confirm("Hapus menu "+m.nama+" dari "+m.kategori+"? Subnya ikut terhapus.")){
     subTerbuka = null;
+    editMenu = null;
     kirim({action:"hapusMenu",kategori:m.kategori,nama:m.nama});
   }
 }
