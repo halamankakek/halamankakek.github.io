@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Halaman Kakek</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b;font-size:14px}
+.wrap{max-width:860px;margin:auto;padding:18px 14px 40px}
+h1{font-family:'Fraunces',serif;font-size:24px;margin:6px 0 2px}
+.sub{color:#8a9682;font-size:12px;margin-bottom:14px}
+input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
+label{font-size:12px;font-weight:700;color:#5f7355}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
+.btn-admin{display:inline-block;background:#eef2e6;color:#24382b;font-weight:700;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:13px;transition:transform .15s ease;-webkit-tap-highlight-color:transparent}
+.btn-admin:hover{transform:scale(1.04)}
+.btn-admin:active{transform:scale(.94)}
+.filter{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.filter>div{flex:1;min-width:140px}
+.filter input{margin:5px 0 0}
+.cepat{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cepat button{flex:1;min-width:100px;padding:11px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+.cepat button:hover{transform:scale(1.03)}
+.cepat button:active{transform:scale(.94)}
+.cepat button.aktif{background:#24382b;color:#fff}
+#btnCetak{margin-bottom:16px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+#btnCetak:hover{transform:scale(1.02)}
+#btnCetak:active{transform:scale(.96)}
+.ringkasan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-bottom:16px}
+.kotak{background:#fff;border:1px solid #eef0e6;border-radius:14px;padding:12px 14px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
+.kotak small{display:block;color:#9aa593;font-size:11px;font-weight:700;margin-bottom:3px}
+.kotak b{font-size:17px}
+.kotak.utama{background:#24382b;color:#fff}
+.kotak.utama small{color:#b7c2a8}
+.kolom{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.kolom{grid-template-columns:1fr 1fr}}
+.kartu{background:#fff;border:1px solid #eef0e6;border-radius:16px;padding:16px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
+.kartu h2{font-size:15px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#9aa593;font-size:11px;padding:7px 6px;border-bottom:2px solid #eef0e6}
+td{padding:7px 6px;border-bottom:1px solid #f0f2e8}
+th:last-child,td:last-child{text-align:right}
+.kosong{text-align:center;color:#8a9682;padding:26px 0}
+#judulCetak{display:none}
+@page{
+  size:A4 landscape;
+  margin:1cm;
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .no-print{display:none !important}
+  #judulCetak{display:block;text-align:center;margin-bottom:14px}
+  #judulCetak h1{font-size:22px;margin:0;letter-spacing:1px}
+  #judulCetak p{margin:3px 0 0;color:#555;font-size:12px}
+  .ringkasan{grid-template-columns:repeat(5,1fr)}
+  .kolom{grid-template-columns:1fr 1fr}
+  .kotak,.kartu{box-shadow:none;border:1px solid #ccc}
+  .kotak.utama{background:#24382b !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kotak.utama small{color:#b7c2a8 !important}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>📊 Laporan</h1>
+  <p class="sub">Halaman Kakek Coffee</p>
+  <input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+  <button class="btn" onclick="masuk()">Masuk</button>
+</div>
+
+<div class="wrap" id="panel" style="display:none">
+  <a class="btn-admin no-print" href="admin.html">← Admin</a>
+  <h1 class="no-print">Laporan Penjualan</h1>
+  <p class="sub no-print">Hanya pesanan Selesai dan Sudah Bayar yang dihitung · <span id="info">memuat...</span></p>
+
+  <div id="judulCetak">
+    <h1>HALAMAN KAKEK COFFEE</h1>
+    <p>Laporan Penjualan · <span id="periodeCetak"></span></p>
+  </div>
+
+  <div class="filter no-print">
+    <div><label>Dari tanggal</label><input type="date" id="dari" onchange="render()"></div>
+    <div><label>Sampai tanggal</label><input type="date" id="sampai" onchange="render()"></div>
+  </div>
+  <div class="cepat no-print">
+    <button id="cepatHari" onclick="cepat('hari')">Hari Ini</button>
+    <button id="cepatBulan" onclick="cepat('bulan')">Bulan Ini</button>
+    <button id="cepatSemua" onclick="cepat('semua')">Semua</button>
+  </div>
+  <button class="btn no-print" id="btnCetak" onclick="window.print()">🖨️ Cetak PDF</button>
+
+  <div class="ringkasan" id="ringkasan"></div>
+  <div class="kolom">
+    <div class="kartu">
+      <h2>🏆 Menu Terlaris</h2>
+      <div id="menuTerlaris"></div>
+    </div>
+    <div class="kartu">
+      <h2>📅 Rincian Per Hari</h2>
+      <div id="perHari"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
+const PIN = "1234";
+const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
+let dataTerakhir = [];
+
+async function masuk(){
+  if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
+  document.getElementById("login").style.display="none";
+  document.getElementById("panel").style.display="block";
+  cepat("hari");
+  muat();
+}
+if(new URLSearchParams(location.search).get("dari") === "admin" &&
+   sessionStorage.getItem("adminLogin") === "1"){
+  document.getElementById("pin").value = PIN;
+  masuk();
+}
+function tglStr(d){
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+function cepat(jenis){
+  const kini = new Date();
+  let dari = "", sampai = "";
+  if(jenis === "hari"){
+    dari = sampai = tglStr(kini);
+  }else if(jenis === "bulan"){
+    dari = tglStr(new Date(kini.getFullYear(), kini.getMonth(), 1));
+    sampai = tglStr(new Date(kini.getFullYear(), kini.getMonth()+1, 0));
+  }
+  document.getElementById("dari").value = dari;
+  document.getElementById("sampai").value = sampai;
+  document.getElementById("cepatHari").classList.toggle("aktif", jenis==="hari");
+  document.getElementById("cepatBulan").classList.toggle("aktif", jenis==="bulan");
+  document.getElementById("cepatSemua").classList.toggle("aktif", jenis==="semua");
+  render();
+}
+async function muat(){
+  const res = await fetch(API + "?action=pesanan");
+  const data = await res.json();
+  dataTerakhir = data.pesanan;
+  document.getElementById("info").textContent = dataTerakhir.length + " pesanan tercatat";
+  render();
+}
+function tanggalDari(p){
+  if(p.tanggal) return p.tanggal;
+  const d = new Date(p.waktu);
+  if(isNaN(d)) return "";
+  return tglStr(d);
+}
+function labelTanggal(tgl){
+  return new Date(tgl + "T00:00:00").toLocaleDateString("id-ID",
+    {day:"numeric",month:"long",year:"numeric"});
+}
+function render(){
+  const dari = document.getElementById("dari").value;
+  const sampai = document.getElementById("sampai").value;
+  const lunas = dataTerakhir.filter(p => {
+    if(p.status !== "Selesai" || p.bayar !== "Sudah Bayar") return false;
+    const tgl = tanggalDari(p);
+    if(dari && tgl < dari) return false;
+    if(sampai && tgl > sampai) return false;
+    return true;
+  });
+  document.getElementById("periodeCetak").textContent =
+    dari && sampai
+      ? (dari === sampai ? labelTanggal(dari) : labelTanggal(dari) + " - " + labelTanggal(sampai))
+      : "Semua Periode";
+  const total = lunas.reduce((t,p)=>t+Number(p.total||0),0);
+  const qris = lunas.filter(p=>String(p.metode).toUpperCase().includes("QRIS"));
+  const tunai = lunas.filter(p=>!String(p.metode).toUpperCase().includes("QRIS"));
+  const jumlah = arr => arr.reduce((t,p)=>t+Number(p.total||0),0);
+  const rata = lunas.length ? Math.round(total / lunas.length) : 0;
+  document.getElementById("ringkasan").innerHTML = `
+    <div class="kotak utama"><small>TOTAL PENJUALAN</small><b>${rp(total)}</b></div>
+    <div class="kotak"><small>TRANSAKSI</small><b>${lunas.length}</b></div>
+    <div class="kotak"><small>TUNAI · ${tunai.length} TRANSAKSI</small><b>${rp(jumlah(tunai))}</b></div>
+    <div class="kotak"><small>QRIS · ${qris.length} TRANSAKSI</small><b>${rp(jumlah(qris))}</b></div>
+    <div class="kotak"><small>RATA-RATA PER TRANSAKSI</small><b>${rp(rata)}</b></div>`;
+  const menu = {};
+  lunas.forEach(p => {
+    p.pesanan.split(", ").forEach(s => {
+      const m = s.match(/^(.*) x(\d+)$/);
+      const nama = m ? m[1] : s;
+      const qty = m ? Number(m[2]) : 1;
+      menu[nama] = (menu[nama] || 0) + qty;
+    });
+  });
+  const menuUrut = Object.entries(menu).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("menuTerlaris").innerHTML = menuUrut.length ? `
+    <table>
+      <tr><th>Menu</th><th>Terjual</th></tr>
+      ${menuUrut.map(([nama,qty])=>`<tr><td>${nama}</td><td><b>${qty}</b></td></tr>`).join("")}
+    </table>` : `<div class="kosong">Tidak ada penjualan di periode ini</div>`;
+  const hari = {};
+  lunas.forEach(p => {
+    const tgl = tanggalDari(p);
+    if(!hari[tgl]) hari[tgl] = {transaksi:0,total:0};
+    hari[tgl].transaksi++;
+    hari[tgl].total += Number(p.total||0);
+  });
+  const hariUrut = Object.entries(hari).sort((a,b)=>a[0] < b[0] ? -1 : 1);
+  document.getElementById("perHari").innerHTML = hariUrut.length ? `
+    <table>
+      <tr><th>Tanggal</th><th>Transaksi</th><th>Total</th></tr>
+      ${hariUrut.map(([tgl,h])=>`<tr><td>${labelTanggal(tgl)}</td><td>${h.transaksi}</td><td><b>${rp(h.total)}</b></td></tr>`).join("")}
+    </table>` : `<div class="kosong">Tidak ada penjualan di periode ini</div>`;
+}
+</script>
+</body>
+</html>
