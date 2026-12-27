@@ -33,8 +33,10 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .atas{display:flex;justify-content:space-between;align-items:center}
 .meja{font-family:'Fraunces',serif;font-size:19px}
 .waktu{color:#9aa593;font-size:12px}
-.nama{color:#5f7355;font-weight:700;font-size:12px;margin:2px 0 8px}
+.nama{color:#5f7355;font-weight:700;font-size:17px;margin:2px 0 8px}
 .isi{font-size:14px;line-height:1.55}
+.isi .barisItem{display:flex;justify-content:space-between;gap:10px}
+.isi .barisItem .rincian{color:#5f7355;font-weight:700;white-space:nowrap}
 .catatan{background:#fdf6e3;border-radius:9px;padding:7px 10px;font-size:12px;margin-top:8px}
 .bawah{display:flex;justify-content:space-between;align-items:center;margin-top:11px;flex-wrap:wrap;gap:6px}
 .total{font-weight:700;font-size:15px}
@@ -315,6 +317,13 @@ function renderDaftar(){
     const labelBayar = sudah ? "✅ Sudah Bayar"
       : menunggu ? "⏳ Menunggu Verifikasi" : "❌ Belum Bayar";
     const kelasBayar = sudah ? "sudah" : menunggu ? "menunggu" : "belum";
+    const isiRincian = p.pesanan.split(", ").map(s => {
+      const m = s.match(/^(.*) x(\d+)$/);
+      const namaItem = m ? m[1] : s;
+      const qty = m ? Number(m[2]) : 1;
+      const harga = hargaItem(namaItem);
+      return `<div class="barisItem"><span>${namaItem} x${qty}</span><span class="rincian">@${rp(harga)} — ${rp(harga * qty)}</span></div>`;
+    }).join("");
     return `
     <div class="order ${p.status.toLowerCase()} ${menunggu?"verifikasi":""}">
       <div class="atas">
@@ -322,7 +331,7 @@ function renderDaftar(){
         <div class="waktu">${jamDari(p)} · ${p.nota}</div>
       </div>
       <div class="nama">${p.nama}</div>
-      <div class="isi">${p.pesanan.split(", ").join("<br>")}</div>
+      <div class="isi">${isiRincian}</div>
       ${p.catatan ? `<div class="catatan">📝 ${p.catatan}</div>` : ""}
       <div class="bawah">
         <div class="total">${rp(p.total)}</div>
