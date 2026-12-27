@@ -78,6 +78,14 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 #bayarBatal{background:#eef2e6;color:#5f7355}
 #bayarSimpan{background:#24382b;color:#fff}
 #bayarSimpan:disabled{opacity:.35;cursor:not-allowed}
+.aksi button,.tabs button,.uangCepat button,.tombolPw button,.tombolBayar button,#filterTanggal button,.btn{
+  transition:transform .1s ease,box-shadow .1s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.aksi button:active,.tabs button:active,.uangCepat button:active,.tombolPw button:active,.tombolBayar button:active,#filterTanggal button:active,.btn:active{
+  transform:scale(.94);
+}
+.aksi button:disabled:active{transform:none}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
 </style>
 </head>
