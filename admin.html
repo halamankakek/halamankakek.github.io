@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Halaman Kakek</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b}
+.wrap{max-width:480px;margin:auto;padding:28px 16px 40px}
+h1{font-family:'Fraunces',serif;font-size:28px;margin:0 0 4px}
+.sub{color:#8a9682;font-size:13px;margin-bottom:22px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kartu{display:block;background:#fff;border:1px solid #eef0e6;border-radius:18px;padding:22px 16px;text-decoration:none;color:#24382b;box-shadow:0 2px 8px rgba(36,56,43,.06)}
+.kartu .ikon{font-size:32px;display:block;margin-bottom:10px}
+.kartu b{display:block;font-size:15px;margin-bottom:3px}
+.kartu small{color:#8a9682;font-size:12px;line-height:1.4;display:block}
+.kartu:active{transform:scale(.98)}
+input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>⚙️ Admin</h1>
+  <p class="sub">Halaman Kakek Coffee</p>
+  <input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+  <button class="btn" onclick="masuk()">Masuk</button>
+</div>
+
+<div class="wrap" id="panel" style="display:none">
+  <h1>Admin</h1>
+  <p class="sub">Halaman Kakek Coffee, mau ke mana?</p>
+  <div class="menu">
+    <a class="kartu" href="index.html">
+      <span class="ikon">🏠</span>
+      <b>Dashboard</b>
+      <small>Halaman pelanggan untuk pesan</small>
+    </a>
+    <a class="kartu" href="backend.html">
+      <span class="ikon">🍽️</span>
+      <b>Backend Menu</b>
+      <small>Atur menu, harga, varian, stok</small>
+    </a>
+    <a class="kartu" href="kasir.html">
+      <span class="ikon">🧾</span>
+      <b>Kasir</b>
+      <small>Pesanan masuk dan pembayaran</small>
+    </a>
+    <a class="kartu" href="laporan.html">
+      <span class="ikon">📊</span>
+      <b>Laporan</b>
+      <small>Rekap dan omzet penjualan</small>
+    </a>
+  </div>
+</div>
+
+<script>
+const PIN = "1234";
+function masuk(){
+  if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
+  document.getElementById("login").style.display = "none";
+  document.getElementById("panel").style.display = "block";
+}
+document.getElementById("pin").addEventListener("keydown", e => {
+  if(e.key === "Enter") masuk();
+});
+</script>
+</body>
+</html>
