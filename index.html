@@ -225,7 +225,7 @@ async function selesaiBayar(){
 }
 function downloadNota(n){
   const W = 384;
-  const H = 500 + n.items.length * 52 + (n.catatan ? 30 : 0);
+  const H = 552 + n.items.length * 52 + (n.catatan ? 30 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -256,6 +256,8 @@ function downloadNota(n){
   kiriKanan("No Nota", n.nota, "16px monospace");
   kiriKanan("Nama", n.nama, "16px monospace");
   kiriKanan("Meja", String(n.meja), "16px monospace");
+  kiriKanan("Tanggal", new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}), "15px monospace");
+  kiriKanan("Jam", new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}), "16px monospace");
   kiriKanan("Bayar", "QRIS", "16px monospace");
   kiriKanan("Status", "Menunggu Verifikasi", "15px monospace");
   garis();
