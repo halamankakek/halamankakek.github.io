@@ -63,6 +63,21 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .tombolPw button{flex:1;padding:12px;border:0;border-radius:11px;font-weight:700;cursor:pointer;font-family:inherit}
 #pwBatal{background:#eef2e6;color:#5f7355}
 #pwOke{background:#24382b;color:#fff}
+#modalBayar{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:99;align-items:center;justify-content:center;padding:20px}
+.kotakBayar{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:340px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.kotakBayar h3{margin:0 0 14px;font-size:17px}
+.barisBayar{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed #e3e9d8}
+.barisBayar small{color:#8a9682;font-weight:700}
+.barisBayar b{font-size:17px}
+#bayarKembali{color:#1e7d32}
+#bayarKembali.kurang{color:#c0392b}
+.uangCepat{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+.uangCepat button{flex:1;min-width:62px;padding:9px 4px;border:1px solid #dfe5d4;border-radius:10px;background:#fbfaf5;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
+.tombolBayar{display:flex;gap:8px;margin-top:14px}
+.tombolBayar button{flex:1;padding:13px;border:0;border-radius:11px;font-weight:700;cursor:pointer;font-family:inherit}
+#bayarBatal{background:#eef2e6;color:#5f7355}
+#bayarSimpan{background:#24382b;color:#fff}
+#bayarSimpan:disabled{opacity:.35;cursor:not-allowed}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
 </style>
 </head>
@@ -99,6 +114,21 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <div class="tombolPw">
       <button id="pwBatal">Batal</button>
       <button id="pwOke">Oke</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalBayar">
+  <div class="kotakBayar">
+    <h3>💵 Pembayaran Tunai</h3>
+    <div class="barisBayar"><small>TOTAL BAYAR</small><b id="bayarTotal"></b></div>
+    <label style="display:block;margin-top:14px;font-size:12px;font-weight:700;color:#5f7355">Nominal Bayar</label>
+    <input id="bayarNominal" type="number" inputmode="numeric" placeholder="Contoh: 100000">
+    <div class="uangCepat" id="uangCepat"></div>
+    <div class="barisBayar"><small>KEMBALIAN</small><b id="bayarKembali">Rp0</b></div>
+    <div class="tombolBayar">
+      <button id="bayarBatal" onclick="tutupPembayaran()">Batal</button>
+      <button id="bayarSimpan" onclick="simpanPembayaran()" disabled>Simpan</button>
     </div>
   </div>
 </div>
@@ -260,8 +290,10 @@ function renderDaftar(){
           <button class="btn-tolak" onclick="bayar('${p.nota}','Belum Bayar')">✖️ Tolak Bayar</button>
         ` : sudah ? `
           <button class="btn-belum" onclick="bayar('${p.nota}','Belum Bayar')">↩️ Belum Bayar</button>
-        ` : `
+        ` : String(p.metode).toUpperCase().includes("QRIS") ? `
           <button class="btn-bayar" onclick="bayar('${p.nota}','Sudah Bayar')">💰 Sudah Bayar</button>
+        ` : `
+          <button class="btn-bayar" onclick="bukaPembayaran('${p.nota}')">💵 Lakukan Pembayaran</button>
         `}
         ${p.status!=="Ditolak"&&p.status!=="Selesai" ? `<button class="btn-tolak" onclick="tolak('${p.nota}')">🚫 Tolak</button>` : ""}
         <button class="btn-cetak" onclick="cetakNota('${p.nota}')">🖨️ Cetak Nota</button>
@@ -348,6 +380,48 @@ function cetakNota(nota){
   a.download = "nota-" + p.nota + ".jpg";
   a.href = c.toDataURL("image/jpeg", 0.95);
   a.click();
+}
+let bayarNota = null, bayarTotalNilai = 0;
+function bukaPembayaran(nota){
+  const p = dataTerakhir.find(x => x.nota === nota);
+  if(!p) return;
+  bayarNota = nota;
+  bayarTotalNilai = Number(p.total || 0);
+  document.getElementById("bayarTotal").textContent = rp(bayarTotalNilai);
+  const input = document.getElementById("bayarNominal");
+  input.value = "";
+  const pilihan = [bayarTotalNilai, 20000, 50000, 100000]
+    .filter((v,i,a) => v >= bayarTotalNilai && a.indexOf(v) === i)
+    .sort((a,b) => a-b);
+  document.getElementById("uangCepat").innerHTML = pilihan.map(v =>
+    `<button onclick="isiNominal(${v})">${v === bayarTotalNilai ? "Uang Pas" : rp(v)}</button>`
+  ).join("");
+  hitungKembalian();
+  document.getElementById("modalBayar").style.display = "flex";
+  setTimeout(() => input.focus(), 50);
+}
+function isiNominal(v){
+  document.getElementById("bayarNominal").value = v;
+  hitungKembalian();
+}
+function hitungKembalian(){
+  const nominal = Number(document.getElementById("bayarNominal").value || 0);
+  const kembali = nominal - bayarTotalNilai;
+  const el = document.getElementById("bayarKembali");
+  el.textContent = kembali >= 0 ? rp(kembali) : "Kurang " + rp(-kembali);
+  el.classList.toggle("kurang", kembali < 0);
+  document.getElementById("bayarSimpan").disabled = kembali < 0 || !nominal;
+}
+document.getElementById("bayarNominal").addEventListener("input", hitungKembalian);
+function tutupPembayaran(){
+  document.getElementById("modalBayar").style.display = "none";
+  bayarNota = null;
+}
+function simpanPembayaran(){
+  if(!bayarNota) return;
+  const nota = bayarNota;
+  tutupPembayaran();
+  bayar(nota, "Sudah Bayar");
 }
 function mintaPassword(judul){
   return new Promise(resolve => {
