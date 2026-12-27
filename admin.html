@@ -28,17 +28,27 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 .kat .panah{color:#b7c2a8;font-size:22px;font-weight:700}
 .kembali{border:0;background:#eef2e6;color:#24382b;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;font-family:inherit;margin-bottom:12px}
 .item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f2e8}
-.item:last-child{border-bottom:0}
 .item.habis{opacity:.45}
 .item .ikon{font-size:20px;background:#f2f5ec;width:38px;height:38px;min-width:38px;border-radius:10px;display:flex;align-items:center;justify-content:center}
 .item .info{flex:1;min-width:0}
 .item small{color:#9aa593}
 .label-habis{display:inline-block;background:#fdecec;color:#c0392b;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:5px;vertical-align:middle}
-.aksi{display:flex;flex-direction:column;gap:6px}
+.aksi{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .toggle{border:0;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px;white-space:nowrap}
 .toggle.on{background:#e4f2e0;color:#2e7d32}
 .toggle.off{background:#fdecec;color:#c0392b}
+.btn-sub{border:1px solid #dfe5d4;background:#fff;color:#24382b;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px;white-space:nowrap}
 .hapus{border:0;background:none;color:#c0392b;font-weight:700;padding:4px 11px;cursor:pointer;font-family:inherit;font-size:12px}
+.panel-sub{background:#f7f9f2;border:1px solid #eef0e6;border-radius:12px;padding:10px 12px;margin:2px 0 12px 48px}
+.sub-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #e3e9d8}
+.sub-item.habis{opacity:.45}
+.sub-item .info{flex:1;min-width:0}
+.sub-item small{color:#9aa593}
+.grup{display:inline-block;background:#eef2e6;color:#5f7355;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;margin-right:5px;vertical-align:middle}
+.form-sub{margin-top:10px}
+.form-sub input,.form-sub select{padding:9px 10px;margin:4px 0 8px;font-size:13px}
+.form-sub .btn{padding:10px;font-size:13px}
+.petunjuk{font-size:11px;color:#9aa593;margin:0 0 8px;line-height:1.5}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
 </style>
 </head>
@@ -53,7 +63,7 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 
 <div class="wrap" id="panel" style="display:none">
   <h1>Backend Menu</h1>
-  <p class="sub">Tambah menu, hapus menu, dan atur tersedia atau habis dari sini.</p>
+  <p class="sub">Tambah menu, hapus menu, atur tersedia atau habis, dan kelola sub pilihan dari sini.</p>
 
   <div class="kartu">
     <h2>➕ Tambah Kategori</h2>
@@ -79,6 +89,7 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
     <label>Badge (boleh kosong)</label>
     <input id="menuBadge" placeholder="⭐ Best Seller">
     <button class="btn" onclick="tambahMenu()">Simpan Menu</button>
+    <p class="petunjuk" style="margin-top:10px">Menu baru tampil sebagai tombol + di web pelanggan. Kalau menu itu punya sub pilihan seperti Hot/Ice, tambahkan subnya lewat tombol Sub di daftar menu bawah.</p>
   </div>
 
   <div class="kartu">
@@ -90,7 +101,8 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234"; // ganti PIN kamu
-let semuaMenu = [], semuaKategori = [], katAktif = null;
+let semuaMenu = [], semuaKategori = [], semuaVarian = [], katAktif = null;
+let subTerbuka = null;
 
 function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
@@ -98,17 +110,22 @@ function masuk(){
   document.getElementById("panel").style.display="block";
   muat();
 }
-function isAktif(m){
-  return m.aktif === true || m.aktif === "TRUE" || m.aktif === "true" || m.aktif === undefined;
+function isAktif(x){
+  return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 }
+function rp(n){ return "Rp" + Number(n).toLocaleString("id-ID"); }
 async function muat(){
-  document.getElementById("daftar").textContent = "Memuat dari Spreadsheet...";
   const res = await fetch(API + "?admin=1");
   const data = await res.json();
-  semuaMenu = data.menu; semuaKategori = data.kategori;
+  semuaMenu = data.menu; semuaKategori = data.kategori; semuaVarian = data.varian || [];
   document.getElementById("menuKategori").innerHTML =
     semuaKategori.map(k=>`<option>${k.nama}</option>`).join("");
   render();
+}
+function varianMenu(m){
+  return semuaVarian
+    .map((v,i)=>({v,i}))
+    .filter(x => x.v.kategori === m.kategori && x.v.menu === m.nama);
 }
 function render(){
   const el = document.getElementById("daftar");
@@ -117,30 +134,65 @@ function render(){
       ${semuaKategori.map(k=>{
         const items = semuaMenu.filter(m=>m.kategori===k.nama);
         const habis = items.filter(m=>!isAktif(m)).length;
-        return `<div class="kat" onclick="katAktif='${k.nama}';render()">
+        return `<div class="kat" onclick="katAktif='${k.nama}';subTerbuka=null;render()">
           <div class="ikon">${k.ikon}</div>
           <div class="teks"><b>${k.nama}</b>
           <small>${items.length} menu${habis ? " · " + habis + " habis" : ""}</small></div>
           <div class="panah">›</div></div>`;
       }).join("")}
       </div>`;
-  } else {
-    const items = semuaMenu.filter(m=>m.kategori===katAktif);
-    el.innerHTML = `
-      <button class="kembali" onclick="katAktif=null;render()">← Semua Kategori</button>
-      ${items.map(m=>{
-        const aktif = isAktif(m);
-        return `<div class="item ${aktif ? "" : "habis"}">
-          <div class="ikon">${m.ikon}</div>
-          <div class="info"><b>${m.nama}</b>${aktif ? "" : '<span class="label-habis">HABIS</span>'}<br>
-          <small>${m.kategori} · Rp${Number(m.harga).toLocaleString("id-ID")}</small></div>
-          <div class="aksi">
-            <button class="toggle ${aktif ? "on" : "off"}" onclick="ubahAktif('${m.kategori}','${m.nama}',${!aktif})">${aktif ? "● Tersedia" : "○ Habis"}</button>
-            <button class="hapus" onclick="hapusMenu('${m.kategori}','${m.nama}')">Hapus</button>
-          </div>
-        </div>`;
-      }).join("") || "Belum ada menu di kategori ini."}`;
+    return;
   }
+  const items = semuaMenu.map((m,i)=>({m,i})).filter(x=>x.m.kategori===katAktif);
+  el.innerHTML = `
+    <button class="kembali" onclick="katAktif=null;subTerbuka=null;render()">← Semua Kategori</button>
+    ${items.map(({m,i})=>{
+      const aktif = isAktif(m);
+      const subs = varianMenu(m);
+      const terbuka = subTerbuka === i;
+      return `<div class="item ${aktif ? "" : "habis"}">
+        <div class="ikon">${m.ikon}</div>
+        <div class="info"><b>${m.nama}</b>${aktif ? "" : '<span class="label-habis">HABIS</span>'}<br>
+        <small>${m.kategori} · ${rp(m.harga)}</small></div>
+        <div class="aksi">
+          <button class="toggle ${aktif ? "on" : "off"}" onclick="ubahAktif(${i})">${aktif ? "● Tersedia" : "○ Habis"}</button>
+          <button class="btn-sub" onclick="toggleSub(${i})">Sub (${subs.length}) ${terbuka ? "▴" : "▾"}</button>
+          <button class="hapus" onclick="hapusMenu(${i})">Hapus</button>
+        </div>
+      </div>
+      ${terbuka ? panelSub(m,i,subs) : ""}`;
+    }).join("") || "Belum ada menu di kategori ini."}`;
+}
+function panelSub(m,i,subs){
+  return `<div class="panel-sub">
+    ${subs.map(({v,i:vi})=>{
+      const aktif = isAktif(v);
+      return `<div class="sub-item ${aktif ? "" : "habis"}">
+        <div class="info"><span class="grup">${v.grup.toUpperCase()}</span><b>${v.pilihan}</b>
+        ${v.harga > 0 ? `<br><small>${rp(v.harga)}</small>` : ""}</div>
+        <button class="toggle ${aktif ? "on" : "off"}" onclick="ubahAktifVarian(${vi})">${aktif ? "● Tersedia" : "○ Habis"}</button>
+        <button class="hapus" onclick="hapusVarian(${vi})">Hapus</button>
+      </div>`;
+    }).join("") || '<p class="petunjuk">Belum ada sub. Menu ini tampil sebagai tombol + di web pelanggan.</p>'}
+    <div class="form-sub">
+      <p class="petunjuk">Tambah sub: grup <b>Jenis</b> harga dikosongkan, grup <b>Suhu</b> atau <b>Ukuran</b> isi harga.</p>
+      <div class="baris">
+        <div><label>Grup</label>
+          <select id="subGrup${i}">
+            <option>Jenis</option>
+            <option>Suhu</option>
+            <option>Ukuran</option>
+          </select></div>
+        <div><label>Pilihan</label><input id="subPilihan${i}" placeholder="Contoh: Ice"></div>
+        <div><label>Harga</label><input id="subHarga${i}" type="number" placeholder="23000"></div>
+      </div>
+      <button class="btn" onclick="tambahVarian(${i})">+ Tambah Sub</button>
+    </div>
+  </div>`;
+}
+function toggleSub(i){
+  subTerbuka = subTerbuka === i ? null : i;
+  render();
 }
 async function kirim(data){
   await fetch(API,{method:"POST",body:JSON.stringify(data)});
@@ -165,11 +217,38 @@ function tambahMenu(){
     badge:document.getElementById("menuBadge").value.trim()});
   ["menuNama","menuHarga","menuIkon","menuDesc","menuBadge"].forEach(id=>document.getElementById(id).value="");
 }
-function ubahAktif(kategori,nama,aktif){
-  kirim({action:"ubahAktif",kategori,nama,aktif});
+function ubahAktif(i){
+  const m = semuaMenu[i];
+  kirim({action:"ubahAktif",kategori:m.kategori,nama:m.nama,aktif:!isAktif(m)});
 }
-function hapusMenu(kategori,nama){
-  if(confirm("Hapus menu "+nama+" dari "+kategori+"?")) kirim({action:"hapusMenu",kategori,nama});
+function hapusMenu(i){
+  const m = semuaMenu[i];
+  if(confirm("Hapus menu "+m.nama+" dari "+m.kategori+"? Subnya ikut terhapus.")){
+    subTerbuka = null;
+    kirim({action:"hapusMenu",kategori:m.kategori,nama:m.nama});
+  }
+}
+function tambahVarian(i){
+  const m = semuaMenu[i];
+  const grup = document.getElementById("subGrup"+i).value;
+  const pilihan = document.getElementById("subPilihan"+i).value.trim();
+  const harga = document.getElementById("subHarga"+i).value;
+  if(!pilihan) return alert("Isi nama pilihan dulu, contoh Ice");
+  if(grup !== "Jenis" && !harga) return alert("Grup "+grup+" harus isi harga");
+  kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,
+    harga: grup === "Jenis" ? "" : harga});
+}
+function ubahAktifVarian(vi){
+  const v = semuaVarian[vi];
+  kirim({action:"ubahAktifVarian",kategori:v.kategori,menu:v.menu,
+    grup:v.grup,pilihan:v.pilihan,aktif:!isAktif(v)});
+}
+function hapusVarian(vi){
+  const v = semuaVarian[vi];
+  if(confirm("Hapus sub "+v.grup+" "+v.pilihan+" dari "+v.menu+"?")){
+    kirim({action:"hapusVarian",kategori:v.kategori,menu:v.menu,
+      grup:v.grup,pilihan:v.pilihan});
+  }
 }
 </script>
 </body>
