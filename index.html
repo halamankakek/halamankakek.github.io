@@ -51,15 +51,6 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
 #bayarTotal{font-family:'Fraunces',serif;font-size:32px;margin:8px 0}
 #bayarQR{width:260px;max-width:80vw;border-radius:16px;border:1px solid #eef0e6;display:none;margin:6px auto}
 #bayarKet{color:#8a9682;font-size:12px;line-height:1.6}
-#notaCetak{display:none}
-@media print{
-  body>*{display:none !important}
-  #notaCetak{display:block !important;font-family:monospace;font-size:13px;color:#000;padding:10px}
-  #notaCetak h3{text-align:center;margin:0}
-  #notaCetak .tengah{text-align:center}
-  #notaCetak hr{border:0;border-top:1px dashed #000}
-  #notaCetak .baris{display:flex;justify-content:space-between}
-}
 </style>
 </head>
 <body>
@@ -108,8 +99,6 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
     <button class="btn" onclick="selesaiBayar()">✅ Sudah Bayar / Selesai</button>
   </div>
 </div>
-
-<div id="notaCetak"></div>
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
@@ -208,7 +197,7 @@ async function kirim(){
     document.getElementById("bayarJudul").textContent = "Scan QRIS";
     document.getElementById("bayarQR").style.display = "block";
     document.getElementById("bayarKet").textContent =
-      "Scan pakai e-wallet atau m-banking, masukkan nominal persis seperti di atas. Setelah bayar, klik tombol di bawah, nota akan tercetak otomatis.";
+      "Scan pakai e-wallet atau m-banking, masukkan nominal persis seperti di atas. Setelah bayar, klik tombol di bawah, nota JPEG akan ter-download otomatis.";
   } else {
     document.getElementById("bayarJudul").textContent = "Bayar di Kasir";
     document.getElementById("bayarQR").style.display = "none";
@@ -228,26 +217,67 @@ async function selesaiBayar(){
     })});
   }
   if(notaTerakhir && notaTerakhir.metode === "QRIS"){
-    const n = notaTerakhir;
-    document.getElementById("notaCetak").innerHTML = `
-      <h3>HALAMAN KAKEK COFFEE</h3>
-      <div class="tengah">Terima kasih sudah mampir 🌿</div>
-      <hr>
-      <div class="baris"><span>No Nota</span><span>${n.nota}</span></div>
-      <div class="baris"><span>Nama</span><span>${n.nama}</span></div>
-      <div class="baris"><span>Meja</span><span>${n.meja}</span></div>
-      <div class="baris"><span>Bayar</span><span>QRIS ✅</span></div>
-      <hr>
-      ${n.items.map(it=>`<div class="baris"><span>${it.nama} x${it.qty}</span><span>${rp(it.sub)}</span></div>`).join("")}
-      ${n.catatan ? `<div>Catatan: ${n.catatan}</div>` : ""}
-      <hr>
-      <div class="baris"><b>TOTAL</b><b>${rp(n.total)}</b></div>
-      <hr>
-      <div class="tengah">Pesananmu sedang kami siapkan</div>`;
-    window.print();
+    downloadNota(notaTerakhir);
   } else {
     alert("Terima kasih! Pesananmu sedang kami siapkan 🌿");
   }
+}
+function downloadNota(n){
+  const W = 384;
+  const H = 470 + n.items.length * 52 + (n.catatan ? 30 : 0);
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0,0,W,H);
+  x.fillStyle = "#000";
+  let y = 40;
+  const tengah = (teks, font, jarak) => {
+    x.font = font; x.textAlign = "center";
+    x.fillText(teks, W/2, y); y += jarak || 26;
+  };
+  const kiriKanan = (kiri, kanan, font) => {
+    x.font = font; x.textAlign = "left";
+    x.fillText(kiri, 16, y);
+    x.textAlign = "right";
+    x.fillText(kanan, W-16, y);
+    y += 26;
+  };
+  const garis = () => {
+    x.save();
+    x.setLineDash([5,4]);
+    x.beginPath(); x.moveTo(16,y-16); x.lineTo(W-16,y-16); x.stroke();
+    x.restore(); y += 10;
+  };
+  tengah("HALAMAN KAKEK", "bold 27px monospace", 30);
+  tengah("COFFEE", "bold 27px monospace", 30);
+  tengah("Terima kasih sudah mampir", "15px monospace", 28);
+  garis();
+  kiriKanan("No Nota", n.nota, "16px monospace");
+  kiriKanan("Nama", n.nama, "16px monospace");
+  kiriKanan("Meja", String(n.meja), "16px monospace");
+  kiriKanan("Bayar", "QRIS", "16px monospace");
+  kiriKanan("Status", "Menunggu Verifikasi", "15px monospace");
+  garis();
+  n.items.forEach(it => {
+    kiriKanan(it.nama, "", "16px monospace");
+    kiriKanan("  x" + it.qty, rp(it.sub), "16px monospace");
+  });
+  if(n.catatan){
+    x.font = "15px monospace"; x.textAlign = "left";
+    x.fillText("Catatan: " + n.catatan, 16, y); y += 28;
+  }
+  garis();
+  kiriKanan("TOTAL", rp(n.total), "bold 21px monospace");
+  y += 4; garis();
+  tengah("Pesananmu sedang", "15px monospace");
+  tengah("kami siapkan", "15px monospace");
+  tengah("~ Halaman Kakek ~", "15px monospace");
+
+  const a = document.createElement("a");
+  a.download = "nota-" + n.nota + ".jpg";
+  a.href = c.toDataURL("image/jpeg", 0.95);
+  a.click();
+  alert("Nota ter-download 🌿 Tunjukkan ke kasir bila diminta.");
 }
 muat();
 </script>
