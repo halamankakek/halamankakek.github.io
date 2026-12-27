@@ -218,13 +218,12 @@ function renderDaftar(){
   }).join("") || `<div class="kosong">${tabAktif==="masuk" ? "Tidak ada pesanan masuk" : "Tidak ada pesanan selesai di tanggal ini"}</div>`;
 }
 function hargaItem(namaLengkap){
-  const kurung = namaLengkap.match(/^(.*?)\s*\((.*)\)$/);
-  if(!kurung) return hargaMenu[namaLengkap] || 0;
-  const namaDasar = kurung[1].trim();
-  const pilihan = kurung[2].split(",").map(s => s.trim());
+  if(hargaMenu[namaLengkap]) return hargaMenu[namaLengkap];
   const sub = semuaVarian.find(v =>
-    v.menu === namaDasar && pilihan.includes(v.pilihan) && Number(v.harga) > 0);
-  return sub ? Number(sub.harga) : (hargaMenu[namaDasar] || 0);
+    Number(v.harga) > 0 &&
+    namaLengkap.startsWith(v.menu + " ") &&
+    namaLengkap.endsWith(" " + v.pilihan));
+  return sub ? Number(sub.harga) : 0;
 }
 function cetakNota(nota){
   const p = dataTerakhir.find(x => x.nota === nota);
