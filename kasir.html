@@ -169,6 +169,7 @@ const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
 let sudahSentuh = false;
+let adaVerif = false, timerVerif = null;
 let nominalBayar = {};
 try { nominalBayar = JSON.parse(localStorage.getItem("nominalBayarHK") || "{}"); } catch(e){ nominalBayar = {}; }
 function simpanNominalBayar(){
@@ -198,6 +199,7 @@ function aktifkanSentuh(){
   if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if(audioCtx.state === "suspended") audioCtx.resume();
   if(window.speechSynthesis){
+    speechSynthesis.getVoices();
     const pancing = new SpeechSynthesisUtterance("");
     pancing.volume = 0;
     speechSynthesis.speak(pancing);
@@ -210,6 +212,7 @@ async function masuk(){
   document.getElementById("panel").style.display="block";
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if(window.speechSynthesis){
+    speechSynthesis.getVoices();
     const pancing = new SpeechSynthesisUtterance("");
     pancing.volume = 0;
     speechSynthesis.speak(pancing);
@@ -255,17 +258,37 @@ function jamDari(p){
   return String(d.getHours()).padStart(2,"0") + ":" +
     String(d.getMinutes()).padStart(2,"0");
 }
+function suaraPerempuan(){
+  if(!window.speechSynthesis) return null;
+  const semua = speechSynthesis.getVoices()
+    .filter(v => v.lang && v.lang.toLowerCase().startsWith("id"));
+  if(!semua.length) return null;
+  const perempuan = /female|perempuan|gadis|damayanti|sari|dewi|putri|ayu/i;
+  const laki = /male|laki|andika|budi|ardi/i;
+  return semua.find(v => perempuan.test(v.name))
+    || semua.find(v => /google/i.test(v.name))
+    || semua.find(v => !laki.test(v.name))
+    || semua[0];
+}
+if(window.speechSynthesis){
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
+function bicara(teks){
+  if(!window.speechSynthesis) return false;
+  speechSynthesis.cancel();
+  const suara = new SpeechSynthesisUtterance(teks);
+  suara.lang = "id-ID";
+  const v = suaraPerempuan();
+  if(v) suara.voice = v;
+  suara.rate = 0.95;
+  suara.pitch = 1.1;
+  suara.volume = 1;
+  speechSynthesis.speak(suara);
+  return true;
+}
 function bunyi(){
   if(navigator.vibrate) navigator.vibrate([300,100,300,100,500]);
-  if(window.speechSynthesis){
-    speechSynthesis.cancel();
-    const suara = new SpeechSynthesisUtterance("Pesanan baru diterima");
-    suara.lang = "id-ID";
-    suara.rate = 0.95;
-    suara.volume = 1;
-    speechSynthesis.speak(suara);
-    return;
-  }
+  if(bicara("Pesanan baru diterima")) return;
   if(!audioCtx) return;
   if(audioCtx.state === "suspended") audioCtx.resume();
   const nada = [880, 1174, 880, 1568];
@@ -282,6 +305,20 @@ function bunyi(){
     o.stop(mulai + 0.5);
   });
 }
+function cekVerif(jumlah){
+  if(jumlah > 0 && !adaVerif){
+    adaVerif = true;
+    bicara("Menunggu verifikasi pembayaran QRIS");
+    clearInterval(timerVerif);
+    timerVerif = setInterval(() => {
+      if(adaVerif) bicara("Menunggu verifikasi pembayaran QRIS");
+    }, 15000);
+  }else if(jumlah === 0 && adaVerif){
+    adaVerif = false;
+    clearInterval(timerVerif);
+    timerVerif = null;
+  }
+}
 async function muat(){
   const res = await fetch(API + "?action=pesanan");
   const data = await res.json();
@@ -293,6 +330,7 @@ async function muat(){
   notaDikenal = [...new Set([...(notaDikenal || []),
     ...data.pesanan.map(p => p.nota)])];
   const verif = data.pesanan.filter(p=>p.bayar==="Menunggu Verifikasi").length;
+  cekVerif(verif);
   document.getElementById("info").textContent =
     verif ? "⏳ " + verif + " menunggu verifikasi" : "tidak ada verifikasi tertunda";
   dataTerakhir = data.pesanan;
