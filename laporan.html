@@ -97,10 +97,6 @@ th:last-child,td:last-child{text-align:right}
     <h2>🧾 Rincian Transaksi</h2>
     <div id="rincian"></div>
   </div>
-  <div class="kartu" style="margin-bottom:14px">
-    <h2>💸 Rincian Pengeluaran</h2>
-    <div id="rincianPengeluaran"></div>
-  </div>
   <div class="kartu no-print" style="margin-bottom:14px">
     <h2 style="margin:0;cursor:pointer" onclick="toggleCatatPengeluaran()">➕ Catat Pengeluaran</h2>
     <div id="menuCatatPengeluaran" style="display:none;margin-top:14px">
@@ -119,6 +115,10 @@ th:last-child,td:last-child{text-align:right}
       <input id="keluarJumlah" type="number" inputmode="numeric" placeholder="Contoh: 150000">
       <button class="btn" id="btnSimpanKeluar" onclick="simpanPengeluaran()">Simpan Pengeluaran</button>
     </div>
+  </div>
+  <div class="kartu" style="margin-bottom:14px">
+    <h2>💸 Rincian Pengeluaran</h2>
+    <div id="rincianPengeluaran"></div>
   </div>
   <button class="btn no-print" id="btnCetak" onclick="window.print()">🖨️ Cetak PDF</button>
 
