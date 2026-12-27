@@ -333,11 +333,23 @@ async function post(data){
   muat();
 }
 function ubah(nota,status){ post({action:"ubahStatus",nota,status}); }
-function bayar(nota,bayar){ post({action:"ubahBayar",nota,bayar}); }
+function bayar(nota,bayar){
+  const p = dataTerakhir.find(x => x.nota === nota);
+  if(p && p.status === "Selesai" && bayar === "Belum Bayar"){
+    const pw = prompt("Masukkan password untuk mengubah pesanan selesai jadi Belum Bayar");
+    if(pw !== PIN){ alert("Password salah, status bayar tidak diubah"); return; }
+  }
+  post({action:"ubahBayar",nota,bayar});
+}
 function tolak(nota){
   if(confirm("Tolak pesanan ini?")) ubah(nota,"Ditolak");
 }
 function hapus(nota){
+  const p = dataTerakhir.find(x => x.nota === nota);
+  if(p && p.status === "Selesai"){
+    const pw = prompt("Masukkan password untuk menghapus pesanan selesai");
+    if(pw !== PIN){ alert("Password salah, pesanan tidak dihapus"); return; }
+  }
   if(confirm("Hapus permanen pesanan ini dari Spreadsheet?"))
     post({action:"hapusPesanan",nota});
 }
