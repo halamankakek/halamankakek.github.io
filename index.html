@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b;font-size:14px}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b;font-size:14px;padding-bottom:84px}
 header{text-align:center;padding:14px 12px 4px}
 .logo{width:190px;max-width:60vw;display:block;margin:auto}
 header p{margin:2px 0 0;font-size:12px;color:#8a9682}
@@ -21,8 +21,16 @@ h2 .ikon{background:#eef2e6;width:28px;height:28px;border-radius:9px;display:fle
 .info{flex:1;min-width:0}
 .nama{font-weight:700;font-size:14px}
 .desc{font-size:11px;color:#9aa593;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.harga{color:#5f7355;font-weight:700;font-size:13px;white-space:nowrap}
+.harga{color:#5f7355;font-weight:700;font-size:13px}
 .badge{display:inline-block;background:#eef2e6;color:#5f7355;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:5px;vertical-align:middle}
+.qty{display:flex;align-items:center;gap:7px}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid #24382b;background:#fff;color:#24382b;font-size:16px;font-weight:700;cursor:pointer;line-height:1}
+.qty button.tambah{background:#24382b;color:#fff}
+.qty span{min-width:16px;text-align:center;font-weight:700}
+#bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:536px;margin:auto;background:#24382b;color:#fff;border-radius:16px;padding:13px 16px;display:none;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(36,56,43,.35);cursor:pointer}
+#bar b{font-size:15px}
+#bar small{display:block;opacity:.75;font-size:11px}
+#bar .pesan{background:#fff;color:#24382b;font-weight:700;padding:9px 16px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -38,6 +46,11 @@ h2 .ikon{background:#eef2e6;width:28px;height:28px;border-radius:9px;display:fle
     <a class="chip" href="#Makanan">🍽️ Makanan</a>
   </div>
   <div id="menu"></div>
+</div>
+
+<div id="bar" onclick="checkout()">
+  <div><small id="barItem">0 item</small><b id="barTotal">Rp0</b></div>
+  <div class="pesan">Pesan →</div>
 </div>
 
 <script>
@@ -57,18 +70,46 @@ const kategori = [
   {nama:"Makanan", ikon:"🍽️"}
 ];
 const rp = n => "Rp" + n.toLocaleString("id-ID");
-document.getElementById("menu").innerHTML = kategori.map(kat => `
-  <h2 id="${kat.nama.replace(" ","")}"><span class="ikon">${kat.ikon}</span> ${kat.nama}</h2>
-  ${menu.filter(m => m.kategori === kat.nama).map(m => `
-    <div class="kartu">
-      <div class="ikon-menu">${m.ikon}</div>
-      <div class="info">
-        <div class="nama">${m.nama}${m.badge ? `<span class="badge">${m.badge}</span>` : ""}</div>
-        <div class="desc">${m.desc}</div>
-      </div>
-      <div class="harga">${rp(m.harga)}</div>
-    </div>`).join("")}
-`).join("");
+let keranjang = {};
+
+function render(){
+  document.getElementById("menu").innerHTML = kategori.map(kat => `
+    <h2 id="${kat.nama.replace(" ","")}"><span class="ikon">${kat.ikon}</span> ${kat.nama}</h2>
+    ${menu.map((m,i)=>({m,i})).filter(x=>x.m.kategori===kat.nama).map(({m,i})=>`
+      <div class="kartu">
+        <div class="ikon-menu">${m.ikon}</div>
+        <div class="info">
+          <div class="nama">${m.nama}${m.badge?`<span class="badge">${m.badge}</span>`:""}</div>
+          <div class="desc">${m.desc}</div>
+          <div class="harga">${rp(m.harga)}</div>
+        </div>
+        <div class="qty">
+          ${keranjang[i] ? `<button onclick="ubah(${i},-1)">−</button><span>${keranjang[i]}</span>` : ""}
+          <button class="tambah" onclick="ubah(${i},1)">+</button>
+        </div>
+      </div>`).join("")}
+  `).join("");
+
+  let item=0,total=0;
+  for(let i in keranjang){ item+=keranjang[i]; total+=keranjang[i]*menu[i].harga; }
+  document.getElementById("bar").style.display = item ? "flex" : "none";
+  document.getElementById("barItem").textContent = item + " item";
+  document.getElementById("barTotal").textContent = rp(total);
+}
+function ubah(i,d){
+  keranjang[i]=(keranjang[i]||0)+d;
+  if(keranjang[i]<=0) delete keranjang[i];
+  render();
+}
+function checkout(){
+  let teks="Pesanan kamu:\n", total=0;
+  for(let i in keranjang){
+    teks += `${menu[i].nama} x${keranjang[i]} = ${rp(menu[i].harga*keranjang[i])}\n`;
+    total += menu[i].harga*keranjang[i];
+  }
+  alert(teks + "\nTotal: " + rp(total));
+}
+render();
 </script>
 </body>
 </html>
