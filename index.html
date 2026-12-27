@@ -318,8 +318,17 @@ async function kirimPesanan(){
   };
   const res = await fetch(API,{method:"POST",body:JSON.stringify(data)});
   const hasil = await res.json();
+  let notaBaru = hasil.nota;
+  if(!notaBaru){
+    const res2 = await fetch(API + "?action=pesanan");
+    const data2 = await res2.json();
+    const cocok = data2.pesanan.filter(p =>
+      p.nama === nama && String(p.meja) === String(meja) &&
+      Number(p.total) === Number(data.total) && p.pesanan === data.pesanan);
+    if(cocok.length) notaBaru = cocok[cocok.length-1].nota;
+  }
   btn.disabled = false; btn.textContent = "Kirim Pesanan";
-  pesananTerakhir = {...data, nota: hasil.nota, status:"Baru", bayar:"Belum Bayar",
+  pesananTerakhir = {...data, nota: notaBaru, status:"Baru", bayar:"Belum Bayar",
     items: JSON.parse(JSON.stringify(keranjang))};
   keranjang = []; renderBar();
   tutup("modalKeranjang");
@@ -432,9 +441,15 @@ function cetakNota(){
   garis();
   kiriKanan("TOTAL", rp(p.total), "bold 21px monospace");
   y += 4; garis();
-  tengah("Senang bisa melayanimu,", "15px monospace");
-  tengah("sampai jumpa lagi ya", "15px monospace");
-  tengah("~ Halaman Kakek ~", "15px monospace");
+  if(String(p.metode).toUpperCase().includes("QRIS")){
+    tengah("Pesanan anda akan segera", "15px monospace");
+    tengah("diproses setelah verifikasi", "15px monospace");
+    tengah("pembayaran selesai, terima kasih", "15px monospace");
+  }else{
+    tengah("Silahkan Lakukan Pembayaran", "15px monospace");
+    tengah("di Kasir", "15px monospace");
+    tengah("terima kasih", "15px monospace");
+  }
   const a = document.createElement("a");
   a.download = "nota-" + p.nota + ".jpg";
   a.href = c.toDataURL("image/jpeg", 0.95);
