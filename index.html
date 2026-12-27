@@ -47,6 +47,7 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
 .barisKeranjang .info{flex:1}
 .barisKeranjang small{color:#9aa593}
+.catatanItem{margin:0 0 10px;padding:9px 11px;font-size:13px}
 .qty{display:flex;align-items:center;gap:9px}
 .qty button{width:30px;height:30px;border:0;border-radius:50%;background:#eef2e6;color:#24382b;font-size:17px;font-weight:700;cursor:pointer;line-height:1}
 .totalBaris{display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding:13px 0}
@@ -141,7 +142,7 @@ label{font-size:12px;font-weight:700;color:#5f7355}
     </div>
     <button class="btn" onclick="cetakNota()">🖨️ Simpan Nota</button>
     <button class="btn-batal" id="btnBatalPesanan" onclick="batalkanPesanan()">Batalkan Pesanan</button>
-    <button class="btn-batal" onclick="tutup('modalStatus')">Tutup</button>
+    <button class="btn-batal" onclick="location.reload()">Tutup</button>
   </div>
 </div>
 
@@ -252,9 +253,9 @@ function masukKeranjang(){
   tutup("modalSub");
 }
 function tambahKeKeranjang(nama, harga){
-  const ada = keranjang.find(k=>k.nama===nama);
+  const ada = keranjang.find(k=>k.nama===nama && !k.catatan);
   if(ada) ada.qty++;
-  else keranjang.push({nama, harga, qty:1});
+  else keranjang.push({nama, harga, qty:1, catatan:""});
   renderBar();
 }
 function totalKeranjang(){
@@ -281,7 +282,10 @@ function renderKeranjang(){
         <button onclick="ubahQty(${i},1)">+</button>
       </div>
       <b style="min-width:74px;text-align:right">${rp(k.harga*k.qty)}</b>
-    </div>`).join("") || '<div class="kosong">Keranjang kosong</div>';
+    </div>
+    <input class="catatanItem" placeholder="Catatan untuk ${k.nama} (boleh kosong)"
+      value="${String(k.catatan || "").replace(/"/g, "&quot;")}"
+      oninput="keranjang[${i}].catatan = this.value">`).join("") || '<div class="kosong">Keranjang kosong</div>';
   document.getElementById("totalKeranjang").textContent = rp(totalKeranjang());
 }
 function ubahQty(i, delta){
@@ -308,6 +312,10 @@ async function kirimPesanan(){
   if(!meja) return alert("Isi nomor meja dulu ya");
   const btn = document.getElementById("btnKirim");
   btn.disabled = true; btn.textContent = "Mengirim...";
+  const catatanItem = keranjang
+    .filter(k=>k.catatan && k.catatan.trim())
+    .map(k=>k.nama + ": " + k.catatan.trim());
+  const catatanUmum = document.getElementById("catatan").value.trim();
   const data = {
     action: "pesan",
     nota: "HK-" + Date.now().toString().slice(-6),
@@ -315,7 +323,7 @@ async function kirimPesanan(){
     pesanan: keranjang.map(k=>k.nama + " x" + k.qty).join(", "),
     total: totalKeranjang(),
     metode,
-    catatan: document.getElementById("catatan").value.trim()
+    catatan: [catatanUmum, ...catatanItem].filter(Boolean).join(" | ")
   };
   const res = await fetch(API,{method:"POST",body:JSON.stringify(data)});
   const hasil = await res.json();
@@ -377,7 +385,7 @@ function renderStatus(){
   document.getElementById("statusTeks").textContent =
     teks + " · " + p.nota + " · Meja " + p.meja + " · " + p.metode + " · " + p.bayar;
   document.getElementById("statusIsi").innerHTML =
-    p.items.map(k=>`<div class="barisKeranjang"><div class="info"><b>${k.nama}</b><br><small>${k.qty} x ${rp(k.harga)}</small></div><b>${rp(k.harga*k.qty)}</b></div>`).join("");
+    p.items.map(k=>`<div class="barisKeranjang"><div class="info"><b>${k.nama}</b><br><small>${k.qty} x ${rp(k.harga)}${k.catatan && k.catatan.trim() ? "<br>Catatan: " + k.catatan.trim() : ""}</small></div><b>${rp(k.harga*k.qty)}</b></div>`).join("");
   document.getElementById("statusTotal").textContent = rp(p.total);
   document.getElementById("btnBatalPesanan").style.display =
     p.status === "Baru" ? "block" : "none";
@@ -395,7 +403,8 @@ function cetakNota(){
   const tglNota = new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
   const jam = new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":");
   const W = 384;
-  const H = 526 + p.items.length * 52 + (p.catatan ? 30 : 0);
+  const jmlCatatanItem = p.items.filter(it=>it.catatan && it.catatan.trim()).length;
+  const H = 526 + p.items.length * 52 + jmlCatatanItem * 26 + (p.catatan ? 30 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -434,6 +443,10 @@ function cetakNota(){
   p.items.forEach(it => {
     kiriKanan(it.nama, "", "16px monospace");
     kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.harga*it.qty), "16px monospace");
+    if(it.catatan && it.catatan.trim()){
+      x.font = "15px monospace"; x.textAlign = "left";
+      x.fillText("  Catatan: " + it.catatan.trim(), 16, y); y += 26;
+    }
   });
   if(p.catatan){
     x.font = "15px monospace"; x.textAlign = "left";
