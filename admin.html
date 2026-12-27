@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Halaman Kakek</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b;font-size:14px}
+.wrap{max-width:560px;margin:auto;padding:18px 14px 40px}
+h1{font-family:'Fraunces',serif;font-size:24px;margin:6px 0 2px}
+.sub{color:#8a9682;font-size:12px;margin-bottom:18px}
+.kartu{background:#fff;border:1px solid #eef0e6;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
+.kartu h2{font-size:15px;margin:0 0 12px}
+label{font-size:12px;font-weight:700;color:#5f7355}
+input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fbfaf5}
+.baris{display:flex;gap:10px}
+.baris>div{flex:1}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f2e8}
+.item:last-child{border-bottom:0}
+.item .ikon{font-size:20px;background:#f2f5ec;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.item .info{flex:1}
+.item small{color:#9aa593}
+.hapus{border:0;background:#fdecec;color:#c0392b;font-weight:700;padding:7px 11px;border-radius:999px;cursor:pointer;font-family:inherit}
+#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>🌿 Admin</h1>
+  <p class="sub">Halaman Kakek Coffee</p>
+  <input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+  <button class="btn" onclick="masuk()">Masuk</button>
+</div>
+
+<div class="wrap" id="panel" style="display:none">
+  <h1>Backend Menu</h1>
+  <p class="sub">Tambah kategori dan menu dari sini, langsung tampil di web pelanggan.</p>
+
+  <div class="kartu">
+    <h2>➕ Tambah Kategori</h2>
+    <div class="baris">
+      <div><label>Nama kategori</label><input id="katNama" placeholder="Contoh: Snack"></div>
+      <div style="flex:0 0 84px"><label>Ikon</label><input id="katIkon" placeholder="🍟"></div>
+    </div>
+    <button class="btn" onclick="tambahKategori()">Simpan Kategori</button>
+  </div>
+
+  <div class="kartu">
+    <h2>➕ Tambah Menu</h2>
+    <label>Nama menu</label>
+    <input id="menuNama" placeholder="Contoh: Kentang Goreng">
+    <div class="baris">
+      <div><label>Harga</label><input id="menuHarga" type="number" placeholder="15000"></div>
+      <div style="flex:0 0 84px"><label>Ikon</label><input id="menuIkon" placeholder="🍟"></div>
+    </div>
+    <label>Kategori</label>
+    <select id="menuKategori"></select>
+    <label>Deskripsi</label>
+    <input id="menuDesc" placeholder="Contoh: Kentang crispy saus sambal">
+    <label>Badge (boleh kosong)</label>
+    <input id="menuBadge" placeholder="⭐ Best Seller">
+    <button class="btn" onclick="tambahMenu()">Simpan Menu</button>
+  </div>
+
+  <div class="kartu">
+    <h2>📋 Menu Saat Ini</h2>
+    <div id="daftar">Memuat...</div>
+  </div>
+</div>
+
+<script>
+// GANTI dengan URL Apps Script kamu nanti
+const API = "TEMPEL_URL_APPS_SCRIPT_DI_SINI";
+const PIN = "1234"; // ganti PIN kamu
+
+function masuk(){
+  if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
+  document.getElementById("login").style.display="none";
+  document.getElementById("panel").style.display="block";
+  muat();
+}
+async function muat(){
+  const res = await fetch(API + "?action=data");
+  const data = await res.json();
+  document.getElementById("menuKategori").innerHTML =
+    data.kategori.map(k=>`<option>${k.nama}</option>`).join("");
+  document.getElementById("daftar").innerHTML =
+    data.menu.map(m=>`
+      <div class="item">
+        <div class="ikon">${m.ikon}</div>
+        <div class="info"><b>${m.nama}</b><br><small>${m.kategori} · Rp${Number(m.harga).toLocaleString("id-ID")}</small></div>
+        <button class="hapus" onclick="hapusMenu('${m.nama}')">Hapus</button>
+      </div>`).join("") || "Belum ada menu";
+}
+async function kirim(data){
+  await fetch(API,{method:"POST",body:JSON.stringify(data)});
+  muat();
+}
+function tambahKategori(){
+  const nama=document.getElementById("katNama").value.trim();
+  const ikon=document.getElementById("katIkon").value.trim()||"🍽️";
+  if(!nama) return alert("Isi nama kategori dulu");
+  kirim({action:"tambahKategori",nama,ikon});
+  document.getElementById("katNama").value="";
+  document.getElementById("katIkon").value="";
+}
+function tambahMenu(){
+  const nama=document.getElementById("menuNama").value.trim();
+  const harga=document.getElementById("menuHarga").value;
+  if(!nama||!harga) return alert("Isi nama dan harga dulu");
+  kirim({action:"tambahMenu",nama,harga,
+    kategori:document.getElementById("menuKategori").value,
+    ikon:document.getElementById("menuIkon").value.trim()||"🍽️",
+    desc:document.getElementById("menuDesc").value.trim(),
+    badge:document.getElementById("menuBadge").value.trim()});
+  ["menuNama","menuHarga","menuIkon","menuDesc","menuBadge"].forEach(id=>document.getElementById(id).value="");
+}
+function hapusMenu(nama){
+  if(confirm("Hapus menu "+nama+"?")) kirim({action:"hapusMenu",nama});
+}
+</script>
+</body>
+</html>
