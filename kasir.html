@@ -80,7 +80,7 @@ const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24
 const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
-let dataTerakhir = [], hargaMenu = {}, wakeLock = null, tanggalFilter = "";
+let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
 
 async function jagaLayar(){
   try{
@@ -100,6 +100,7 @@ async function masuk(){
   const res = await fetch(API);
   const data = await res.json();
   data.menu.forEach(m => hargaMenu[m.nama] = Number(m.harga));
+  semuaVarian = data.varian || [];
   muat();
   setInterval(muat, 3000);
 }
@@ -216,6 +217,15 @@ function renderDaftar(){
     </div>`;
   }).join("") || `<div class="kosong">${tabAktif==="masuk" ? "Tidak ada pesanan masuk" : "Tidak ada pesanan selesai di tanggal ini"}</div>`;
 }
+function hargaItem(namaLengkap){
+  const kurung = namaLengkap.match(/^(.*?)\s*\((.*)\)$/);
+  if(!kurung) return hargaMenu[namaLengkap] || 0;
+  const namaDasar = kurung[1].trim();
+  const pilihan = kurung[2].split(",").map(s => s.trim());
+  const sub = semuaVarian.find(v =>
+    v.menu === namaDasar && pilihan.includes(v.pilihan) && Number(v.harga) > 0);
+  return sub ? Number(sub.harga) : (hargaMenu[namaDasar] || 0);
+}
 function cetakNota(nota){
   const p = dataTerakhir.find(x => x.nota === nota);
   if(!p) return;
@@ -223,7 +233,7 @@ function cetakNota(nota){
     const m = s.match(/^(.*) x(\d+)$/);
     const nama = m ? m[1] : s;
     const qty = m ? Number(m[2]) : 1;
-    const harga = hargaMenu[nama] || 0;
+    const harga = hargaItem(nama);
     return { nama, qty, harga, sub: harga * qty };
   });
   const tglNota = tanggalDari(p)
