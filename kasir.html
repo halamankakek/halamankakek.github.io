@@ -181,7 +181,7 @@ function cetakNota(nota){
     return { nama, qty, harga, sub: harga * qty };
   });
   const W = 384;
-  const H = 500 + items.length * 52 + (p.catatan ? 30 : 0);
+  const H = 526 + items.length * 52 + (p.catatan ? 30 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -212,6 +212,7 @@ function cetakNota(nota){
   kiriKanan("No Nota", p.nota, "16px monospace");
   kiriKanan("Nama", p.nama, "16px monospace");
   kiriKanan("Meja", String(p.meja), "16px monospace");
+  kiriKanan("Tanggal", new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}), "15px monospace");
   kiriKanan("Waktu", p.waktu, "16px monospace");
   kiriKanan("Bayar", p.metode, "16px monospace");
   kiriKanan("Status", p.bayar, "15px monospace");
