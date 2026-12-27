@@ -310,6 +310,7 @@ async function kirimPesanan(){
   btn.disabled = true; btn.textContent = "Mengirim...";
   const data = {
     action: "pesan",
+    nota: "HK-" + Date.now().toString().slice(-6),
     nama, meja,
     pesanan: keranjang.map(k=>k.nama + " x" + k.qty).join(", "),
     total: totalKeranjang(),
@@ -318,7 +319,7 @@ async function kirimPesanan(){
   };
   const res = await fetch(API,{method:"POST",body:JSON.stringify(data)});
   const hasil = await res.json();
-  let notaBaru = hasil.nota;
+  let notaBaru = hasil.nota || data.nota;
   if(!notaBaru){
     const res2 = await fetch(API + "?action=pesanan");
     const data2 = await res2.json();
