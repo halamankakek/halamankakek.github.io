@@ -13,6 +13,9 @@ h1{font-family:'Fraunces',serif;font-size:24px;margin:6px 0 2px}
 .sub{color:#8a9682;font-size:12px;margin-bottom:18px}
 .kartu{background:#fff;border:1px solid #eef0e6;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
 .kartu h2{font-size:15px;margin:0 0 12px}
+.judul-lipat{margin:0 !important;cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent;user-select:none}
+.judul-lipat .panah-lipat{color:#b7c2a8;font-size:16px}
+.form-lipat{display:none;margin-top:12px}
 label{font-size:12px;font-weight:700;color:#5f7355}
 input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fbfaf5}
 .baris{display:flex;gap:10px}
@@ -86,30 +89,34 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
   <p class="sub">Tambah menu, hapus menu, atur tersedia atau habis, dan kelola sub pilihan dari sini.</p>
 
   <div class="kartu">
-    <h2>➕ Tambah Kategori</h2>
-    <div class="baris">
-      <div><label>Nama kategori</label><input id="katNama" placeholder="Contoh: Snack"></div>
-      <div style="flex:0 0 84px"><label>Ikon</label><input id="katIkon" placeholder="🍟"></div>
+    <h2 class="judul-lipat" onclick="toggleForm('formKategori','panahKategori')">➕ Tambah Kategori <span class="panah-lipat" id="panahKategori">▾</span></h2>
+    <div class="form-lipat" id="formKategori">
+      <div class="baris">
+        <div><label>Nama kategori</label><input id="katNama" placeholder="Contoh: Snack"></div>
+        <div style="flex:0 0 84px"><label>Ikon</label><input id="katIkon" placeholder="🍟"></div>
+      </div>
+      <button class="btn" onclick="tambahKategori()">Simpan Kategori</button>
     </div>
-    <button class="btn" onclick="tambahKategori()">Simpan Kategori</button>
   </div>
 
   <div class="kartu">
-    <h2>➕ Tambah Menu</h2>
-    <label>Nama menu</label>
-    <input id="menuNama" placeholder="Contoh: Kentang Goreng">
-    <div class="baris">
-      <div><label>Harga (kalau tanpa sub)</label><input id="menuHarga" type="number" placeholder="Kosongkan kalau pakai sub"></div>
-      <div style="flex:0 0 84px"><label>Ikon</label><input id="menuIkon" placeholder="🍟"></div>
+    <h2 class="judul-lipat" onclick="toggleForm('formMenu','panahMenu')">➕ Tambah Menu <span class="panah-lipat" id="panahMenu">▾</span></h2>
+    <div class="form-lipat" id="formMenu">
+      <label>Nama menu</label>
+      <input id="menuNama" placeholder="Contoh: Kentang Goreng">
+      <div class="baris">
+        <div><label>Harga (kalau tanpa sub)</label><input id="menuHarga" type="number" placeholder="Kosongkan kalau pakai sub"></div>
+        <div style="flex:0 0 84px"><label>Ikon</label><input id="menuIkon" placeholder="🍟"></div>
+      </div>
+      <label>Kategori</label>
+      <select id="menuKategori"></select>
+      <label>Deskripsi</label>
+      <input id="menuDesc" placeholder="Contoh: Kentang crispy saus sambal">
+      <label>Badge (boleh kosong)</label>
+      <input id="menuBadge" placeholder="⭐ Best Seller">
+      <button class="btn" onclick="tambahMenu()">Simpan Menu</button>
+      <p class="petunjuk" style="margin-top:10px">Menu bersub seperti Hot/Ice: harga di atas kosongkan, lalu tambahkan subnya lewat tombol Sub di daftar menu bawah. Menu tanpa sub: isi harga di atas, tampil sebagai tombol + di web pelanggan.</p>
     </div>
-    <label>Kategori</label>
-    <select id="menuKategori"></select>
-    <label>Deskripsi</label>
-    <input id="menuDesc" placeholder="Contoh: Kentang crispy saus sambal">
-    <label>Badge (boleh kosong)</label>
-    <input id="menuBadge" placeholder="⭐ Best Seller">
-    <button class="btn" onclick="tambahMenu()">Simpan Menu</button>
-    <p class="petunjuk" style="margin-top:10px">Menu bersub seperti Hot/Ice: harga di atas kosongkan, lalu tambahkan subnya lewat tombol Sub di daftar menu bawah. Menu tanpa sub: isi harga di atas, tampil sebagai tombol + di web pelanggan.</p>
   </div>
 
   <div class="kartu">
@@ -134,6 +141,12 @@ if(new URLSearchParams(location.search).get("dari") === "admin" &&
    sessionStorage.getItem("adminLogin") === "1"){
   document.getElementById("pin").value = PIN;
   masuk();
+}
+function toggleForm(idForm,idPanah){
+  const form = document.getElementById(idForm);
+  const terbuka = form.style.display === "block";
+  form.style.display = terbuka ? "none" : "block";
+  document.getElementById(idPanah).textContent = terbuka ? "▾" : "▴";
 }
 function isAktif(x){
   return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
