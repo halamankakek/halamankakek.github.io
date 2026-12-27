@@ -108,8 +108,6 @@ label{font-size:12px;font-weight:700;color:#5f7355}
     <input id="nama" placeholder="Nama kamu">
     <label>Nomor Meja</label>
     <input id="meja" inputmode="numeric" placeholder="Contoh: 5">
-    <label>Catatan (boleh kosong)</label>
-    <textarea id="catatan" rows="2" placeholder="Contoh: gula sedikit"></textarea>
     <label>Metode Bayar</label>
     <div class="metode">
       <button id="metodeTunai" class="aktif" onclick="pilihMetode('Tunai')">💵 Tunai</button>
@@ -315,7 +313,6 @@ async function kirimPesanan(){
   const catatanItem = keranjang
     .filter(k=>k.catatan && k.catatan.trim())
     .map(k=>k.nama + ": " + k.catatan.trim());
-  const catatanUmum = document.getElementById("catatan").value.trim();
   const data = {
     action: "pesan",
     nota: "HK-" + Date.now().toString().slice(-6),
@@ -323,7 +320,7 @@ async function kirimPesanan(){
     pesanan: keranjang.map(k=>k.nama + " x" + k.qty).join(", "),
     total: totalKeranjang(),
     metode,
-    catatan: [catatanUmum, ...catatanItem].filter(Boolean).join(" | ")
+    catatan: catatanItem.join(" | ")
   };
   const res = await fetch(API,{method:"POST",body:JSON.stringify(data)});
   const hasil = await res.json();
@@ -404,7 +401,7 @@ function cetakNota(){
   const jam = new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":");
   const W = 384;
   const jmlCatatanItem = p.items.filter(it=>it.catatan && it.catatan.trim()).length;
-  const H = 526 + p.items.length * 52 + jmlCatatanItem * 26 + (p.catatan ? 30 : 0);
+  const H = 526 + p.items.length * 52 + jmlCatatanItem * 26;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -448,10 +445,6 @@ function cetakNota(){
       x.fillText("  Catatan: " + it.catatan.trim(), 16, y); y += 26;
     }
   });
-  if(p.catatan){
-    x.font = "15px monospace"; x.textAlign = "left";
-    x.fillText("Catatan: " + p.catatan, 16, y); y += 28;
-  }
   garis();
   kiriKanan("TOTAL", rp(p.total), "bold 21px monospace");
   y += 4; garis();
