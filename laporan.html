@@ -14,6 +14,10 @@ h1{font-family:'Fraunces',serif;font-size:24px;margin:6px 0 2px}
 input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
 label{font-size:12px;font-weight:700;color:#5f7355}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.btn-kecil{border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;background:#eef2e6;color:#24382b;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+.btn-kecil:hover{transform:scale(1.05)}
+.btn-kecil:active{transform:scale(.94)}
+.btn-hapus{background:#f7e8e4;color:#a13d2d}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
 .btn-admin{display:inline-block;background:#eef2e6;color:#24382b;font-weight:700;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:13px;transition:transform .15s ease;-webkit-tap-highlight-color:transparent}
 .btn-admin:hover{transform:scale(1.04)}
@@ -97,7 +101,7 @@ th:last-child,td:last-child{text-align:right}
     <h2>🧾 Rincian Transaksi</h2>
     <div id="rincian"></div>
   </div>
-  <div class="kartu no-print" style="margin-bottom:14px">
+  <div class="kartu no-print" id="kartuCatatPengeluaran" style="margin-bottom:14px">
     <h2 style="margin:0;cursor:pointer" onclick="toggleCatatPengeluaran()">➕ Catat Pengeluaran</h2>
     <div id="menuCatatPengeluaran" style="display:none;margin-top:14px">
       <label>Tanggal</label>
@@ -140,6 +144,7 @@ const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let dataTerakhir = [];
 let pengeluaranTerakhir = [];
+let barisEditPengeluaran = null;
 
 async function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
@@ -191,6 +196,29 @@ async function muat(){
   document.getElementById("info").textContent = dataTerakhir.length + " pesanan tercatat";
   render();
 }
+function editPengeluaran(baris){
+  const p = pengeluaranTerakhir.find(x => x.baris === baris);
+  if(!p) return;
+  barisEditPengeluaran = baris;
+  document.getElementById("keluarTanggal").value = p.tanggal;
+  document.getElementById("keluarKategori").value = p.kategori;
+  document.getElementById("keluarKeterangan").value = p.keterangan;
+  document.getElementById("keluarJumlah").value = p.jumlah;
+  document.getElementById("btnSimpanKeluar").textContent = "Simpan Perubahan";
+  document.getElementById("menuCatatPengeluaran").style.display = "block";
+  document.getElementById("kartuCatatPengeluaran").scrollIntoView({behavior:"smooth"});
+}
+async function hapusPengeluaran(baris){
+  const p = pengeluaranTerakhir.find(x => x.baris === baris);
+  if(!p) return;
+  if(!confirm("Hapus pengeluaran " + p.kategori + " " + rp(p.jumlah) + "?")) return;
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ action: "hapusPengeluaran", baris: baris })
+  });
+  muat();
+}
 async function simpanPengeluaran(){
   const tanggal = document.getElementById("keluarTanggal").value;
   const kategori = document.getElementById("keluarKategori").value;
@@ -204,13 +232,16 @@ async function simpanPengeluaran(){
     method: "POST",
     headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({
-      action: "tambahPengeluaran",
+      action: barisEditPengeluaran ? "ubahPengeluaran" : "tambahPengeluaran",
+      baris: barisEditPengeluaran,
       tanggal: tanggal,
       kategori: kategori,
       keterangan: keterangan,
       jumlah: jumlah
     })
   });
+  barisEditPengeluaran = null;
+  document.getElementById("keluarTanggal").value = tglStr(new Date());
   document.getElementById("keluarKeterangan").value = "";
   document.getElementById("keluarJumlah").value = "";
   btn.disabled = false;
@@ -311,16 +342,21 @@ function render(){
     a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0);
   document.getElementById("rincianPengeluaran").innerHTML = keluarUrut.length ? `
     <table>
-      <tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th></tr>
+      <tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th><th class="no-print"></th></tr>
       ${keluarUrut.map(p=>`<tr>
         <td style="white-space:nowrap">${labelTanggal(p.tanggal)}</td>
         <td style="white-space:nowrap">${p.kategori}</td>
         <td>${p.keterangan}</td>
         <td style="white-space:nowrap"><b>${rp(p.jumlah)}</b></td>
+        <td class="no-print" style="white-space:nowrap">
+          <button class="btn-kecil" onclick="editPengeluaran(${p.baris})">Edit</button>
+          <button class="btn-kecil btn-hapus" onclick="hapusPengeluaran(${p.baris})">Hapus</button>
+        </td>
       </tr>`).join("")}
       <tr>
         <td colspan="3" style="text-align:right"><b>Total Pengeluaran</b></td>
         <td style="white-space:nowrap"><b>${rp(totalKeluar)}</b></td>
+        <td class="no-print"></td>
       </tr>
     </table>` : `<div class="kosong">Tidak ada pengeluaran di periode ini</div>`;
 }
