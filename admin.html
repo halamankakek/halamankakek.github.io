@@ -107,7 +107,7 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234"; // ganti PIN kamu
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], katAktif = null;
-let subTerbuka = null;
+let subTerbuka = null, editSub = null;
 
 function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
@@ -145,7 +145,7 @@ function render(){
       ${semuaKategori.map(k=>{
         const items = semuaMenu.filter(m=>m.kategori===k.nama);
         const habis = items.filter(m=>!isAktif(m)).length;
-        return `<div class="kat" onclick="katAktif='${k.nama}';subTerbuka=null;render()">
+        return `<div class="kat" onclick="katAktif='${k.nama}';subTerbuka=null;editSub=null;render()">
           <div class="ikon">${k.ikon}</div>
           <div class="teks"><b>${k.nama}</b>
           <small>${items.length} menu${habis ? " · " + habis + " habis" : ""}</small></div>
@@ -156,7 +156,7 @@ function render(){
   }
   const items = semuaMenu.map((m,i)=>({m,i})).filter(x=>x.m.kategori===katAktif);
   el.innerHTML = `
-    <button class="kembali" onclick="katAktif=null;subTerbuka=null;render()">← Semua Kategori</button>
+    <button class="kembali" onclick="katAktif=null;subTerbuka=null;editSub=null;render()">← Semua Kategori</button>
     ${items.map(({m,i})=>{
       const aktif = isAktif(m);
       const subs = varianMenu(m);
@@ -180,8 +180,13 @@ function panelSub(m,i,subs){
       const aktif = isAktif(v);
       return `<div class="sub-item ${aktif ? "" : "habis"}">
         <div class="info"><span class="grup">${v.grup.toUpperCase()}</span><b>${v.pilihan}</b>
-        ${v.harga > 0 ? `<br><small>${rp(v.harga)}</small>` : ""}</div>
+        ${editSub === vi
+          ? `<br><input id="editHarga${vi}" type="number" value="${v.harga}" style="width:110px;padding:7px 9px;margin:6px 0 2px">
+             <button class="btn-sub" onclick="simpanHargaVarian(${vi})">Simpan</button>
+             <button class="hapus" onclick="editSub=null;render()">Batal</button>`
+          : (v.harga > 0 ? `<br><small>${rp(v.harga)}</small>` : "")}</div>
         <button class="switch ${aktif ? "on" : "off"}" onclick="ubahAktifVarian(${vi})" title="${aktif ? "Tersedia" : "Habis"}"></button>
+        <button class="btn-sub" onclick="mulaiEdit(${vi})">Edit</button>
         <button class="hapus" onclick="hapusVarian(${vi})">Hapus</button>
       </div>`;
     }).join("") || '<p class="petunjuk">Belum ada sub. Menu ini tampil sebagai tombol + di web pelanggan.</p>'}
@@ -203,6 +208,7 @@ function panelSub(m,i,subs){
 }
 function toggleSub(i){
   subTerbuka = subTerbuka === i ? null : i;
+  editSub = null;
   render();
 }
 async function kirim(data){
@@ -260,6 +266,20 @@ function hapusVarian(vi){
     kirim({action:"hapusVarian",kategori:v.kategori,menu:v.menu,
       grup:v.grup,pilihan:v.pilihan});
   }
+}
+function mulaiEdit(vi){
+  editSub = vi;
+  render();
+  const el = document.getElementById("editHarga"+vi);
+  if(el){ el.focus(); el.select(); }
+}
+function simpanHargaVarian(vi){
+  const v = semuaVarian[vi];
+  const harga = document.getElementById("editHarga"+vi).value;
+  if(v.grup !== "Jenis" && !harga) return alert("Harga tidak boleh kosong");
+  editSub = null;
+  kirim({action:"ubahHargaVarian",kategori:v.kategori,menu:v.menu,
+    grup:v.grup,pilihan:v.pilihan,harga: v.grup === "Jenis" ? "" : harga});
 }
 </script>
 </body>
