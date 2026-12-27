@@ -101,25 +101,26 @@ th:last-child,td:last-child{text-align:right}
     <h2>💸 Rincian Pengeluaran</h2>
     <div id="rincianPengeluaran"></div>
   </div>
-  <button class="btn no-print" id="btnCetak" onclick="window.print()">🖨️ Cetak PDF</button>
-
   <div class="kartu no-print" style="margin-bottom:14px">
-    <h2>➕ Catat Pengeluaran</h2>
-    <label>Tanggal</label>
-    <input type="date" id="keluarTanggal">
-    <label>Kategori</label>
-    <select id="keluarKategori">
-      <option>Gaji Karyawan</option>
-      <option>Operasional</option>
-      <option>Pembelian Bahan Baku</option>
-      <option>Lainnya</option>
-    </select>
-    <label>Keterangan</label>
-    <input id="keluarKeterangan" placeholder="Contoh: Gaji Budi, beli kopi 5 kg">
-    <label>Jumlah (Rp)</label>
-    <input id="keluarJumlah" type="number" inputmode="numeric" placeholder="Contoh: 150000">
-    <button class="btn" id="btnSimpanKeluar" onclick="simpanPengeluaran()">Simpan Pengeluaran</button>
+    <h2 style="margin:0;cursor:pointer" onclick="toggleCatatPengeluaran()">➕ Catat Pengeluaran</h2>
+    <div id="menuCatatPengeluaran" style="display:none;margin-top:14px">
+      <label>Tanggal</label>
+      <input type="date" id="keluarTanggal">
+      <label>Kategori</label>
+      <select id="keluarKategori">
+        <option>Gaji Karyawan</option>
+        <option>Operasional</option>
+        <option>Pembelian Bahan Baku</option>
+        <option>Lainnya</option>
+      </select>
+      <label>Keterangan</label>
+      <input id="keluarKeterangan" placeholder="Contoh: Gaji Budi, beli kopi 5 kg">
+      <label>Jumlah (Rp)</label>
+      <input id="keluarJumlah" type="number" inputmode="numeric" placeholder="Contoh: 150000">
+      <button class="btn" id="btnSimpanKeluar" onclick="simpanPengeluaran()">Simpan Pengeluaran</button>
+    </div>
   </div>
+  <button class="btn no-print" id="btnCetak" onclick="window.print()">🖨️ Cetak PDF</button>
 
   <div class="kolom">
     <div class="kartu">
@@ -152,6 +153,10 @@ if(new URLSearchParams(location.search).get("dari") === "admin" &&
    sessionStorage.getItem("adminLogin") === "1"){
   document.getElementById("pin").value = PIN;
   masuk();
+}
+function toggleCatatPengeluaran(){
+  const menu = document.getElementById("menuCatatPengeluaran");
+  menu.style.display = menu.style.display === "none" ? "block" : "none";
 }
 function tglStr(d){
   return d.getFullYear() + "-" +
