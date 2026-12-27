@@ -20,6 +20,12 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 #filterTanggal{display:none;gap:8px;margin-bottom:12px}
 #filterTanggal input{margin:0;flex:1}
 #filterTanggal button{padding:0 16px;border:0;border-radius:11px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit}
+#omzet{display:none;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.kotak{background:#fff;border:1px solid #eef0e6;border-radius:14px;padding:12px 14px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
+.kotak small{display:block;color:#9aa593;font-size:11px;font-weight:700;margin-bottom:3px}
+.kotak b{font-size:17px}
+.kotak.utama{background:#24382b;color:#fff}
+.kotak.utama small{color:#b7c2a8}
 .order{background:#fff;border:1px solid #eef0e6;border-left:5px solid #f0b429;border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
 .order.selesai{border-left-color:#5f7355}
 .order.ditolak{border-left-color:#c0392b;opacity:.7}
@@ -72,6 +78,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <input type="date" id="pilihTanggal" onchange="gantiTanggal(this.value)">
     <button onclick="resetTanggal()">Semua</button>
   </div>
+  <div id="omzet"></div>
   <div id="daftar"></div>
 </div>
 
@@ -165,7 +172,33 @@ async function muat(){
   dataTerakhir = data.pesanan;
   renderDaftar();
 }
+function renderOmzet(){
+  const el = document.getElementById("omzet");
+  if(tabAktif !== "selesai"){ el.style.display = "none"; return; }
+  const hariIni = new Date();
+  const tgl = tanggalFilter ||
+    hariIni.getFullYear() + "-" +
+    String(hariIni.getMonth()+1).padStart(2,"0") + "-" +
+    String(hariIni.getDate()).padStart(2,"0");
+  const lunas = dataTerakhir.filter(p =>
+    p.status === "Selesai" && p.bayar === "Sudah Bayar" &&
+    tanggalDari(p) === tgl);
+  const total = lunas.reduce((t,p)=>t+Number(p.total||0),0);
+  const qris = lunas.filter(p=>String(p.metode).toUpperCase().includes("QRIS"));
+  const tunai = lunas.filter(p=>!String(p.metode).toUpperCase().includes("QRIS"));
+  const jumlah = arr => arr.reduce((t,p)=>t+Number(p.total||0),0);
+  const labelTgl = tanggalFilter
+    ? new Date(tgl + "T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})
+    : "Hari Ini";
+  el.style.display = "grid";
+  el.innerHTML = `
+    <div class="kotak utama"><small>TOTAL PENJUALAN · ${labelTgl.toUpperCase()}</small><b>${rp(total)}</b></div>
+    <div class="kotak"><small>TRANSAKSI</small><b>${lunas.length}</b></div>
+    <div class="kotak"><small>TUNAI · ${tunai.length} TRANSAKSI</small><b>${rp(jumlah(tunai))}</b></div>
+    <div class="kotak"><small>QRIS · ${qris.length} TRANSAKSI</small><b>${rp(jumlah(qris))}</b></div>`;
+}
 function renderDaftar(){
+  renderOmzet();
   const tampil = dataTerakhir.filter(p => {
     if(tabAktif === "masuk") return p.status === "Baru";
     if(p.status === "Baru") return false;
