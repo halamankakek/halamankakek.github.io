@@ -220,8 +220,13 @@ async function kirim(){
   keranjang={}; katAktif=null; render();
   btn.disabled = false; btn.textContent = "Kirim Pesanan";
 }
-function selesaiBayar(){
+async function selesaiBayar(){
   document.getElementById("overlayBayar").style.display = "none";
+  if(notaTerakhir){
+    fetch(API,{method:"POST",body:JSON.stringify({
+      action:"ubahBayar", nota:notaTerakhir.nota, bayar:"Menunggu Verifikasi"
+    })});
+  }
   if(notaTerakhir && notaTerakhir.metode === "QRIS"){
     const n = notaTerakhir;
     document.getElementById("notaCetak").innerHTML = `
