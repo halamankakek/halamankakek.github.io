@@ -18,6 +18,12 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 .baris{display:flex;gap:10px}
 .baris>div{flex:1}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kat{background:#fbfaf5;border:1px solid #eef0e6;border-radius:16px;padding:18px 10px;text-align:center;cursor:pointer}
+.kat .ikon{font-size:32px;background:#f2f5ec;width:58px;height:58px;border-radius:17px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.kat b{font-size:14px}
+.kat small{display:block;color:#9aa593;margin-top:3px;font-size:11px}
+.kembali{border:0;background:#eef2e6;color:#24382b;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;font-family:inherit;margin-bottom:12px}
 .item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f2e8}
 .item:last-child{border-bottom:0}
 .item .ikon{font-size:20px;background:#f2f5ec;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center}
@@ -75,6 +81,7 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234"; // ganti PIN kamu
+let semuaMenu = [], semuaKategori = [], katAktif = null;
 
 function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
@@ -86,15 +93,33 @@ async function muat(){
   document.getElementById("daftar").textContent = "Memuat dari Spreadsheet...";
   const res = await fetch(API);
   const data = await res.json();
+  semuaMenu = data.menu; semuaKategori = data.kategori;
   document.getElementById("menuKategori").innerHTML =
-    data.kategori.map(k=>`<option>${k.nama}</option>`).join("");
-  document.getElementById("daftar").innerHTML =
-    data.menu.map(m=>`
-      <div class="item">
-        <div class="ikon">${m.ikon}</div>
-        <div class="info"><b>${m.nama}</b><br><small>${m.kategori} · Rp${Number(m.harga).toLocaleString("id-ID")}</small></div>
-        <button class="hapus" onclick="hapusMenu('${m.nama}')">Hapus</button>
-      </div>`).join("") || "Belum ada menu";
+    semuaKategori.map(k=>`<option>${k.nama}</option>`).join("");
+  render();
+}
+function render(){
+  const el = document.getElementById("daftar");
+  if(!katAktif){
+    el.innerHTML = `<div class="grid">
+      ${semuaKategori.map(k=>{
+        const jml = semuaMenu.filter(m=>m.kategori===k.nama).length;
+        return `<div class="kat" onclick="katAktif='${k.nama}';render()">
+          <div class="ikon">${k.ikon}</div><b>${k.nama}</b>
+          <small>${jml} menu</small></div>`;
+      }).join("")}
+      </div>`;
+  } else {
+    const items = semuaMenu.filter(m=>m.kategori===katAktif);
+    el.innerHTML = `
+      <button class="kembali" onclick="katAktif=null;render()">← Semua Kategori</button>
+      ${items.map(m=>`
+        <div class="item">
+          <div class="ikon">${m.ikon}</div>
+          <div class="info"><b>${m.nama}</b><br><small>${m.kategori} · Rp${Number(m.harga).toLocaleString("id-ID")}</small></div>
+          <button class="hapus" onclick="hapusMenu('${m.nama}')">Hapus</button>
+        </div>`).join("") || "Belum ada menu di kategori ini."}`;
+  }
 }
 async function kirim(data){
   await fetch(API,{method:"POST",body:JSON.stringify(data)});
