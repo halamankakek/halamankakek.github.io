@@ -37,6 +37,7 @@ h2 .ikon{background:#eef2e6;width:30px;height:30px;border-radius:9px;display:fle
 .qty button.tambah{background:#24382b;color:#fff}
 .qty span{min-width:16px;text-align:center;font-weight:700}
 .btn-pilih{border:0;background:#24382b;color:#fff;font-weight:700;padding:9px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px}
+.btn-habis{border:0;background:#eef0e6;color:#9aa593;font-weight:700;padding:9px 14px;border-radius:999px;font-family:inherit;font-size:12px}
 #loading{text-align:center;color:#8a9682;padding:36px 0}
 #bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:536px;margin:auto;background:#24382b;color:#fff;border-radius:16px;padding:13px 16px;display:none;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(36,56,43,.35);cursor:pointer;z-index:5}
 #bar b{font-size:15px}
@@ -81,7 +82,7 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
   <div class="sheet">
     <h3 id="varianJudul">Pilih</h3>
     <div id="blokJenis">
-      <label>Pilih jenis</label>
+      <label id="labelJenis">Pilih jenis</label>
       <select id="varianJenis"></select>
     </div>
     <label id="labelPilihan">Pilih suhu</label>
@@ -130,31 +131,33 @@ const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let menu = [], kategori = [], keranjang = {}, katAktif = null, notaTerakhir = null;
 let varianAktif = null;
+let VARIAN = {};
 
-const hotIce = (hot,ice) => ({label:"Pilih suhu", pilihan:[["Hot",hot],["Ice",ice]]});
-const VARIAN = {
-  "COFFEE|White": {jenis:["Latte","Cappuccino","Magic"], ...hotIce(20000,23000)},
-  "COFFEE|Black": hotIce(18000,20000),
-  "COFFEE|Mocachino": hotIce(20000,23000),
-  "FILTER|V60": hotIce(20000,23000),
-  "FILTER|Aeropress": hotIce(20000,23000),
-  "FILTER|Hario Switch": hotIce(20000,23000),
-  "POWDER|Matcha Latte": hotIce(20000,23000),
-  "POWDER|Kopi Matcha": hotIce(20000,23000),
-  "POWDER|Matcha Pistachio": hotIce(20000,23000),
-  "POWDER|Matcha Caramel": hotIce(20000,23000),
-  "POWDER|Chocolate Latte": hotIce(20000,23000),
-  "POWDER|Chocolate Pistachio": hotIce(20000,23000),
-  "POWDER|Chocolate Caramel": hotIce(20000,23000),
-  "UNTUK KELUARGA|Es Kopi Classic": {label:"Pilih ukuran", pilihan:[["250 ML",35000],["1 L",105000]]},
-  "UNTUK KELUARGA|Es Kopi Halaman Kakek": {label:"Pilih ukuran", pilihan:[["250 ML",35000],["1 L",105000]]}
-};
+// Susun varian dari sheet Varian.
+// Grup tanpa harga (contoh Jenis) jadi dropdown pertama.
+// Grup dengan harga (contoh Suhu, Ukuran) jadi dropdown penentu harga.
+function bangunVarian(daftar){
+  VARIAN = {};
+  (daftar || []).forEach(v => {
+    const kunci = v.kategori + "|" + v.menu;
+    if(!VARIAN[kunci]) VARIAN[kunci] = {jenis:null, jenisLabel:"", label:"", pilihan:[]};
+    if(v.harga > 0){
+      VARIAN[kunci].label = "Pilih " + v.grup.toLowerCase();
+      VARIAN[kunci].pilihan.push([v.pilihan, v.harga]);
+    } else {
+      if(!VARIAN[kunci].jenis) VARIAN[kunci].jenis = [];
+      VARIAN[kunci].jenisLabel = "Pilih " + v.grup.toLowerCase();
+      VARIAN[kunci].jenis.push(v.pilihan);
+    }
+  });
+}
 function varianDari(m){ return VARIAN[m.kategori + "|" + m.nama]; }
 function teksHarga(m){
   const v = varianDari(m);
-  if(!v) return rp(m.harga);
+  if(!v || !v.pilihan.length) return rp(m.harga);
   const harga = v.pilihan.map(p=>p[1]);
-  return rp(Math.min(...harga)) + " - " + rp(Math.max(...harga));
+  const min = Math.min(...harga), max = Math.max(...harga);
+  return min === max ? rp(min) : rp(min) + " - " + rp(max);
 }
 
 const mejaQR = new URLSearchParams(location.search).get("meja");
@@ -164,12 +167,24 @@ async function muat(){
   const res = await fetch(API);
   const data = await res.json();
   menu = data.menu; kategori = data.kategori;
+  bangunVarian(data.varian);
   document.getElementById("loading").style.display = "none";
   render();
 }
 function daftarItem(){ return Object.values(keranjang); }
 function totalHarga(){ return daftarItem().reduce((t,it)=>t+it.qty*it.harga,0); }
 function qtyMenu(nama){ return keranjang[nama] ? keranjang[nama].qty : 0; }
+function tombolMenu(m,i){
+  const v = varianDari(m);
+  if(v && v.pilihan.length)
+    return `<button class="btn-pilih" onclick="bukaVarian(${i})">Pilih</button>`;
+  if(v && !v.pilihan.length)
+    return `<button class="btn-habis" disabled>Habis</button>`;
+  return `<div class="qty">
+      ${qtyMenu(m.nama) ? `<button onclick="ubah(${i},-1)">−</button><span>${qtyMenu(m.nama)}</span>` : ""}
+      <button class="tambah" onclick="ubah(${i},1)">+</button>
+    </div>`;
+}
 function render(){
   const el = document.getElementById("konten");
   if(!katAktif){
@@ -197,12 +212,7 @@ function render(){
             <div class="desc">${m.desc||""}</div>
             <div class="harga">${teksHarga(m)}</div>
           </div>
-          ${varianDari(m)
-            ? `<button class="btn-pilih" onclick="bukaVarian(${i})">Pilih</button>`
-            : `<div class="qty">
-                ${qtyMenu(m.nama) ? `<button onclick="ubah(${i},-1)">−</button><span>${qtyMenu(m.nama)}</span>` : ""}
-                <button class="tambah" onclick="ubah(${i},1)">+</button>
-              </div>`}
+          ${tombolMenu(m,i)}
         </div>`).join("") || "<p>Belum ada menu di kategori ini.</p>"}`;
   }
   const item = daftarItem().reduce((t,it)=>t+it.qty,0);
@@ -223,8 +233,9 @@ function bukaVarian(i){
   varianAktif = {menu:m, varian:varianDari(m)};
   document.getElementById("varianJudul").textContent = m.nama;
   const blok = document.getElementById("blokJenis");
-  if(varianAktif.varian.jenis){
+  if(varianAktif.varian.jenis && varianAktif.varian.jenis.length){
     blok.style.display = "block";
+    document.getElementById("labelJenis").textContent = varianAktif.varian.jenisLabel;
     document.getElementById("varianJenis").innerHTML =
       varianAktif.varian.jenis.map(j=>`<option>${j}</option>`).join("");
   } else {
@@ -248,7 +259,7 @@ function tambahVarian(){
   const [pilihan,harga] = document.getElementById("varianPilihan").value.split("|");
   const qty = Math.max(1, Number(document.getElementById("varianQty").value)||1);
   let nama = varianAktif.menu.nama;
-  if(varianAktif.varian.jenis)
+  if(varianAktif.varian.jenis && varianAktif.varian.jenis.length)
     nama += " " + document.getElementById("varianJenis").value;
   nama += " " + pilihan;
   tambahKeKeranjang(nama, Number(harga), qty);
