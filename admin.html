@@ -68,13 +68,12 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 
   <div class="kartu">
     <h2>📋 Menu Saat Ini</h2>
-    <div id="daftar">Memuat...</div>
+    <div id="daftar">Memuat dari Spreadsheet...</div>
   </div>
 </div>
 
 <script>
-// GANTI dengan URL Apps Script kamu nanti
-const API = "TEMPEL_URL_APPS_SCRIPT_DI_SINI";
+const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234"; // ganti PIN kamu
 
 function masuk(){
@@ -84,7 +83,8 @@ function masuk(){
   muat();
 }
 async function muat(){
-  const res = await fetch(API + "?action=data");
+  document.getElementById("daftar").textContent = "Memuat dari Spreadsheet...";
+  const res = await fetch(API);
   const data = await res.json();
   document.getElementById("menuKategori").innerHTML =
     data.kategori.map(k=>`<option>${k.nama}</option>`).join("");
