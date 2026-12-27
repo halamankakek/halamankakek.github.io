@@ -52,8 +52,9 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
 .ringkasan .total{border-top:1px dashed #c9d4bb;margin-top:7px;padding-top:9px;font-weight:700;font-size:15px}
 .btn{width:100%;padding:14px;border:0;border-radius:13px;background:#24382b;color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
 .btn-batal{width:100%;padding:11px;border:0;background:none;color:#8a9682;font-weight:700;cursor:pointer;font-family:inherit}
-.btn:active,.kembali:active,.qty button:active,.btn-pilih:active{transform:scale(.96)}
-.btn,.kembali,.qty button,.btn-pilih{transition:transform .1s ease;-webkit-tap-highlight-color:transparent}
+.btn-batal-pesanan{width:100%;padding:12px;border:1.5px solid #e3b7b7;background:#fff5f5;color:#b23a3a;font-weight:700;border-radius:13px;cursor:pointer;font-family:inherit;margin-top:2px}
+.btn:active,.kembali:active,.qty button:active,.btn-pilih:active,.btn-batal-pesanan:active{transform:scale(.96)}
+.btn,.kembali,.qty button,.btn-pilih,.btn-batal-pesanan{transition:transform .1s ease;-webkit-tap-highlight-color:transparent}
 #bayarInfo{color:#5f7355;margin:0 0 6px}
 #bayarTotal{font-family:'Fraunces',serif;font-size:32px;margin:8px 0}
 #bayarQR{width:260px;max-width:80vw;border-radius:16px;border:1px solid #eef0e6;display:none;margin:6px auto}
@@ -109,6 +110,7 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
     <textarea id="catatan" rows="2" placeholder="Contoh: es kopi susunya less sugar"></textarea>
     <button class="btn" id="btnKirim" onclick="kirim()">Kirim Pesanan</button>
     <button class="btn-batal" onclick="tutup()">Kembali pilih menu</button>
+    <button class="btn-batal-pesanan" onclick="batalkanPesanan()">🗑 Batalkan Pesanan</button>
   </div>
 </div>
 
@@ -262,6 +264,14 @@ function bukaCheckout(){
   document.getElementById("overlay").style.display = "flex";
 }
 function tutup(){ document.getElementById("overlay").style.display = "none"; }
+function batalkanPesanan(){
+  if(!confirm("Batalkan pesanan? Semua item di keranjang akan dihapus.")) return;
+  keranjang = {};
+  katAktif = null;
+  tutup();
+  render();
+  window.scrollTo(0,0);
+}
 async function kirim(){
   const nama = document.getElementById("nama").value.trim();
   const meja = document.getElementById("meja").value.trim();
