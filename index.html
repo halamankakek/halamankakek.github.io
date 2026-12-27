@@ -63,6 +63,12 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
 </style>
 </head>
 <body>
+<a id="tombolAdmin" href="admin.html" style="display:none;position:fixed;top:12px;left:12px;z-index:999;background:#24382b;color:#fff;font-weight:700;padding:9px 16px;border-radius:999px;text-decoration:none;font-size:13px;font-family:Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.2)">← Admin</a>
+<script>
+if(new URLSearchParams(location.search).get("dari") === "admin"){
+  document.getElementById("tombolAdmin").style.display = "inline-block";
+}
+</script>
 <header>
   <img class="logo" src="logo.jpg" alt="Halaman Kakek Coffee">
   <p>Pesan dari meja kamu, kami antar ke mejamu</p>
