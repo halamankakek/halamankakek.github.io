@@ -4,9 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halaman Kakek</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f1ea;margin:0;padding:16px;color:#333}
+h1{text-align:center;color:#5b3a29;margin-bottom:4px}
+.sub{text-align:center;color:#888;margin-top:0}
+.wrap{max-width:640px;margin:auto}
+h2{color:#5b3a29;margin:24px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kartu{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.nama{font-weight:bold;margin-bottom:6px}
+.harga{color:#b07d4f;font-weight:bold}
+</style>
 </head>
 <body>
 <h1>Halaman Kakek</h1>
-<p>Web pesan sedang dibangun.</p>
+<p class="sub">Pesan dari meja kamu</p>
+<div class="wrap" id="menu"></div>
+
+<script>
+const menu = [
+  {nama:"Kopi Tubruk", harga:12000, kategori:"Coffee"},
+  {nama:"Es Kopi Susu", harga:18000, kategori:"Coffee"},
+  {nama:"Americano", harga:15000, kategori:"Coffee"},
+  {nama:"Matcha Latte", harga:20000, kategori:"Non Coffee"},
+  {nama:"Es Teh", harga:8000, kategori:"Non Coffee"},
+  {nama:"Nasi Ayam Geprek", harga:22000, kategori:"Makanan"},
+  {nama:"Mie Goreng", harga:18000, kategori:"Makanan"},
+  {nama:"Pisang Goreng", harga:12000, kategori:"Makanan"}
+];
+
+const kategori = ["Coffee", "Non Coffee", "Makanan"];
+const rp = n => "Rp" + n.toLocaleString("id-ID");
+
+document.getElementById("menu").innerHTML = kategori.map(kat => `
+  <h2>${kat}</h2>
+  <div class="grid">
+    ${menu.filter(m => m.kategori === kat).map(m => `
+      <div class="kartu">
+        <div class="nama">${m.nama}</div>
+        <div class="harga">${rp(m.harga)}</div>
+      </div>`).join("")}
+  </div>`).join("");
+</script>
 </body>
 </html>
