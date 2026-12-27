@@ -73,13 +73,23 @@ const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24
 const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
-let dataTerakhir = [], hargaMenu = {};
+let dataTerakhir = [], hargaMenu = {}, wakeLock = null;
+
+async function jagaLayar(){
+  try{
+    wakeLock = await navigator.wakeLock.request("screen");
+  }catch(e){}
+}
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && audioCtx) jagaLayar();
+});
 
 async function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
   document.getElementById("login").style.display="none";
   document.getElementById("panel").style.display="block";
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  jagaLayar();
   const res = await fetch(API);
   const data = await res.json();
   data.menu.forEach(m => hargaMenu[m.nama] = Number(m.harga));
