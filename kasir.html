@@ -45,6 +45,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .btn-verif{background:#e67e22;color:#fff}
 .btn-tolak{background:#fdecec;color:#c0392b}
 .btn-hapus{background:#f0f0f0;color:#777}
+.btn-cetak{background:#e8f1fa;color:#2563a8}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
 </style>
 </head>
@@ -71,13 +72,17 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
-let notaDikenal = null, audioCtx = null, tabAktif = "masuk", dataTerakhir = [];
+let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
+let dataTerakhir = [], hargaMenu = {};
 
-function masuk(){
+async function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
   document.getElementById("login").style.display="none";
   document.getElementById("panel").style.display="block";
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const res = await fetch(API);
+  const data = await res.json();
+  data.menu.forEach(m => hargaMenu[m.nama] = Number(m.harga));
   muat();
   setInterval(muat, 3000);
 }
@@ -158,11 +163,78 @@ function renderDaftar(){
           <button class="btn-bayar" onclick="bayar('${p.nota}','Sudah Bayar')">💰 Sudah Bayar</button>
         `}
         ${p.status!=="Ditolak"&&p.status!=="Selesai" ? `<button class="btn-tolak" onclick="tolak('${p.nota}')">🚫 Tolak</button>` : ""}
+        <button class="btn-cetak" onclick="cetakNota('${p.nota}')">🖨️ Cetak Nota</button>
         <button class="btn-hapus" onclick="hapus('${p.nota}')">🗑️ Hapus</button>
         ${p.status==="Baru" ? `<button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
       </div>
     </div>`;
   }).join("") || `<div class="kosong">${tabAktif==="masuk" ? "Tidak ada pesanan masuk" : "Belum ada pesanan selesai"}</div>`;
+}
+function cetakNota(nota){
+  const p = dataTerakhir.find(x => x.nota === nota);
+  if(!p) return;
+  const items = p.pesanan.split(", ").map(s => {
+    const m = s.match(/^(.*) x(\d+)$/);
+    const nama = m ? m[1] : s;
+    const qty = m ? Number(m[2]) : 1;
+    const harga = hargaMenu[nama] || 0;
+    return { nama, qty, harga, sub: harga * qty };
+  });
+  const W = 384;
+  const H = 500 + items.length * 52 + (p.catatan ? 30 : 0);
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0,0,W,H);
+  x.fillStyle = "#000";
+  let y = 40;
+  const tengah = (teks, font, jarak) => {
+    x.font = font; x.textAlign = "center";
+    x.fillText(teks, W/2, y); y += jarak || 26;
+  };
+  const kiriKanan = (kiri, kanan, font) => {
+    x.font = font; x.textAlign = "left";
+    x.fillText(kiri, 16, y);
+    x.textAlign = "right";
+    x.fillText(kanan, W-16, y);
+    y += 26;
+  };
+  const garis = () => {
+    x.save();
+    x.setLineDash([5,4]);
+    x.beginPath(); x.moveTo(16,y-16); x.lineTo(W-16,y-16); x.stroke();
+    x.restore(); y += 10;
+  };
+  tengah("HALAMAN KAKEK", "bold 27px monospace", 30);
+  tengah("COFFEE", "bold 27px monospace", 30);
+  tengah("Terima kasih sudah mampir", "15px monospace", 28);
+  garis();
+  kiriKanan("No Nota", p.nota, "16px monospace");
+  kiriKanan("Nama", p.nama, "16px monospace");
+  kiriKanan("Meja", String(p.meja), "16px monospace");
+  kiriKanan("Waktu", p.waktu, "16px monospace");
+  kiriKanan("Bayar", p.metode, "16px monospace");
+  kiriKanan("Status", p.bayar, "15px monospace");
+  garis();
+  items.forEach(it => {
+    kiriKanan(it.nama, "", "16px monospace");
+    kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.sub), "16px monospace");
+  });
+  if(p.catatan){
+    x.font = "15px monospace"; x.textAlign = "left";
+    x.fillText("Catatan: " + p.catatan, 16, y); y += 28;
+  }
+  garis();
+  kiriKanan("TOTAL", rp(p.total), "bold 21px monospace");
+  y += 4; garis();
+  tengah("Pesananmu sedang", "15px monospace");
+  tengah("kami siapkan", "15px monospace");
+  tengah("~ Halaman Kakek ~", "15px monospace");
+
+  const a = document.createElement("a");
+  a.download = "nota-" + p.nota + ".jpg";
+  a.href = c.toDataURL("image/jpeg", 0.95);
+  a.click();
 }
 async function post(data){
   await fetch(API,{method:"POST",body:JSON.stringify(data)});
