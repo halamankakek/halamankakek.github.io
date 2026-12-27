@@ -18,6 +18,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .order.dibuat{border-left-color:#3b82c4}
 .order.selesai{border-left-color:#5f7355;opacity:.6}
 .order.ditolak{border-left-color:#c0392b;opacity:.55}
+.order.verifikasi{border-left-color:#e67e22;background:#fffaf2}
 .atas{display:flex;justify-content:space-between;align-items:center}
 .meja{font-family:'Fraunces',serif;font-size:19px}
 .waktu{color:#9aa593;font-size:12px}
@@ -33,12 +34,15 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .ditolak .status{background:#fdecec;color:#c0392b}
 .belum{background:#fdecec;color:#c0392b}
 .sudah{background:#e6f4ea;color:#1e7d32}
+.menunggu{background:#fdebd0;color:#b45f06}
 .aksi{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
 .aksi button{flex:1;min-width:76px;padding:10px 6px;border:0;border-radius:11px;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
+.aksi button:disabled{opacity:.4;cursor:not-allowed}
 .btn-buat{background:#e8f1fa;color:#2563a8}
 .btn-selesai{background:#24382b;color:#fff}
 .btn-bayar{background:#e6f4ea;color:#1e7d32}
 .btn-belum{background:#fdf0d5;color:#92600a}
+.btn-verif{background:#e67e22;color:#fff}
 .btn-tolak{background:#fdecec;color:#c0392b}
 .btn-hapus{background:#f0f0f0;color:#777}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
@@ -75,12 +79,17 @@ async function muat(){
   const res = await fetch(API + "?action=pesanan");
   const data = await res.json();
   const aktif = data.pesanan.filter(p=>p.status==="Baru"||p.status==="Dibuat").length;
-  const belum = data.pesanan.filter(p=>p.bayar!=="Sudah Bayar"&&p.status!=="Ditolak").length;
-  document.getElementById("info").textContent = aktif + " aktif · " + belum + " belum bayar";
+  const verif = data.pesanan.filter(p=>p.bayar==="Menunggu Verifikasi").length;
+  document.getElementById("info").textContent =
+    aktif + " aktif" + (verif ? " · ⏳ " + verif + " menunggu verifikasi" : "");
   document.getElementById("daftar").innerHTML = data.pesanan.map(p=>{
     const sudah = p.bayar === "Sudah Bayar";
+    const menunggu = p.bayar === "Menunggu Verifikasi";
+    const labelBayar = sudah ? "✅ Sudah Bayar"
+      : menunggu ? "⏳ Menunggu Verifikasi" : "❌ Belum Bayar";
+    const kelasBayar = sudah ? "sudah" : menunggu ? "menunggu" : "belum";
     return `
-    <div class="order ${p.status.toLowerCase()}">
+    <div class="order ${p.status.toLowerCase()} ${menunggu?"verifikasi":""}">
       <div class="atas">
         <div class="meja">Meja ${p.meja}</div>
         <div class="waktu">${p.waktu} · ${p.nota}</div>
@@ -92,16 +101,22 @@ async function muat(){
         <div class="total">${rp(p.total)}</div>
         <div>
           <span class="tag">${p.metode}</span>
-          <span class="tag ${sudah?"sudah":"belum"}">${sudah?"✅ Sudah Bayar":"❌ Belum Bayar"}</span>
+          <span class="tag ${kelasBayar}">${labelBayar}</span>
           <span class="tag status">${p.status}</span>
         </div>
       </div>
       <div class="aksi">
         ${p.status==="Baru" ? `<button class="btn-buat" onclick="ubah('${p.nota}','Dibuat')">👨‍🍳 Dibuat</button>` : ""}
         ${p.status==="Baru"||p.status==="Dibuat" ? `<button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
-        ${sudah
-          ? `<button class="btn-belum" onclick="bayar('${p.nota}','Belum Bayar')">↩️ Belum Bayar</button>`
-          : `<button class="btn-bayar" onclick="bayar('${p.nota}','Sudah Bayar')">💰 Sudah Bayar</button>`}
+        ${menunggu ? `
+          <button class="btn-bayar" disabled>💰 Sudah Bayar</button>
+          <button class="btn-verif" onclick="bayar('${p.nota}','Sudah Bayar')">✔️ Verifikasi</button>
+          <button class="btn-tolak" onclick="bayar('${p.nota}','Belum Bayar')">✖️ Tolak Bayar</button>
+        ` : sudah ? `
+          <button class="btn-belum" onclick="bayar('${p.nota}','Belum Bayar')">↩️ Belum Bayar</button>
+        ` : `
+          <button class="btn-bayar" onclick="bayar('${p.nota}','Sudah Bayar')">💰 Sudah Bayar</button>
+        `}
         ${p.status!=="Ditolak"&&p.status!=="Selesai" ? `<button class="btn-tolak" onclick="tolak('${p.nota}')">🚫 Tolak</button>` : ""}
         <button class="btn-hapus" onclick="hapus('${p.nota}')">🗑️ Hapus</button>
       </div>
