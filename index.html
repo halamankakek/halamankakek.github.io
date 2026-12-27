@@ -57,20 +57,20 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .statusBox{text-align:center;padding:18px 6px}
 .statusBox .besar{font-size:44px}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
-.btn,.btn-batal,.kembali,.tambah,.pilihan button,.metode button{
-  transition:transform .1s ease,box-shadow .1s ease;
+.btn,.btn-batal,.kembali,.tambah,.pilihan button,.metode button,.qty button,#bar{
+  transition:transform .15s ease,box-shadow .15s ease;
   -webkit-tap-highlight-color:transparent;
 }
+.btn:hover,.btn-batal:hover,.kembali:hover,.tambah:hover,.pilihan button:hover,.metode button:hover{
+  transform:scale(1.04);
+}
+.qty button:hover{transform:scale(1.15)}
+#bar:hover{transform:scale(1.02)}
 .btn:active,.btn-batal:active,.kembali:active,.tambah:active,.pilihan button:active,.metode button:active{
   transform:scale(.94);
 }
-.btn-batal:active,#bar:active{transform:scale(.97)}
-.qty button{
-  transition:transform .1s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-.qty button:active{transform:scale(.88)}
-</style>
+#bar:active{transform:scale(.97)}
+.qty button:active{transform:scale(.88)}</style>
 </head>
 <body>
 <div class="wrap">
