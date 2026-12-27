@@ -15,7 +15,6 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
 .order{background:#fff;border:1px solid #eef0e6;border-left:5px solid #f0b429;border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
-.order.dibuat{border-left-color:#3b82c4}
 .order.selesai{border-left-color:#5f7355;opacity:.6}
 .order.ditolak{border-left-color:#c0392b;opacity:.55}
 .order.verifikasi{border-left-color:#e67e22;background:#fffaf2}
@@ -29,7 +28,6 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .total{font-weight:700;font-size:15px}
 .tag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#eef2e6;color:#5f7355}
 .status{background:#fdf0d5;color:#92600a}
-.dibuat .status{background:#e8f1fa;color:#2563a8}
 .selesai .status{background:#eef2e6;color:#5f7355}
 .ditolak .status{background:#fdecec;color:#c0392b}
 .belum{background:#fdecec;color:#c0392b}
@@ -38,7 +36,6 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .aksi{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
 .aksi button{flex:1;min-width:76px;padding:10px 6px;border:0;border-radius:11px;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
 .aksi button:disabled{opacity:.4;cursor:not-allowed}
-.btn-buat{background:#e8f1fa;color:#2563a8}
 .btn-selesai{background:#24382b;color:#fff}
 .btn-bayar{background:#e6f4ea;color:#1e7d32}
 .btn-belum{background:#fdf0d5;color:#92600a}
@@ -101,7 +98,7 @@ async function muat(){
   const kunci = data.pesanan.map(p => p.nota + p.bayar).join("|");
   if(notaDikenal !== null && kunci !== notaDikenal) bunyi();
   notaDikenal = kunci;
-  const aktif = data.pesanan.filter(p=>p.status==="Baru"||p.status==="Dibuat").length;
+  const aktif = data.pesanan.filter(p=>p.status==="Baru").length;
   const verif = data.pesanan.filter(p=>p.bayar==="Menunggu Verifikasi").length;
   document.getElementById("info").textContent =
     aktif + " aktif" + (verif ? " · ⏳ " + verif + " menunggu verifikasi" : "");
@@ -129,8 +126,6 @@ async function muat(){
         </div>
       </div>
       <div class="aksi">
-        ${p.status==="Baru" ? `<button class="btn-buat" onclick="ubah('${p.nota}','Dibuat')">👨‍🍳 Dibuat</button>` : ""}
-        ${p.status==="Baru"||p.status==="Dibuat" ? `<button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
         ${menunggu ? `
           <button class="btn-bayar" disabled>💰 Sudah Bayar</button>
           <button class="btn-verif" onclick="bayar('${p.nota}','Sudah Bayar')">✔️ Verifikasi</button>
@@ -142,6 +137,7 @@ async function muat(){
         `}
         ${p.status!=="Ditolak"&&p.status!=="Selesai" ? `<button class="btn-tolak" onclick="tolak('${p.nota}')">🚫 Tolak</button>` : ""}
         <button class="btn-hapus" onclick="hapus('${p.nota}')">🗑️ Hapus</button>
+        ${p.status==="Baru" ? `<button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
       </div>
     </div>`;
   }).join("") || `<div class="kosong">Belum ada pesanan masuk</div>`;
