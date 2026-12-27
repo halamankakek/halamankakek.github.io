@@ -170,6 +170,11 @@ async function masuk(){
   muat();
   setInterval(muat, 3000);
 }
+if(new URLSearchParams(location.search).get("dari") === "admin" &&
+   sessionStorage.getItem("adminLogin") === "1"){
+  document.getElementById("pin").value = PIN;
+  masuk();
+}
 function gantiTab(tab){
   tabAktif = tab;
   document.getElementById("tabMasuk").classList.toggle("aktif", tab==="masuk");
