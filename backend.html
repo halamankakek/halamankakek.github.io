@@ -124,6 +124,11 @@ function masuk(){
   document.getElementById("panel").style.display="block";
   muat();
 }
+if(new URLSearchParams(location.search).get("dari") === "admin" &&
+   sessionStorage.getItem("adminLogin") === "1"){
+  document.getElementById("pin").value = PIN;
+  masuk();
+}
 function isAktif(x){
   return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 }
