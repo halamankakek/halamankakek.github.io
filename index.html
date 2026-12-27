@@ -75,8 +75,13 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 <body>
 <div class="wrap">
   <a id="btnAdmin" class="kembali" href="admin.html" style="display:none">← Admin</a>
-  <h1>🌿 Halaman Kakek</h1>
-  <p class="sub">Coffee · Pilih kategori, pesan dari mejamu</p>
+  <div style="display:flex;align-items:center;gap:12px;margin:6px 0 16px">
+    <div style="font-size:30px;background:#eef2e6;width:56px;height:56px;min-width:56px;border-radius:50%;display:flex;align-items:center;justify-content:center">🌿</div>
+    <div>
+      <h1 style="margin:0">Halaman Kakek</h1>
+      <p class="sub" style="margin:2px 0 0">Coffee · Pilih kategori, pesan dari mejamu</p>
+    </div>
+  </div>
   <div id="daftar">Memuat menu...</div>
 </div>
 
@@ -420,7 +425,7 @@ function cetakNota(){
   garis();
   p.items.forEach(it => {
     kiriKanan(it.nama, "", "16px monospace");
-    kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.sub || it.harga*it.qty), "16px monospace");
+    kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.harga*it.qty), "16px monospace");
   });
   if(p.catatan){
     x.font = "15px monospace"; x.textAlign = "left";
