@@ -16,9 +16,14 @@ h1{font-family:'Fraunces',serif;font-size:28px;margin:0 0 4px}
 .kartu .ikon{font-size:32px;display:block;margin-bottom:10px}
 .kartu b{display:block;font-size:15px;margin-bottom:3px}
 .kartu small{color:#8a9682;font-size:12px;line-height:1.4;display:block}
-.kartu:active{transform:scale(.98)}
 input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.kartu,.btn{
+  transition:transform .1s ease,box-shadow .1s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.kartu:active{transform:scale(.96)}
+.btn:active{transform:scale(.96)}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
 </style>
 </head>
