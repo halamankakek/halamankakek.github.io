@@ -17,6 +17,9 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tabs button{flex:1;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
 .tabs button.aktif{background:#24382b;color:#fff}
+#filterTanggal{display:none;gap:8px;margin-bottom:12px}
+#filterTanggal input{margin:0;flex:1}
+#filterTanggal button{padding:0 16px;border:0;border-radius:11px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit}
 .order{background:#fff;border:1px solid #eef0e6;border-left:5px solid #f0b429;border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
 .order.selesai{border-left-color:#5f7355}
 .order.ditolak{border-left-color:#c0392b;opacity:.7}
@@ -65,6 +68,10 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <button id="tabMasuk" class="aktif" onclick="gantiTab('masuk')">📥 Pesanan Masuk</button>
     <button id="tabSelesai" onclick="gantiTab('selesai')">✅ Pesanan Selesai</button>
   </div>
+  <div id="filterTanggal">
+    <input type="date" id="pilihTanggal" onchange="gantiTanggal(this.value)">
+    <button onclick="resetTanggal()">Semua</button>
+  </div>
   <div id="daftar"></div>
 </div>
 
@@ -73,7 +80,7 @@ const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24
 const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
-let dataTerakhir = [], hargaMenu = {}, wakeLock = null;
+let dataTerakhir = [], hargaMenu = {}, wakeLock = null, tanggalFilter = "";
 
 async function jagaLayar(){
   try{
@@ -100,6 +107,17 @@ function gantiTab(tab){
   tabAktif = tab;
   document.getElementById("tabMasuk").classList.toggle("aktif", tab==="masuk");
   document.getElementById("tabSelesai").classList.toggle("aktif", tab==="selesai");
+  document.getElementById("filterTanggal").style.display =
+    tab === "selesai" ? "flex" : "none";
+  renderDaftar();
+}
+function gantiTanggal(tgl){
+  tanggalFilter = tgl;
+  renderDaftar();
+}
+function resetTanggal(){
+  tanggalFilter = "";
+  document.getElementById("pilihTanggal").value = "";
   renderDaftar();
 }
 function bunyi(){
@@ -133,8 +151,12 @@ async function muat(){
   renderDaftar();
 }
 function renderDaftar(){
-  const tampil = dataTerakhir.filter(p =>
-    tabAktif === "masuk" ? p.status === "Baru" : p.status !== "Baru");
+  const tampil = dataTerakhir.filter(p => {
+    if(tabAktif === "masuk") return p.status === "Baru";
+    if(p.status === "Baru") return false;
+    if(tanggalFilter && (p.tanggal || "") !== tanggalFilter) return false;
+    return true;
+  });
   document.getElementById("tabMasuk").textContent =
     "📥 Pesanan Masuk (" + dataTerakhir.filter(p=>p.status==="Baru").length + ")";
   document.getElementById("tabSelesai").textContent =
@@ -178,7 +200,7 @@ function renderDaftar(){
         ${p.status==="Baru" ? `<button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
       </div>
     </div>`;
-  }).join("") || `<div class="kosong">${tabAktif==="masuk" ? "Tidak ada pesanan masuk" : "Belum ada pesanan selesai"}</div>`;
+  }).join("") || `<div class="kosong">${tabAktif==="masuk" ? "Tidak ada pesanan masuk" : "Tidak ada pesanan selesai di tanggal ini"}</div>`;
 }
 function cetakNota(nota){
   const p = dataTerakhir.find(x => x.nota === nota);
@@ -190,6 +212,9 @@ function cetakNota(nota){
     const harga = hargaMenu[nama] || 0;
     return { nama, qty, harga, sub: harga * qty };
   });
+  const tglNota = p.tanggal
+    ? new Date(p.tanggal + "T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})
+    : new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
   const W = 384;
   const H = 526 + items.length * 52 + (p.catatan ? 30 : 0);
   const c = document.createElement("canvas");
@@ -222,7 +247,7 @@ function cetakNota(nota){
   kiriKanan("No Nota", p.nota, "16px monospace");
   kiriKanan("Nama", p.nama, "16px monospace");
   kiriKanan("Meja", String(p.meja), "16px monospace");
-  kiriKanan("Tanggal", new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}), "15px monospace");
+  kiriKanan("Tanggal", tglNota, "15px monospace");
   kiriKanan("Waktu", p.waktu, "16px monospace");
   kiriKanan("Bayar", p.metode, "16px monospace");
   kiriKanan("Status", p.bayar, "15px monospace");
