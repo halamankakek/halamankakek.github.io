@@ -122,7 +122,7 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
     <div id="bayarTotal"></div>
     <img id="bayarQR" src="qris.jpeg" alt="QRIS Halaman Kakek">
     <p id="bayarKet"></p>
-    <button class="btn" onclick="selesaiBayar()">✅ Sudah Bayar / Selesai</button>
+    <button class="btn" id="btnSelesaiBayar" onclick="selesaiBayar()">✅ Sudah Bayar / Selesai</button>
   </div>
 </div>
 
@@ -306,11 +306,13 @@ async function kirim(){
   document.getElementById("bayarTotal").textContent = rp(total);
   if(metode === "QRIS"){
     document.getElementById("bayarJudul").textContent = "Scan QRIS";
+    document.getElementById("btnSelesaiBayar").textContent = "✅ Sudah Bayar";
     document.getElementById("bayarQR").style.display = "block";
     document.getElementById("bayarKet").textContent =
       "Scan pakai e-wallet atau m-banking, masukkan nominal persis seperti di atas. Setelah bayar, klik tombol di bawah, nota JPEG akan ter-download otomatis.";
   } else {
     document.getElementById("bayarJudul").textContent = "Bayar di Kasir";
+    document.getElementById("btnSelesaiBayar").textContent = "Selesai";
     document.getElementById("bayarQR").style.display = "none";
     document.getElementById("bayarKet").textContent =
       "Silakan bayar tunai di kasir, sebutkan nomor nota di atas. Pesananmu tetap kami proses.";
@@ -322,18 +324,18 @@ async function kirim(){
 }
 async function selesaiBayar(){
   document.getElementById("overlayBayar").style.display = "none";
-  if(notaTerakhir){
+  if(notaTerakhir && notaTerakhir.metode === "QRIS"){
     fetch(API,{method:"POST",body:JSON.stringify({
       action:"ubahBayar", nota:notaTerakhir.nota, bayar:"Menunggu Verifikasi"
     })});
-  }
-  if(notaTerakhir && notaTerakhir.metode === "QRIS"){
-    downloadNota(notaTerakhir);
-  } else {
-    alert("Terima kasih! Pesananmu sedang kami siapkan 🌿");
+    downloadNota(notaTerakhir, "Menunggu Verifikasi");
+    alert("Nota ter-download 🌿 Tunjukkan ke kasir bila diminta.");
+  } else if(notaTerakhir){
+    alert("Silahkan menuju Kasir untuk melakukan pembayaran");
+    downloadNota(notaTerakhir, "Belum Bayar");
   }
 }
-function downloadNota(n){
+function downloadNota(n, statusBayar){
   const W = 384;
   const H = 552 + n.items.length * 52 + (n.catatan ? 30 : 0);
   const c = document.createElement("canvas");
@@ -368,8 +370,8 @@ function downloadNota(n){
   kiriKanan("Meja", String(n.meja), "16px monospace");
   kiriKanan("Tanggal", new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}), "15px monospace");
   kiriKanan("Jam", new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}), "16px monospace");
-  kiriKanan("Bayar", "QRIS", "16px monospace");
-  kiriKanan("Status", "Menunggu Verifikasi", "15px monospace");
+  kiriKanan("Bayar", n.metode, "16px monospace");
+  kiriKanan("Status", statusBayar, "15px monospace");
   garis();
   n.items.forEach(it => {
     kiriKanan(it.nama, "", "16px monospace");
@@ -389,7 +391,6 @@ function downloadNota(n){
   a.download = "nota-" + n.nota + ".jpg";
   a.href = c.toDataURL("image/jpeg", 0.95);
   a.click();
-  alert("Nota ter-download 🌿 Tunjukkan ke kasir bila diminta.");
 }
 muat();
 </script>
