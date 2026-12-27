@@ -54,7 +54,10 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .metode{display:flex;gap:8px;margin:6px 0 14px}
 .metode button{flex:1;padding:12px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fbfaf5;font-weight:700;cursor:pointer;font-family:inherit}
 .metode button.aktif{background:#24382b;color:#fff;border-color:#24382b}
-#qrisImg{width:100%;max-width:320px;display:block;margin:10px auto;border-radius:14px}
+#qrisBox{width:320px;max-width:100%;margin:10px auto;background:#fff;padding:14px;border-radius:14px;border:1px solid #eef0e6}
+#qrisBox img,#qrisBox canvas{width:100%!important;height:auto!important;display:block}
+.qrisNama{text-align:center;font-weight:700;margin-top:10px}
+.qrisKecil{text-align:center;color:#8a9682;font-size:11px;margin-top:2px}
 .statusBox{text-align:center;padding:18px 6px}
 .statusBox .besar{font-size:44px}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
@@ -121,10 +124,12 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 <div class="modal" id="modalQris">
   <div class="sheet">
     <h3>📱 Bayar QRIS</h3>
-    <p class="kecil">Scan, bayar sesuai total, lalu tekan Sudah Bayar</p>
+    <p class="kecil">Scan, nominal sudah terisi, lalu tekan Sudah Bayar</p>
     <div class="totalBaris"><span>Total Bayar</span><span id="qrisTotal">Rp0</span></div>
-    <img id="qrisImg" src="qris.jpeg" alt="QRIS Halaman Kakek">
-    <button class="btn" onclick="sudahBayarQris()">✅ Sudah Bayar</button>
+    <div id="qrisBox"></div>
+    <div class="qrisNama">Halaman Kakek, Makanan</div>
+    <div class="qrisKecil">NMID: ID1026663906190</div>
+    <button class="btn" style="margin-top:14px" onclick="sudahBayarQris()">✅ Sudah Bayar</button>
     <button class="btn-batal" onclick="tutup('modalQris');bukaStatus()">Bayar Nanti</button>
   </div>
 </div>
@@ -144,8 +149,10 @@ label{font-size:12px;font-weight:700;color:#5f7355}
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
+const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303801185002090380118500303UMI51440014ID.CO.QRIS.WWW0215ID10266639061900303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563049F55";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let semuaMenu = [], semuaKategori = [], semuaVarian = [];
 let katAktif = null, metode = "";
@@ -160,6 +167,35 @@ let pesananTerakhir = null, timerStatus = null;
 if(new URLSearchParams(location.search).get("dari") === "admin")
   document.getElementById("btnAdmin").style.display = "inline-block";
 
+function crc16(teks){
+  let crc = 0xFFFF;
+  for(let i = 0; i < teks.length; i++){
+    crc ^= teks.charCodeAt(i) << 8;
+    for(let j = 0; j < 8; j++)
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc &= 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function qrisDinamis(total){
+  const nominal = String(Math.round(Number(total) || 0));
+  let kode = QRIS_STATIS.replace("010211", "010212").slice(0, -8);
+  const posisi = kode.indexOf("5802ID");
+  kode = kode.slice(0, posisi) +
+    "54" + String(nominal.length).padStart(2, "0") + nominal +
+    kode.slice(posisi) + "6304";
+  return kode + crc16(kode);
+}
+function tampilQris(total){
+  const box = document.getElementById("qrisBox");
+  box.innerHTML = "";
+  new QRCode(box, {
+    text: qrisDinamis(total),
+    width: 320,
+    height: 320,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
 function isAktif(x){
   return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 }
@@ -350,6 +386,7 @@ async function kirimPesanan(){
   tutup("modalKeranjang");
   if(metode === "QRIS"){
     document.getElementById("qrisTotal").textContent = rp(pesananTerakhir.total);
+    tampilQris(pesananTerakhir.total);
     document.getElementById("modalQris").style.display = "flex";
   }else{
     bukaStatus();
