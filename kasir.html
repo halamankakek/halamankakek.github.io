@@ -120,6 +120,20 @@ function resetTanggal(){
   document.getElementById("pilihTanggal").value = "";
   renderDaftar();
 }
+function tanggalDari(p){
+  if(p.tanggal) return p.tanggal;
+  const d = new Date(p.waktu);
+  if(isNaN(d)) return "";
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+function jamDari(p){
+  const d = new Date(p.waktu);
+  if(isNaN(d)) return p.waktu;
+  return String(d.getHours()).padStart(2,"0") + ":" +
+    String(d.getMinutes()).padStart(2,"0");
+}
 function bunyi(){
   if(!audioCtx) return;
   if(audioCtx.state === "suspended") audioCtx.resume();
@@ -154,7 +168,7 @@ function renderDaftar(){
   const tampil = dataTerakhir.filter(p => {
     if(tabAktif === "masuk") return p.status === "Baru";
     if(p.status === "Baru") return false;
-    if(tanggalFilter && (p.tanggal || "") !== tanggalFilter) return false;
+    if(tanggalFilter && tanggalDari(p) !== tanggalFilter) return false;
     return true;
   });
   document.getElementById("tabMasuk").textContent =
@@ -171,7 +185,7 @@ function renderDaftar(){
     <div class="order ${p.status.toLowerCase()} ${menunggu?"verifikasi":""}">
       <div class="atas">
         <div class="meja">Meja ${p.meja}</div>
-        <div class="waktu">${p.waktu} · ${p.nota}</div>
+        <div class="waktu">${jamDari(p)} · ${p.nota}</div>
       </div>
       <div class="nama">${p.nama}</div>
       <div class="isi">${p.pesanan.split(", ").join("<br>")}</div>
@@ -212,8 +226,8 @@ function cetakNota(nota){
     const harga = hargaMenu[nama] || 0;
     return { nama, qty, harga, sub: harga * qty };
   });
-  const tglNota = p.tanggal
-    ? new Date(p.tanggal + "T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})
+  const tglNota = tanggalDari(p)
+    ? new Date(tanggalDari(p) + "T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})
     : new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
   const W = 384;
   const H = 526 + items.length * 52 + (p.catatan ? 30 : 0);
@@ -248,7 +262,7 @@ function cetakNota(nota){
   kiriKanan("Nama", p.nama, "16px monospace");
   kiriKanan("Meja", String(p.meja), "16px monospace");
   kiriKanan("Tanggal", tglNota, "15px monospace");
-  kiriKanan("Waktu", p.waktu, "16px monospace");
+  kiriKanan("Waktu", jamDari(p), "16px monospace");
   kiriKanan("Bayar", p.metode, "16px monospace");
   kiriKanan("Status", p.bayar, "15px monospace");
   garis();
