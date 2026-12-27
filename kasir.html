@@ -59,7 +59,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 
 <div class="wrap" id="panel" style="display:none">
   <h1>Pesanan Masuk</h1>
-  <p class="sub">Otomatis refresh tiap 15 detik · <span id="info">memuat...</span></p>
+  <p class="sub">Otomatis refresh tiap 3 detik · <span id="info">memuat...</span></p>
   <div id="daftar"></div>
 </div>
 
@@ -67,17 +67,36 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
+let notaDikenal = null, audioCtx = null;
 
 function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
   document.getElementById("login").style.display="none";
   document.getElementById("panel").style.display="block";
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   muat();
-  setInterval(muat, 15000);
+  setInterval(muat, 3000);
+}
+function bunyi(){
+  if(!audioCtx) return;
+  [880, 1174].forEach((freq, i) => {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.frequency.value = freq;
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.18);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.18 + 0.35);
+    o.start(audioCtx.currentTime + i * 0.18);
+    o.stop(audioCtx.currentTime + i * 0.18 + 0.4);
+  });
+  if(navigator.vibrate) navigator.vibrate([200,100,200]);
 }
 async function muat(){
   const res = await fetch(API + "?action=pesanan");
   const data = await res.json();
+  const kunci = data.pesanan.map(p => p.nota + p.bayar).join("|");
+  if(notaDikenal !== null && kunci !== notaDikenal) bunyi();
+  notaDikenal = kunci;
   const aktif = data.pesanan.filter(p=>p.status==="Baru"||p.status==="Dibuat").length;
   const verif = data.pesanan.filter(p=>p.bayar==="Menunggu Verifikasi").length;
   document.getElementById("info").textContent =
