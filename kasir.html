@@ -55,6 +55,14 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .btn-tolak{background:#fdecec;color:#c0392b}
 .btn-hapus{background:#f0f0f0;color:#777}
 .btn-cetak{background:#e8f1fa;color:#2563a8}
+#modalPw{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:99;align-items:center;justify-content:center;padding:20px}
+.kotakPw{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:320px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.kotakPw h3{margin:0 0 4px;font-size:16px}
+.kotakPw p{margin:0 0 6px;color:#8a9682;font-size:12px}
+.tombolPw{display:flex;gap:8px}
+.tombolPw button{flex:1;padding:12px;border:0;border-radius:11px;font-weight:700;cursor:pointer;font-family:inherit}
+#pwBatal{background:#eef2e6;color:#5f7355}
+#pwOke{background:#24382b;color:#fff}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
 </style>
 </head>
@@ -80,6 +88,18 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
   </div>
   <div id="omzet"></div>
   <div id="daftar"></div>
+</div>
+
+<div id="modalPw">
+  <div class="kotakPw">
+    <h3>🔒 Password</h3>
+    <p id="pwJudul"></p>
+    <input id="pwInput" type="password" inputmode="numeric" placeholder="••••">
+    <div class="tombolPw">
+      <button id="pwBatal">Batal</button>
+      <button id="pwOke">Oke</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -328,27 +348,47 @@ function cetakNota(nota){
   a.href = c.toDataURL("image/jpeg", 0.95);
   a.click();
 }
+function mintaPassword(judul){
+  return new Promise(resolve => {
+    const modal = document.getElementById("modalPw");
+    const input = document.getElementById("pwInput");
+    document.getElementById("pwJudul").textContent = judul;
+    input.value = "";
+    modal.style.display = "flex";
+    setTimeout(() => input.focus(), 50);
+    const selesai = nilai => {
+      modal.style.display = "none";
+      document.getElementById("pwOke").onclick = null;
+      document.getElementById("pwBatal").onclick = null;
+      input.onkeydown = null;
+      resolve(nilai);
+    };
+    document.getElementById("pwOke").onclick = () => selesai(input.value);
+    document.getElementById("pwBatal").onclick = () => selesai(null);
+    input.onkeydown = e => { if(e.key === "Enter") selesai(input.value); };
+  });
+}
 async function post(data){
   await fetch(API,{method:"POST",body:JSON.stringify(data)});
   muat();
 }
 function ubah(nota,status){ post({action:"ubahStatus",nota,status}); }
-function bayar(nota,bayar){
+async function bayar(nota,bayar){
   const p = dataTerakhir.find(x => x.nota === nota);
   if(p && p.status === "Selesai" && bayar === "Belum Bayar"){
-    const pw = prompt("Masukkan password untuk mengubah pesanan selesai jadi Belum Bayar");
-    if(pw !== PIN){ alert("Password salah, status bayar tidak diubah"); return; }
+    const pw = await mintaPassword("Ubah pesanan selesai jadi Belum Bayar");
+    if(pw !== PIN){ if(pw !== null) alert("Password salah, status bayar tidak diubah"); return; }
   }
   post({action:"ubahBayar",nota,bayar});
 }
 function tolak(nota){
   if(confirm("Tolak pesanan ini?")) ubah(nota,"Ditolak");
 }
-function hapus(nota){
+async function hapus(nota){
   const p = dataTerakhir.find(x => x.nota === nota);
   if(p && p.status === "Selesai"){
-    const pw = prompt("Masukkan password untuk menghapus pesanan selesai");
-    if(pw !== PIN){ alert("Password salah, pesanan tidak dihapus"); return; }
+    const pw = await mintaPassword("Hapus pesanan selesai");
+    if(pw !== PIN){ if(pw !== null) alert("Password salah, pesanan tidak dihapus"); return; }
   }
   if(confirm("Hapus permanen pesanan ini dari Spreadsheet?"))
     post({action:"hapusPesanan",nota});
