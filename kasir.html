@@ -482,15 +482,14 @@ async function bayar(nota,bayar){
   }
   post({action:"ubahBayar",nota,bayar});
 }
-function tolak(nota){
+async function tolak(nota){
+  const pw = await mintaPassword("Tolak pesanan ini");
+  if(pw !== PIN){ if(pw !== null) alert("Password salah, pesanan tidak ditolak"); return; }
   if(confirm("Tolak pesanan ini?")) ubah(nota,"Ditolak");
 }
 async function hapus(nota){
-  const p = dataTerakhir.find(x => x.nota === nota);
-  if(p && p.status === "Selesai"){
-    const pw = await mintaPassword("Hapus pesanan selesai");
-    if(pw !== PIN){ if(pw !== null) alert("Password salah, pesanan tidak dihapus"); return; }
-  }
+  const pw = await mintaPassword("Hapus pesanan ini");
+  if(pw !== PIN){ if(pw !== null) alert("Password salah, pesanan tidak dihapus"); return; }
   if(confirm("Hapus permanen pesanan ini dari Spreadsheet?"))
     post({action:"hapusPesanan",nota});
 }
