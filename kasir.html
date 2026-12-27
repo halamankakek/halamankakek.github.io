@@ -16,23 +16,31 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
 .order{background:#fff;border:1px solid #eef0e6;border-left:5px solid #f0b429;border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
 .order.dibuat{border-left-color:#3b82c4}
-.order.selesai{border-left-color:#5f7355;opacity:.55}
+.order.selesai{border-left-color:#5f7355;opacity:.6}
+.order.ditolak{border-left-color:#c0392b;opacity:.55}
 .atas{display:flex;justify-content:space-between;align-items:center}
 .meja{font-family:'Fraunces',serif;font-size:19px}
 .waktu{color:#9aa593;font-size:12px}
 .nama{color:#5f7355;font-weight:700;font-size:12px;margin:2px 0 8px}
 .isi{font-size:14px;line-height:1.55}
 .catatan{background:#fdf6e3;border-radius:9px;padding:7px 10px;font-size:12px;margin-top:8px}
-.bawah{display:flex;justify-content:space-between;align-items:center;margin-top:11px}
+.bawah{display:flex;justify-content:space-between;align-items:center;margin-top:11px;flex-wrap:wrap;gap:6px}
 .total{font-weight:700;font-size:15px}
-.metode{font-size:11px;background:#eef2e6;color:#5f7355;font-weight:700;padding:3px 8px;border-radius:999px}
-.aksi{display:flex;gap:8px;margin-top:12px}
-.aksi button{flex:1;padding:11px;border:0;border-radius:11px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
-.btn-buat{background:#e8f1fa;color:#2563a8}
-.btn-selesai{background:#24382b;color:#fff}
-.status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fdf0d5;color:#92600a}
+.tag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#eef2e6;color:#5f7355}
+.status{background:#fdf0d5;color:#92600a}
 .dibuat .status{background:#e8f1fa;color:#2563a8}
 .selesai .status{background:#eef2e6;color:#5f7355}
+.ditolak .status{background:#fdecec;color:#c0392b}
+.belum{background:#fdecec;color:#c0392b}
+.sudah{background:#e6f4ea;color:#1e7d32}
+.aksi{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.aksi button{flex:1;min-width:76px;padding:10px 6px;border:0;border-radius:11px;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
+.btn-buat{background:#e8f1fa;color:#2563a8}
+.btn-selesai{background:#24382b;color:#fff}
+.btn-bayar{background:#e6f4ea;color:#1e7d32}
+.btn-belum{background:#fdf0d5;color:#92600a}
+.btn-tolak{background:#fdecec;color:#c0392b}
+.btn-hapus{background:#f0f0f0;color:#777}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
 </style>
 </head>
@@ -53,7 +61,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
-const PIN = "1234"; // samakan dengan PIN admin
+const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 
 function masuk(){
@@ -66,9 +74,12 @@ function masuk(){
 async function muat(){
   const res = await fetch(API + "?action=pesanan");
   const data = await res.json();
-  const aktif = data.pesanan.filter(p=>p.status!=="Selesai").length;
-  document.getElementById("info").textContent = aktif + " pesanan aktif";
-  document.getElementById("daftar").innerHTML = data.pesanan.map(p=>`
+  const aktif = data.pesanan.filter(p=>p.status==="Baru"||p.status==="Dibuat").length;
+  const belum = data.pesanan.filter(p=>p.bayar!=="Sudah Bayar"&&p.status!=="Ditolak").length;
+  document.getElementById("info").textContent = aktif + " aktif · " + belum + " belum bayar";
+  document.getElementById("daftar").innerHTML = data.pesanan.map(p=>{
+    const sudah = p.bayar === "Sudah Bayar";
+    return `
     <div class="order ${p.status.toLowerCase()}">
       <div class="atas">
         <div class="meja">Meja ${p.meja}</div>
@@ -79,17 +90,36 @@ async function muat(){
       ${p.catatan ? `<div class="catatan">📝 ${p.catatan}</div>` : ""}
       <div class="bawah">
         <div class="total">${rp(p.total)}</div>
-        <div><span class="metode">${p.metode}</span> <span class="status">${p.status}</span></div>
+        <div>
+          <span class="tag">${p.metode}</span>
+          <span class="tag ${sudah?"sudah":"belum"}">${sudah?"✅ Sudah Bayar":"❌ Belum Bayar"}</span>
+          <span class="tag status">${p.status}</span>
+        </div>
       </div>
-      ${p.status!=="Selesai" ? `<div class="aksi">
+      <div class="aksi">
         ${p.status==="Baru" ? `<button class="btn-buat" onclick="ubah('${p.nota}','Dibuat')">👨‍🍳 Dibuat</button>` : ""}
-        <button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>
-      </div>` : ""}
-    </div>`).join("") || `<div class="kosong">Belum ada pesanan masuk</div>`;
+        ${p.status==="Baru"||p.status==="Dibuat" ? `<button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
+        ${sudah
+          ? `<button class="btn-belum" onclick="bayar('${p.nota}','Belum Bayar')">↩️ Belum Bayar</button>`
+          : `<button class="btn-bayar" onclick="bayar('${p.nota}','Sudah Bayar')">💰 Sudah Bayar</button>`}
+        ${p.status!=="Ditolak"&&p.status!=="Selesai" ? `<button class="btn-tolak" onclick="tolak('${p.nota}')">🚫 Tolak</button>` : ""}
+        <button class="btn-hapus" onclick="hapus('${p.nota}')">🗑️ Hapus</button>
+      </div>
+    </div>`;
+  }).join("") || `<div class="kosong">Belum ada pesanan masuk</div>`;
 }
-async function ubah(nota,status){
-  await fetch(API,{method:"POST",body:JSON.stringify({action:"ubahStatus",nota,status})});
+async function post(data){
+  await fetch(API,{method:"POST",body:JSON.stringify(data)});
   muat();
+}
+function ubah(nota,status){ post({action:"ubahStatus",nota,status}); }
+function bayar(nota,bayar){ post({action:"ubahBayar",nota,bayar}); }
+function tolak(nota){
+  if(confirm("Tolak pesanan ini?")) ubah(nota,"Ditolak");
+}
+function hapus(nota){
+  if(confirm("Hapus permanen pesanan ini dari Spreadsheet?"))
+    post({action:"hapusPesanan",nota});
 }
 </script>
 </body>
