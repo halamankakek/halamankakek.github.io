@@ -57,6 +57,11 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .btn-tolak{background:#fdecec;color:#c0392b}
 .btn-hapus{background:#f0f0f0;color:#777}
 .btn-cetak{background:#e8f1fa;color:#2563a8}
+#popupSentuh{position:fixed;inset:0;background:rgba(20,30,22,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.kotakSentuh{background:#fff;border-radius:20px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s ease}
+.kotakSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
+.kotakSentuh b{display:block;font-size:16px;margin-bottom:5px}
+.kotakSentuh p{margin:0;color:#8a9682;font-size:12px;line-height:1.55}
 #modalPw{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;align-items:center;justify-content:center;padding:20px}
 .kotakPw{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
 @keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
@@ -105,14 +110,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 </head>
 <body>
 
-<div id="login">
-  <h1>🧾 Kasir</h1>
-  <p class="sub">Halaman Kakek Coffee</p>
-  <input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
-  <button class="btn" onclick="masuk()">Masuk</button>
-</div>
-
-<div class="wrap" id="panel" style="display:none">
+<div class="wrap" id="panel">
   <a class="btn-admin" href="admin.html" style="display:inline-block;background:#eef2e6;color:#24382b;font-weight:700;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:13px">← Admin</a>
   <h1>Kasir</h1>
   <p class="sub">Otomatis refresh tiap 3 detik · <span id="info">memuat...</span></p>
@@ -126,6 +124,14 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
   </div>
   <div id="omzet"></div>
   <div id="daftar"></div>
+</div>
+
+<div id="popupSentuh" onclick="aktifkanSentuh()">
+  <div class="kotakSentuh">
+    <span class="ikonSentuh">👆</span>
+    <b>Sentuh Layar</b>
+    <p>Sentuh layar untuk mengaktifkan layar tetap menyala dan suara pesanan</p>
+  </div>
 </div>
 
 <div id="modalPw">
@@ -162,6 +168,7 @@ const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
+let sudahSentuh = false;
 let nominalBayar = {};
 try { nominalBayar = JSON.parse(localStorage.getItem("nominalBayarHK") || "{}"); } catch(e){ nominalBayar = {}; }
 function simpanNominalBayar(){
@@ -174,12 +181,32 @@ async function jagaLayar(){
   }catch(e){}
 }
 document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible" && audioCtx) jagaLayar();
+  if(document.visibilityState === "visible" && sudahSentuh) jagaLayar();
 });
 
+let timerReloadBesar = null;
+function aturReloadBesar(){
+  clearTimeout(timerReloadBesar);
+  timerReloadBesar = setTimeout(() => location.reload(), 30 * 60 * 1000);
+}
+["touchstart","click","keydown","scroll"].forEach(ev =>
+  document.addEventListener(ev, aturReloadBesar, {passive:true}));
+
+function aktifkanSentuh(){
+  sudahSentuh = true;
+  document.getElementById("popupSentuh").style.display = "none";
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  if(window.speechSynthesis){
+    const pancing = new SpeechSynthesisUtterance("");
+    pancing.volume = 0;
+    speechSynthesis.speak(pancing);
+  }
+  jagaLayar();
+  aturReloadBesar();
+}
+
 async function masuk(){
-  if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
-  document.getElementById("login").style.display="none";
   document.getElementById("panel").style.display="block";
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if(window.speechSynthesis){
@@ -188,6 +215,7 @@ async function masuk(){
     speechSynthesis.speak(pancing);
   }
   jagaLayar();
+  aturReloadBesar();
   const res = await fetch(API);
   const data = await res.json();
   data.menu.forEach(m => hargaMenu[m.nama] = Number(m.harga));
@@ -195,11 +223,7 @@ async function masuk(){
   muat();
   setInterval(muat, 3000);
 }
-if(new URLSearchParams(location.search).get("dari") === "admin" &&
-   sessionStorage.getItem("adminLogin") === "1"){
-  document.getElementById("pin").value = PIN;
-  masuk();
-}
+masuk();
 function gantiTab(tab){
   tabAktif = tab;
   document.getElementById("tabMasuk").classList.toggle("aktif", tab==="masuk");
