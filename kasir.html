@@ -10,13 +10,16 @@
 body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b;font-size:14px}
 .wrap{max-width:560px;margin:auto;padding:18px 14px 40px}
 h1{font-family:'Fraunces',serif;font-size:24px;margin:6px 0 2px}
-.sub{color:#8a9682;font-size:12px;margin-bottom:16px}
+.sub{color:#8a9682;font-size:12px;margin-bottom:14px}
 input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+.tabs button.aktif{background:#24382b;color:#fff}
 .order{background:#fff;border:1px solid #eef0e6;border-left:5px solid #f0b429;border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
-.order.selesai{border-left-color:#5f7355;opacity:.6}
-.order.ditolak{border-left-color:#c0392b;opacity:.55}
+.order.selesai{border-left-color:#5f7355}
+.order.ditolak{border-left-color:#c0392b;opacity:.7}
 .order.verifikasi{border-left-color:#e67e22;background:#fffaf2}
 .atas{display:flex;justify-content:space-between;align-items:center}
 .meja{font-family:'Fraunces',serif;font-size:19px}
@@ -55,8 +58,12 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 </div>
 
 <div class="wrap" id="panel" style="display:none">
-  <h1>Pesanan Masuk</h1>
+  <h1>Kasir</h1>
   <p class="sub">Otomatis refresh tiap 3 detik · <span id="info">memuat...</span></p>
+  <div class="tabs">
+    <button id="tabMasuk" class="aktif" onclick="gantiTab('masuk')">📥 Pesanan Masuk</button>
+    <button id="tabSelesai" onclick="gantiTab('selesai')">✅ Pesanan Selesai</button>
+  </div>
   <div id="daftar"></div>
 </div>
 
@@ -64,7 +71,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
-let notaDikenal = null, audioCtx = null;
+let notaDikenal = null, audioCtx = null, tabAktif = "masuk", dataTerakhir = [];
 
 function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
@@ -73,6 +80,12 @@ function masuk(){
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   muat();
   setInterval(muat, 3000);
+}
+function gantiTab(tab){
+  tabAktif = tab;
+  document.getElementById("tabMasuk").classList.toggle("aktif", tab==="masuk");
+  document.getElementById("tabSelesai").classList.toggle("aktif", tab==="selesai");
+  renderDaftar();
 }
 function bunyi(){
   if(!audioCtx) return;
@@ -98,11 +111,20 @@ async function muat(){
   const kunci = data.pesanan.map(p => p.nota + p.bayar).join("|");
   if(notaDikenal !== null && kunci !== notaDikenal) bunyi();
   notaDikenal = kunci;
-  const aktif = data.pesanan.filter(p=>p.status==="Baru").length;
   const verif = data.pesanan.filter(p=>p.bayar==="Menunggu Verifikasi").length;
   document.getElementById("info").textContent =
-    aktif + " aktif" + (verif ? " · ⏳ " + verif + " menunggu verifikasi" : "");
-  document.getElementById("daftar").innerHTML = data.pesanan.map(p=>{
+    verif ? "⏳ " + verif + " menunggu verifikasi" : "tidak ada verifikasi tertunda";
+  dataTerakhir = data.pesanan;
+  renderDaftar();
+}
+function renderDaftar(){
+  const tampil = dataTerakhir.filter(p =>
+    tabAktif === "masuk" ? p.status === "Baru" : p.status !== "Baru");
+  document.getElementById("tabMasuk").textContent =
+    "📥 Pesanan Masuk (" + dataTerakhir.filter(p=>p.status==="Baru").length + ")";
+  document.getElementById("tabSelesai").textContent =
+    "✅ Pesanan Selesai (" + dataTerakhir.filter(p=>p.status!=="Baru").length + ")";
+  document.getElementById("daftar").innerHTML = tampil.map(p=>{
     const sudah = p.bayar === "Sudah Bayar";
     const menunggu = p.bayar === "Menunggu Verifikasi";
     const labelBayar = sudah ? "✅ Sudah Bayar"
@@ -140,7 +162,7 @@ async function muat(){
         ${p.status==="Baru" ? `<button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
       </div>
     </div>`;
-  }).join("") || `<div class="kosong">Belum ada pesanan masuk</div>`;
+  }).join("") || `<div class="kosong">${tabAktif==="masuk" ? "Tidak ada pesanan masuk" : "Belum ada pesanan selesai"}</div>`;
 }
 async function post(data){
   await fetch(API,{method:"POST",body:JSON.stringify(data)});
