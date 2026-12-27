@@ -79,17 +79,21 @@ function masuk(){
 }
 function bunyi(){
   if(!audioCtx) return;
-  [880, 1174].forEach((freq, i) => {
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  const nada = [880, 1174, 880, 1568];
+  nada.forEach((freq, i) => {
+    const mulai = audioCtx.currentTime + i * 0.35;
     const o = audioCtx.createOscillator();
     const g = audioCtx.createGain();
+    o.type = "square";
     o.frequency.value = freq;
     o.connect(g); g.connect(audioCtx.destination);
-    g.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.18);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.18 + 0.35);
-    o.start(audioCtx.currentTime + i * 0.18);
-    o.stop(audioCtx.currentTime + i * 0.18 + 0.4);
+    g.gain.setValueAtTime(0.9, mulai);
+    g.gain.exponentialRampToValueAtTime(0.001, mulai + 0.45);
+    o.start(mulai);
+    o.stop(mulai + 0.5);
   });
-  if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  if(navigator.vibrate) navigator.vibrate([300,100,300,100,500]);
 }
 async function muat(){
   const res = await fetch(API + "?action=pesanan");
