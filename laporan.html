@@ -105,6 +105,10 @@ th:last-child,td:last-child{text-align:right}
       <div id="perHari"></div>
     </div>
   </div>
+  <div class="kartu" style="margin-top:14px">
+    <h2>🧾 Rincian Transaksi</h2>
+    <div id="rincian"></div>
+  </div>
 </div>
 
 <script>
@@ -215,6 +219,24 @@ function render(){
     <table>
       <tr><th>Tanggal</th><th>Transaksi</th><th>Total</th></tr>
       ${hariUrut.map(([tgl,h])=>`<tr><td>${labelTanggal(tgl)}</td><td>${h.transaksi}</td><td><b>${rp(h.total)}</b></td></tr>`).join("")}
+    </table>` : `<div class="kosong">Tidak ada penjualan di periode ini</div>`;
+  const rincianUrut = [...lunas].sort((a,b) =>
+    tanggalDari(a) < tanggalDari(b) ? -1 :
+    tanggalDari(a) > tanggalDari(b) ? 1 :
+    String(a.nota) < String(b.nota) ? -1 : 1);
+  document.getElementById("rincian").innerHTML = rincianUrut.length ? `
+    <table>
+      <tr><th>Tanggal</th><th>Nomor Nota</th><th>Uraian Pesanan</th><th>Jumlah</th></tr>
+      ${rincianUrut.map(p=>`<tr>
+        <td style="white-space:nowrap">${labelTanggal(tanggalDari(p))}</td>
+        <td style="white-space:nowrap">${p.nota}</td>
+        <td>${p.pesanan.split(", ").join("<br>")}</td>
+        <td style="white-space:nowrap"><b>${rp(p.total)}</b></td>
+      </tr>`).join("")}
+      <tr>
+        <td colspan="3" style="text-align:right"><b>Total</b></td>
+        <td style="white-space:nowrap"><b>${rp(total)}</b></td>
+      </tr>
     </table>` : `<div class="kosong">Tidak ada penjualan di periode ini</div>`;
 }
 </script>
