@@ -79,7 +79,7 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
     <label>Nama menu</label>
     <input id="menuNama" placeholder="Contoh: Kentang Goreng">
     <div class="baris">
-      <div><label>Harga</label><input id="menuHarga" type="number" placeholder="15000"></div>
+      <div><label>Harga (kalau tanpa sub)</label><input id="menuHarga" type="number" placeholder="Kosongkan kalau pakai sub"></div>
       <div style="flex:0 0 84px"><label>Ikon</label><input id="menuIkon" placeholder="🍟"></div>
     </div>
     <label>Kategori</label>
@@ -89,7 +89,7 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
     <label>Badge (boleh kosong)</label>
     <input id="menuBadge" placeholder="⭐ Best Seller">
     <button class="btn" onclick="tambahMenu()">Simpan Menu</button>
-    <p class="petunjuk" style="margin-top:10px">Menu baru tampil sebagai tombol + di web pelanggan. Kalau menu itu punya sub pilihan seperti Hot/Ice, tambahkan subnya lewat tombol Sub di daftar menu bawah.</p>
+    <p class="petunjuk" style="margin-top:10px">Menu bersub seperti Hot/Ice: harga di atas kosongkan, lalu tambahkan subnya lewat tombol Sub di daftar menu bawah. Menu tanpa sub: isi harga di atas, tampil sebagai tombol + di web pelanggan.</p>
   </div>
 
   <div class="kartu">
@@ -114,6 +114,12 @@ function isAktif(x){
   return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 }
 function rp(n){ return "Rp" + Number(n).toLocaleString("id-ID"); }
+function teksHargaAdmin(m,subs){
+  const harga = subs.map(x=>x.v.harga).filter(h=>h>0);
+  if(!harga.length) return rp(m.harga);
+  const min = Math.min(...harga), max = Math.max(...harga);
+  return min === max ? rp(min) : rp(min) + " - " + rp(max);
+}
 async function muat(){
   const res = await fetch(API + "?admin=1");
   const data = await res.json();
@@ -153,7 +159,7 @@ function render(){
       return `<div class="item ${aktif ? "" : "habis"}">
         <div class="ikon">${m.ikon}</div>
         <div class="info"><b>${m.nama}</b>${aktif ? "" : '<span class="label-habis">HABIS</span>'}<br>
-        <small>${m.kategori} · ${rp(m.harga)}</small></div>
+        <small>${m.kategori} · ${teksHargaAdmin(m,subs)}</small></div>
         <div class="aksi">
           <button class="toggle ${aktif ? "on" : "off"}" onclick="ubahAktif(${i})">${aktif ? "● Tersedia" : "○ Habis"}</button>
           <button class="btn-sub" onclick="toggleSub(${i})">Sub (${subs.length}) ${terbuka ? "▴" : "▾"}</button>
@@ -208,8 +214,8 @@ function tambahKategori(){
 }
 function tambahMenu(){
   const nama=document.getElementById("menuNama").value.trim();
-  const harga=document.getElementById("menuHarga").value;
-  if(!nama||!harga) return alert("Isi nama dan harga dulu");
+  const harga=document.getElementById("menuHarga").value || 0;
+  if(!nama) return alert("Isi nama menu dulu");
   kirim({action:"tambahMenu",nama,harga,
     kategori:document.getElementById("menuKategori").value,
     ikon:document.getElementById("menuIkon").value.trim()||"🍽️",
