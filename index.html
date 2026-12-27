@@ -94,7 +94,7 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
     <h3 id="bayarJudul">Pembayaran</h3>
     <p id="bayarInfo"></p>
     <div id="bayarTotal"></div>
-    <img id="bayarQR" src="qris.jpg" alt="QRIS Halaman Kakek">
+    <img id="bayarQR" src="qris.jpeg" alt="QRIS Halaman Kakek">
     <p id="bayarKet"></p>
     <button class="btn" onclick="selesaiBayar()">✅ Sudah Bayar / Selesai</button>
   </div>
@@ -184,7 +184,8 @@ async function kirim(){
   const total = totalHarga();
   notaTerakhir = { nota, nama, meja, metode, total, catatan,
     items: Object.keys(keranjang).map(i => ({
-      nama: menu[i].nama, qty: keranjang[i], sub: menu[i].harga * keranjang[i]
+      nama: menu[i].nama, qty: keranjang[i], harga: menu[i].harga,
+      sub: menu[i].harga * keranjang[i]
     }))
   };
   await fetch(API,{method:"POST",body:JSON.stringify({
@@ -224,7 +225,7 @@ async function selesaiBayar(){
 }
 function downloadNota(n){
   const W = 384;
-  const H = 470 + n.items.length * 52 + (n.catatan ? 30 : 0);
+  const H = 500 + n.items.length * 52 + (n.catatan ? 30 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -260,7 +261,7 @@ function downloadNota(n){
   garis();
   n.items.forEach(it => {
     kiriKanan(it.nama, "", "16px monospace");
-    kiriKanan("  x" + it.qty, rp(it.sub), "16px monospace");
+    kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.sub), "16px monospace");
   });
   if(n.catatan){
     x.font = "15px monospace"; x.textAlign = "left";
