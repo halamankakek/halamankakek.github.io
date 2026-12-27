@@ -27,10 +27,20 @@ h2 .ikon{background:#eef2e6;width:28px;height:28px;border-radius:9px;display:fle
 .qty button{width:28px;height:28px;border-radius:50%;border:1px solid #24382b;background:#fff;color:#24382b;font-size:16px;font-weight:700;cursor:pointer;line-height:1}
 .qty button.tambah{background:#24382b;color:#fff}
 .qty span{min-width:16px;text-align:center;font-weight:700}
-#bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:536px;margin:auto;background:#24382b;color:#fff;border-radius:16px;padding:13px 16px;display:none;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(36,56,43,.35);cursor:pointer}
+#bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:536px;margin:auto;background:#24382b;color:#fff;border-radius:16px;padding:13px 16px;display:none;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(36,56,43,.35);cursor:pointer;z-index:5}
 #bar b{font-size:15px}
 #bar small{display:block;opacity:.75;font-size:11px}
 #bar .pesan{background:#fff;color:#24382b;font-weight:700;padding:9px 16px;border-radius:999px}
+#overlay{position:fixed;inset:0;background:rgba(36,56,43,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px 26px;max-height:92vh;overflow:auto}
+.sheet h3{font-family:'Fraunces',serif;margin:0 0 14px;font-size:20px}
+label{font-size:12px;font-weight:700;color:#5f7355}
+input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fbfaf5}
+.ringkasan{background:#f2f5ec;border-radius:12px;padding:12px;margin-bottom:14px;font-size:13px}
+.ringkasan div{display:flex;justify-content:space-between;padding:3px 0}
+.ringkasan .total{border-top:1px dashed #c9d4bb;margin-top:7px;padding-top:9px;font-weight:700;font-size:15px}
+.btn{width:100%;padding:14px;border:0;border-radius:13px;background:#24382b;color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.btn-batal{width:100%;padding:11px;border:0;background:none;color:#8a9682;font-weight:700;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -48,9 +58,29 @@ h2 .ikon{background:#eef2e6;width:28px;height:28px;border-radius:9px;display:fle
   <div id="menu"></div>
 </div>
 
-<div id="bar" onclick="checkout()">
+<div id="bar" onclick="bukaCheckout()">
   <div><small id="barItem">0 item</small><b id="barTotal">Rp0</b></div>
   <div class="pesan">Pesan →</div>
+</div>
+
+<div id="overlay">
+  <div class="sheet">
+    <h3>Checkout</h3>
+    <div class="ringkasan" id="ringkasan"></div>
+    <label>Nama kamu</label>
+    <input id="nama" placeholder="Contoh: Budi">
+    <label>Nomor meja</label>
+    <input id="meja" type="number" placeholder="Contoh: 5">
+    <label>Metode bayar</label>
+    <select id="metode">
+      <option>QRIS</option>
+      <option>Tunai di kasir</option>
+    </select>
+    <label>Catatan (boleh kosong)</label>
+    <textarea id="catatan" rows="2" placeholder="Contoh: es kopi susunya less sugar"></textarea>
+    <button class="btn" onclick="kirim()">Kirim Pesanan</button>
+    <button class="btn-batal" onclick="tutup()">Kembali pilih menu</button>
+  </div>
 </div>
 
 <script>
@@ -72,6 +102,13 @@ const kategori = [
 const rp = n => "Rp" + n.toLocaleString("id-ID");
 let keranjang = {};
 
+// nomor meja otomatis dari QR: ?meja=5
+const mejaQR = new URLSearchParams(location.search).get("meja");
+if(mejaQR) document.getElementById("meja").value = mejaQR;
+
+function totalHarga(){
+  let t=0; for(let i in keranjang) t+=keranjang[i]*menu[i].harga; return t;
+}
 function render(){
   document.getElementById("menu").innerHTML = kategori.map(kat => `
     <h2 id="${kat.nama.replace(" ","")}"><span class="ikon">${kat.ikon}</span> ${kat.nama}</h2>
@@ -89,25 +126,31 @@ function render(){
         </div>
       </div>`).join("")}
   `).join("");
-
-  let item=0,total=0;
-  for(let i in keranjang){ item+=keranjang[i]; total+=keranjang[i]*menu[i].harga; }
+  let item=0; for(let i in keranjang) item+=keranjang[i];
   document.getElementById("bar").style.display = item ? "flex" : "none";
   document.getElementById("barItem").textContent = item + " item";
-  document.getElementById("barTotal").textContent = rp(total);
+  document.getElementById("barTotal").textContent = rp(totalHarga());
 }
 function ubah(i,d){
   keranjang[i]=(keranjang[i]||0)+d;
   if(keranjang[i]<=0) delete keranjang[i];
   render();
 }
-function checkout(){
-  let teks="Pesanan kamu:\n", total=0;
-  for(let i in keranjang){
-    teks += `${menu[i].nama} x${keranjang[i]} = ${rp(menu[i].harga*keranjang[i])}\n`;
-    total += menu[i].harga*keranjang[i];
-  }
-  alert(teks + "\nTotal: " + rp(total));
+function bukaCheckout(){
+  let html="";
+  for(let i in keranjang)
+    html += `<div><span>${menu[i].nama} x${keranjang[i]}</span><span>${rp(menu[i].harga*keranjang[i])}</span></div>`;
+  html += `<div class="total"><span>Total</span><span>${rp(totalHarga())}</span></div>`;
+  document.getElementById("ringkasan").innerHTML = html;
+  document.getElementById("overlay").style.display = "flex";
+}
+function tutup(){ document.getElementById("overlay").style.display = "none"; }
+function kirim(){
+  const nama = document.getElementById("nama").value.trim();
+  const meja = document.getElementById("meja").value.trim();
+  if(!nama || !meja){ alert("Isi nama dan nomor meja dulu ya"); return; }
+  alert("Pesanan terkirim!\n\nNama: "+nama+"\nMeja: "+meja+"\nTotal: "+rp(totalHarga()));
+  keranjang={}; tutup(); render();
 }
 render();
 </script>
