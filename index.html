@@ -37,7 +37,7 @@ h2 .ikon{background:#eef2e6;width:30px;height:30px;border-radius:9px;display:fle
 #bar b{font-size:15px}
 #bar small{display:block;opacity:.75;font-size:11px}
 #bar .pesan{background:#fff;color:#24382b;font-weight:700;padding:9px 16px;border-radius:999px}
-#overlay{position:fixed;inset:0;background:rgba(36,56,43,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.overlay{position:fixed;inset:0;background:rgba(36,56,43,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px 26px;max-height:92vh;overflow:auto}
 .sheet h3{font-family:'Fraunces',serif;margin:0 0 14px;font-size:20px}
 label{font-size:12px;font-weight:700;color:#5f7355}
@@ -47,6 +47,10 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
 .ringkasan .total{border-top:1px dashed #c9d4bb;margin-top:7px;padding-top:9px;font-weight:700;font-size:15px}
 .btn{width:100%;padding:14px;border:0;border-radius:13px;background:#24382b;color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
 .btn-batal{width:100%;padding:11px;border:0;background:none;color:#8a9682;font-weight:700;cursor:pointer;font-family:inherit}
+#bayarInfo{color:#5f7355;margin:0 0 6px}
+#bayarTotal{font-family:'Fraunces',serif;font-size:32px;margin:8px 0}
+#bayarQR{width:260px;max-width:80vw;border-radius:16px;border:1px solid #eef0e6;display:none;margin:6px auto}
+#bayarKet{color:#8a9682;font-size:12px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -65,7 +69,7 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
   <div class="pesan">Pesan →</div>
 </div>
 
-<div id="overlay">
+<div class="overlay" id="overlay">
   <div class="sheet">
     <h3>Checkout</h3>
     <div class="ringkasan" id="ringkasan"></div>
@@ -82,6 +86,17 @@ input,select,textarea{width:100%;padding:11px 12px;margin:5px 0 13px;border:1px 
     <textarea id="catatan" rows="2" placeholder="Contoh: es kopi susunya less sugar"></textarea>
     <button class="btn" id="btnKirim" onclick="kirim()">Kirim Pesanan</button>
     <button class="btn-batal" onclick="tutup()">Kembali pilih menu</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlayBayar" style="z-index:20">
+  <div class="sheet" style="text-align:center">
+    <h3 id="bayarJudul">Pembayaran</h3>
+    <p id="bayarInfo"></p>
+    <div id="bayarTotal"></div>
+    <img id="bayarQR" src="qris.jpg" alt="QRIS Halaman Kakek">
+    <p id="bayarKet"></p>
+    <button class="btn" onclick="selesaiBayar()">✅ Sudah Bayar / Selesai</button>
   </div>
 </div>
 
@@ -158,21 +173,41 @@ function tutup(){ document.getElementById("overlay").style.display = "none"; }
 async function kirim(){
   const nama = document.getElementById("nama").value.trim();
   const meja = document.getElementById("meja").value.trim();
+  const metode = document.getElementById("metode").value;
   if(!nama || !meja){ alert("Isi nama dan nomor meja dulu ya"); return; }
   const btn = document.getElementById("btnKirim");
   btn.disabled = true; btn.textContent = "Mengirim...";
   const pesanan = Object.keys(keranjang)
     .map(i => `${menu[i].nama} x${keranjang[i]}`).join(", ");
   const nota = "HK-" + Date.now().toString().slice(-6);
+  const total = totalHarga();
   await fetch(API,{method:"POST",body:JSON.stringify({
     action:"pesan", nota, nama, meja, pesanan,
     catatan: document.getElementById("catatan").value.trim(),
-    total: totalHarga(),
-    metode: document.getElementById("metode").value
+    total, metode
   })});
-  alert("Pesanan terkirim!\n\nNo Nota: "+nota+"\nNama: "+nama+"\nMeja: "+meja+"\nTotal: "+rp(totalHarga()));
-  keranjang={}; katAktif=null; tutup(); render();
+  document.getElementById("bayarInfo").textContent =
+    "No Nota " + nota + " · " + nama + " · Meja " + meja;
+  document.getElementById("bayarTotal").textContent = rp(total);
+  if(metode === "QRIS"){
+    document.getElementById("bayarJudul").textContent = "Scan QRIS";
+    document.getElementById("bayarQR").style.display = "block";
+    document.getElementById("bayarKet").textContent =
+      "Scan pakai e-wallet atau m-banking, masukkan nominal persis seperti di atas, lalu tunjukkan bukti ke kasir ya.";
+  } else {
+    document.getElementById("bayarJudul").textContent = "Bayar di Kasir";
+    document.getElementById("bayarQR").style.display = "none";
+    document.getElementById("bayarKet").textContent =
+      "Silakan bayar tunai di kasir, sebutkan nomor nota di atas. Pesananmu tetap kami proses.";
+  }
+  tutup();
+  document.getElementById("overlayBayar").style.display = "flex";
+  keranjang={}; katAktif=null; render();
   btn.disabled = false; btn.textContent = "Kirim Pesanan";
+}
+function selesaiBayar(){
+  document.getElementById("overlayBayar").style.display = "none";
+  alert("Terima kasih! Pesananmu sedang kami siapkan 🌿");
 }
 muat();
 </script>
