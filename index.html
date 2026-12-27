@@ -148,7 +148,12 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let semuaMenu = [], semuaKategori = [], semuaVarian = [];
-let katAktif = null, keranjang = [], metode = "Tunai";
+let katAktif = null, metode = "Tunai";
+let keranjang = [];
+try { keranjang = JSON.parse(localStorage.getItem("keranjangHK") || "[]"); } catch(e){ keranjang = []; }
+function simpanKeranjang(){
+  localStorage.setItem("keranjangHK", JSON.stringify(keranjang));
+}
 let menuDipilih = null, pilihanSub = {};
 let pesananTerakhir = null, timerStatus = null;
 
@@ -172,6 +177,7 @@ async function muat(){
   const data = await res.json();
   semuaMenu = data.menu; semuaKategori = data.kategori; semuaVarian = data.varian || [];
   render();
+  renderBar();
 }
 function render(){
   const el = document.getElementById("daftar");
@@ -254,6 +260,7 @@ function tambahKeKeranjang(nama, harga){
   const ada = keranjang.find(k=>k.nama===nama && !k.catatan);
   if(ada) ada.qty++;
   else keranjang.push({nama, harga, qty:1, catatan:""});
+  simpanKeranjang();
   renderBar();
 }
 function totalKeranjang(){
@@ -283,12 +290,13 @@ function renderKeranjang(){
     </div>
     <input class="catatanItem" placeholder="Catatan untuk ${k.nama} (boleh kosong)"
       value="${String(k.catatan || "").replace(/"/g, "&quot;")}"
-      oninput="keranjang[${i}].catatan = this.value">`).join("") || '<div class="kosong">Keranjang kosong</div>';
+      oninput="keranjang[${i}].catatan = this.value; simpanKeranjang()">`).join("") || '<div class="kosong">Keranjang kosong</div>';
   document.getElementById("totalKeranjang").textContent = rp(totalKeranjang());
 }
 function ubahQty(i, delta){
   keranjang[i].qty += delta;
   if(keranjang[i].qty <= 0) keranjang.splice(i,1);
+  simpanKeranjang();
   renderKeranjang();
   renderBar();
   if(!keranjang.length) tutup("modalKeranjang");
@@ -336,7 +344,7 @@ async function kirimPesanan(){
   btn.disabled = false; btn.textContent = "Kirim Pesanan";
   pesananTerakhir = {...data, nota: notaBaru, status:"Baru", bayar:"Belum Bayar",
     items: JSON.parse(JSON.stringify(keranjang))};
-  keranjang = []; renderBar();
+  keranjang = []; simpanKeranjang(); renderBar();
   tutup("modalKeranjang");
   if(metode === "QRIS"){
     document.getElementById("qrisTotal").textContent = rp(pesananTerakhir.total);
