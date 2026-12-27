@@ -160,6 +160,11 @@ const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
+let nominalBayar = {};
+try { nominalBayar = JSON.parse(localStorage.getItem("nominalBayarHK") || "{}"); } catch(e){ nominalBayar = {}; }
+function simpanNominalBayar(){
+  localStorage.setItem("nominalBayarHK", JSON.stringify(nominalBayar));
+}
 
 async function jagaLayar(){
   try{
@@ -350,8 +355,11 @@ function cetakNota(nota){
   const tglNota = tanggalDari(p)
     ? new Date(tanggalDari(p) + "T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})
     : new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
+  const nominal = Number(nominalBayar[p.nota] || 0);
+  const adaRincianTunai =
+    !String(p.metode).toUpperCase().includes("QRIS") && nominal > 0;
   const W = 384;
-  const H = 526 + items.length * 52 + (p.catatan ? 30 : 0);
+  const H = 526 + items.length * 52 + (p.catatan ? 30 : 0) + (adaRincianTunai ? 52 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -397,6 +405,10 @@ function cetakNota(nota){
   }
   garis();
   kiriKanan("TOTAL", rp(p.total), "bold 21px monospace");
+  if(adaRincianTunai){
+    kiriKanan("Nominal Pembayaran", rp(nominal), "16px monospace");
+    kiriKanan("Kembalian", rp(nominal - Number(p.total || 0)), "16px monospace");
+  }
   y += 4; garis();
   tengah("Senang bisa melayanimu,", "15px monospace");
   tengah("sampai jumpa lagi ya", "15px monospace");
@@ -446,6 +458,8 @@ function tutupPembayaran(){
 function simpanPembayaran(){
   if(!bayarNota) return;
   const nota = bayarNota;
+  nominalBayar[nota] = Number(document.getElementById("bayarNominal").value || 0);
+  simpanNominalBayar();
   tutupPembayaran();
   bayar(nota, "Sudah Bayar");
 }
@@ -479,6 +493,10 @@ async function bayar(nota,bayar){
   if(p && p.status === "Selesai" && bayar === "Belum Bayar"){
     const pw = await mintaPassword("Ubah pesanan selesai jadi Belum Bayar");
     if(pw !== PIN){ if(pw !== null) alert("Password salah, status bayar tidak diubah"); return; }
+  }
+  if(bayar === "Belum Bayar"){
+    delete nominalBayar[nota];
+    simpanNominalBayar();
   }
   post({action:"ubahBayar",nota,bayar});
 }
