@@ -117,7 +117,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .btn-admin:active{transform:scale(.94)}
 #btnManual{margin-bottom:14px;background:#5f7355}
 #modalManual{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:98;align-items:flex-end;justify-content:center}
-.kotakManual{background:#fbfaf5;width:100%;max-width:560px;max-height:94vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px 24px;animation:popPw .22s ease}
+.kotakManual{background:#fbfaf5;width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:0 16px 110px;animation:popPw .22s ease}
 .kotakManual h3{margin:0 0 4px;font-size:19px;font-family:'Fraunces',serif}
 .kotakManual .petunjuk{color:#8a9682;font-size:12px;margin:0 0 14px}
 .barisManual{display:flex;gap:10px}
@@ -138,22 +138,34 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .qtyManual button{width:34px;height:34px;border:0;border-radius:50%;background:#eef2e6;color:#24382b;font-weight:700;font-size:17px;cursor:pointer;font-family:inherit}
 .qtyManual button.tambah{background:#24382b;color:#fff}
 .qtyManual b{min-width:18px;text-align:center}
-#keranjangManual{margin-top:14px}
-.itemKeranjang{background:#fff;border:1px solid #eef0e6;border-radius:14px;padding:11px 14px;margin-bottom:8px}
-.itemKeranjang .atasItem{display:flex;justify-content:space-between;gap:10px;font-weight:700}
-.itemKeranjang input{margin:8px 0 0;padding:9px 11px;font-size:13px;background:#fbfaf5}
+#barManual{display:none;position:fixed;left:14px;right:14px;bottom:16px;max-width:532px;margin:auto;background:#24382b;color:#fff;border-radius:16px;padding:15px 18px;cursor:pointer;box-shadow:0 10px 24px rgba(36,56,43,.3);z-index:101;transition:transform .15s ease;-webkit-tap-highlight-color:transparent}
+#barManual:active{transform:scale(.97)}
+#barManual .dalam{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#modalKeranjangManual{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:102;align-items:flex-end;justify-content:center}
+.kotakKeranjangManual{background:#fff;border-radius:20px 20px 0 0;padding:20px 18px 26px;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;animation:popPw .22s ease}
+.kotakKeranjangManual h3{margin:0 0 4px;font-size:19px;font-family:'Fraunces',serif}
+.kotakKeranjangManual .kecil{color:#8a9682;font-size:12px;margin:0 0 14px}
+.barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
+.barisKeranjang .info{flex:1;min-width:0}
+.barisKeranjang small{color:#9aa593}
+.catatanKeranjang{margin:0 0 10px;padding:9px 11px;font-size:13px;background:#fbfaf5}
+.qtyKeranjang{display:flex;align-items:center;gap:9px}
+.qtyKeranjang button{width:30px;height:30px;border:0;border-radius:50%;background:#eef2e6;color:#24382b;font-size:17px;font-weight:700;cursor:pointer;line-height:1;font-family:inherit}
+.qtyKeranjang button:active{transform:scale(.88)}
+.btn-kembali-keranjang{width:100%;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.btn-kembali-keranjang:active{transform:scale(.94)}
 .metodeManual{display:flex;gap:8px;margin:6px 0 4px}
 .metodeManual button{flex:1;padding:14px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fff;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
 .metodeManual button.aktif{background:#24382b;color:#fff;border-color:#24382b}
 .totalManual{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;font-size:16px}
 .totalManual b{font-size:19px}
-#modalQrisManual{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:99;align-items:center;justify-content:center;padding:20px}
+#modalQrisManual{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:103;align-items:center;justify-content:center;padding:20px}
 .kotakQrisManual{background:#fff;border-radius:20px;padding:22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.25)}
 .kotakQrisManual h3{margin:0 0 4px;font-size:18px}
 .kotakQrisManual p{margin:0 0 12px;color:#8a9682;font-size:12px}
 #qrManual{display:flex;justify-content:center;margin:8px 0}
 #qrManual img,#qrManual canvas{border-radius:8px}
-.kepalaManual{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.kepalaManual{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:0;background:#fbfaf5;z-index:5;margin:0 -16px;padding:18px 16px 10px}
 #manualBatalAtas{flex:none;padding:9px 16px;border:0;border-radius:999px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
 #manualBatalAtas:active{transform:scale(.94)}
 #modalTanya{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
@@ -219,7 +231,18 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <input id="cariManual" placeholder="🔍 Cari menu..." oninput="cariMenuManual(this.value)">
     <div class="chipKat" id="chipKategoriManual"></div>
     <div id="daftarMenuManual"></div>
-    <div id="keranjangManual"></div>
+  </div>
+</div>
+
+<div id="barManual" onclick="bukaKeranjangManual()">
+  <div class="dalam"><span id="barManualItem">0 item</span><span id="barManualTotal">Rp0</span><span>Lihat Keranjang ›</span></div>
+</div>
+
+<div id="modalKeranjangManual">
+  <div class="kotakKeranjangManual">
+    <h3>🧺 Keranjang</h3>
+    <p class="kecil">Cek lagi pesanan sebelum disimpan</p>
+    <div id="isiKeranjangManual"></div>
     <div class="diskonManual">
       <div class="labelManual">Diskon</div>
       <div class="chipDiskon" id="chipDiskon">
@@ -239,6 +262,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <div class="tombolBayar">
       <button id="manualSimpan" onclick="simpanManual()" style="background:#24382b;color:#fff">Simpan Pesanan</button>
     </div>
+    <button class="btn-kembali-keranjang" onclick="tutupKeranjangManual()">Kembali</button>
   </div>
 </div>
 
@@ -488,9 +512,11 @@ function bukaManual(){
 }
 function tutupManual(){
   document.getElementById("modalManual").style.display = "none";
+  document.getElementById("barManual").style.display = "none";
+  tutupKeranjangManual();
 }
 function pilihKategoriManual(kat){
-  kategoriManualAktif = kat;
+  kategoriManualAktif = kategoriManualAktif === kat ? "" : kat;
   renderManual();
 }
 function cariMenuManual(teks){
@@ -510,6 +536,13 @@ function ubahQtyManual(i, delta){
   keranjang[k.nama].qty += delta;
   if(keranjang[k.nama].qty <= 0) delete keranjang[k.nama];
   renderManual();
+}
+function ubahQtyKeranjang(nama, delta){
+  if(!keranjang[nama]) return;
+  keranjang[nama].qty += delta;
+  if(keranjang[nama].qty <= 0) delete keranjang[nama];
+  renderManual();
+  if(!Object.keys(keranjang).length) tutupKeranjangManual();
 }
 function ubahCatatanManual(nama, nilai){
   if(keranjang[nama]) keranjang[nama].catatan = nilai;
@@ -532,6 +565,13 @@ function pilihDiskonPersen(persen){
   diskonPersen = persen;
   renderManual();
 }
+function bukaKeranjangManual(){
+  renderManual();
+  document.getElementById("modalKeranjangManual").style.display = "flex";
+}
+function tutupKeranjangManual(){
+  document.getElementById("modalKeranjangManual").style.display = "none";
+}
 function renderManual(){
   const kats = ["Semua", ...semuaKategoriManual.map(k => k.nama)];
   document.getElementById("chipKategoriManual").innerHTML = kats.map(k =>
@@ -542,7 +582,8 @@ function renderManual(){
       .filter(({m}) => isAktifManual(m) &&
         (cariManual
           ? m.nama.toLowerCase().includes(cariManual)
-          : kategoriManualAktif === "Semua" || m.kategori === kategoriManualAktif))
+          : kategoriManualAktif &&
+            (kategoriManualAktif === "Semua" || m.kategori === kategoriManualAktif)))
       .map(({m,i}) => {
         const vars = varianDari(m);
         const k = kombinasiManual(i);
@@ -570,15 +611,28 @@ function renderManual(){
               onclick="pilihVarManual(${i},'${g}','${v.pilihan}')">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</button>`
           ).join("")}</div>`).join("")}
         </div>`;
-      }).join("") || `<div class="kosong">${cariManual ? "Menu tidak ditemukan" : "Menu belum termuat, tutup lalu buka lagi"}</div>`;
+      }).join("") || `<div class="kosong">${cariManual ? "Menu tidak ditemukan" : !kategoriManualAktif ? "Pilih kategori untuk menampilkan menu" : "Menu belum termuat, tutup lalu buka lagi"}</div>`;
   const items = Object.values(keranjang);
-  document.getElementById("keranjangManual").innerHTML = items.length ? `
-    <div class="labelManual" style="margin-bottom:8px">Pesanan Dipilih</div>
-    ${items.map(x => `<div class="itemKeranjang">
-      <div class="atasItem"><span>${x.nama} x${x.qty}</span><span>${rp(x.harga * x.qty)}</span></div>
-      <input placeholder="Catatan untuk ${x.nama} (boleh kosong)" value="${x.catatan.replace(/"/g,"&quot;")}"
-        onchange="ubahCatatanManual('${x.nama.replace(/'/g,"\\'")}', this.value)">
-    </div>`).join("")}` : "";
+  const jmlItem = items.reduce((t,x) => t + x.qty, 0);
+  const bar = document.getElementById("barManual");
+  const modalTerbuka = document.getElementById("modalManual").style.display === "flex";
+  bar.style.display = modalTerbuka && jmlItem ? "block" : "none";
+  document.getElementById("barManualItem").textContent = jmlItem + " item";
+  document.getElementById("barManualTotal").textContent = rp(totalKeranjang());
+  document.getElementById("isiKeranjangManual").innerHTML = items.length ?
+    items.map(x => `
+    <div class="barisKeranjang">
+      <div class="info"><b>${x.nama}</b><br><small>${rp(x.harga)}</small></div>
+      <div class="qtyKeranjang">
+        <button onclick="ubahQtyKeranjang('${x.nama.replace(/'/g,"\\'")}',-1)">−</button>
+        <b>${x.qty}</b>
+        <button onclick="ubahQtyKeranjang('${x.nama.replace(/'/g,"\\'")}',1)">+</button>
+      </div>
+      <b style="min-width:74px;text-align:right">${rp(x.harga * x.qty)}</b>
+    </div>
+    <input class="catatanKeranjang" placeholder="Catatan untuk ${x.nama} (boleh kosong)" value="${x.catatan.replace(/"/g,"&quot;")}"
+      onchange="ubahCatatanManual('${x.nama.replace(/'/g,"\\'")}', this.value)">`).join("")
+    : `<div class="kosong">Keranjang kosong</div>`;
   document.getElementById("totalManual").textContent = rp(totalKeranjang());
   document.querySelectorAll("#chipDiskon button").forEach((btn, i) => {
     btn.classList.toggle("aktif", [0,10,20,50][i] === diskonPersen);
