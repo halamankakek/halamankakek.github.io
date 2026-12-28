@@ -72,6 +72,19 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 }
 .btn-admin:hover{transform:scale(1.04)}
 .btn-admin:active{transform:scale(.94)}
+#modalPw{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;align-items:center;justify-content:center;padding:20px}
+.kotakPw{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
+@keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.ikonPw{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
+.kotakPw h3{margin:0 0 4px;font-size:18px;font-family:'Fraunces',serif}
+.kotakPw p{margin:0 0 14px;color:#8a9682;font-size:12px;line-height:1.5}
+#pwInput{text-align:center;font-size:22px;letter-spacing:8px;padding:13px 12px 13px 20px;border:1.5px solid #dfe5d4;border-radius:14px;background:#fbfaf5;margin:0 0 14px;outline:none}
+#pwInput:focus{border-color:#5f7355;background:#fff}
+.tombolPw{display:flex;gap:8px}
+.tombolPw button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+.tombolPw button:active{transform:scale(.94)}
+#pwBatal{background:#eef2e6;color:#5f7355}
+#pwOke{background:#24382b;color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 </style>
 </head>
 <body>
@@ -80,7 +93,7 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
   <h1>🍽️ Backend Menu</h1>
   <p class="sub">Halaman Kakek Coffee</p>
   <input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
-  <button class="btn" onclick="masuk()">Masuk</button>
+  <button class="btn" id="btnMasuk" onclick="masuk()">Masuk</button>
 </div>
 
 <div class="wrap" id="panel" style="display:none">
@@ -125,22 +138,80 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
   </div>
 </div>
 
+<div id="modalPw">
+  <div class="kotakPw">
+    <div class="ikonPw">🔒</div>
+    <h3>Password</h3>
+    <p id="pwJudul"></p>
+    <input id="pwInput" type="password" inputmode="numeric" placeholder="••••••">
+    <div class="tombolPw">
+      <button id="pwBatal">Batal</button>
+      <button id="pwOke">Oke</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
-const PIN = "1234"; // ganti PIN kamu
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], katAktif = null;
 let subTerbuka = null, editSub = null, editMenu = null;
 
-function masuk(){
-  if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
+async function cekPin(pin){
+  try{
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action:"cekPin", jenis:"backend", pin:String(pin || "") })
+    });
+    const hasil = await res.json();
+    return hasil.ok === true;
+  }catch(e){ return false; }
+}
+function bukaPanel(){
   document.getElementById("login").style.display="none";
   document.getElementById("panel").style.display="block";
   muat();
 }
+async function masuk(){
+  const btn = document.getElementById("btnMasuk");
+  btn.disabled = true; btn.textContent = "Memeriksa...";
+  const benar = await cekPin(document.getElementById("pin").value);
+  btn.disabled = false; btn.textContent = "Masuk";
+  if(!benar){ alert("PIN salah"); return; }
+  bukaPanel();
+}
+document.getElementById("pin").addEventListener("keydown", e => {
+  if(e.key === "Enter") masuk();
+});
 if(new URLSearchParams(location.search).get("dari") === "admin" &&
    sessionStorage.getItem("adminLogin") === "1"){
-  document.getElementById("pin").value = PIN;
-  masuk();
+  bukaPanel();
+}
+function mintaPassword(judul){
+  return new Promise(resolve => {
+    const modal = document.getElementById("modalPw");
+    const input = document.getElementById("pwInput");
+    document.getElementById("pwJudul").textContent = judul;
+    input.value = "";
+    modal.style.display = "flex";
+    setTimeout(() => input.focus(), 50);
+    const selesai = nilai => {
+      modal.style.display = "none";
+      document.getElementById("pwOke").onclick = null;
+      document.getElementById("pwBatal").onclick = null;
+      input.onkeydown = null;
+      resolve(nilai);
+    };
+    document.getElementById("pwOke").onclick = () => selesai(input.value);
+    document.getElementById("pwBatal").onclick = () => selesai(null);
+    input.onkeydown = e => { if(e.key === "Enter") selesai(input.value); };
+  });
+}
+async function mintaPinBackend(judul){
+  const pin = await mintaPassword(judul);
+  if(pin === null) return false;
+  if(!(await cekPin(pin))){ alert("Password salah, tidak dihapus"); return false; }
+  return true;
 }
 function toggleForm(idForm,idPanah){
   const form = document.getElementById(idForm);
@@ -315,8 +386,9 @@ function ubahAktif(i){
   const m = semuaMenu[i];
   kirim({action:"ubahAktif",kategori:m.kategori,nama:m.nama,aktif:!isAktif(m)});
 }
-function hapusMenu(i){
+async function hapusMenu(i){
   const m = semuaMenu[i];
+  if(!(await mintaPinBackend("Hapus menu " + m.nama))) return;
   if(confirm("Hapus menu "+m.nama+" dari "+m.kategori+"? Subnya ikut terhapus.")){
     subTerbuka = null;
     editMenu = null;
@@ -338,8 +410,9 @@ function ubahAktifVarian(vi){
   kirim({action:"ubahAktifVarian",kategori:v.kategori,menu:v.menu,
     grup:v.grup,pilihan:v.pilihan,aktif:!isAktif(v)});
 }
-function hapusVarian(vi){
+async function hapusVarian(vi){
   const v = semuaVarian[vi];
+  if(!(await mintaPinBackend("Hapus sub " + v.grup + " " + v.pilihan))) return;
   if(confirm("Hapus sub "+v.grup+" "+v.pilihan+" dari "+v.menu+"?")){
     kirim({action:"hapusVarian",kategori:v.kategori,menu:v.menu,
       grup:v.grup,pilihan:v.pilihan});
