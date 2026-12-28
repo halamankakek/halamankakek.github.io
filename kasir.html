@@ -385,7 +385,10 @@ function kombinasiManual(i){
   let nama = m.nama;
   if(jenis) nama += " " + jenis.pilihan;
   if(berbayar) nama += " " + berbayar.pilihan;
-  return { nama, harga: berbayar ? Number(berbayar.harga || 0) : Number(m.harga || 0) };
+  const harga = berbayar ? Number(berbayar.harga || 0)
+    : jenis && Number(jenis.harga) > 0 ? Number(jenis.harga)
+    : Number(m.harga || 0);
+  return { nama, harga };
 }
 function bukaManual(){
   keranjang = {};
