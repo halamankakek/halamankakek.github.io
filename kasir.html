@@ -216,6 +216,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
       <div><label>Nama (boleh kosong)</label><input id="manualNama" placeholder="Kasir"></div>
       <div><label>Meja (boleh kosong)</label><input id="manualMeja" placeholder="Kasir"></div>
     </div>
+    <input id="cariManual" placeholder="🔍 Cari menu..." oninput="cariMenuManual(this.value)">
     <div class="chipKat" id="chipKategoriManual"></div>
     <div id="daftarMenuManual"></div>
     <div id="keranjangManual"></div>
@@ -316,7 +317,7 @@ const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
 let semuaMenuManual = [], semuaKategoriManual = [];
-let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "Semua", metodeManual = "", diskonPersen = 0;
+let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "Semua", metodeManual = "", diskonPersen = 0, cariManual = "";
 let notaQrisManual = null;
 let sudahSentuh = false;
 let adaVerif = false, timerVerif = null;
@@ -476,6 +477,8 @@ function bukaManual(){
   kategoriManualAktif = "Semua";
   metodeManual = "";
   diskonPersen = 0;
+  cariManual = "";
+  document.getElementById("cariManual").value = "";
   document.getElementById("manualNama").value = "";
   document.getElementById("manualMeja").value = "";
   document.getElementById("manualTunai").classList.remove("aktif");
@@ -488,6 +491,10 @@ function tutupManual(){
 }
 function pilihKategoriManual(kat){
   kategoriManualAktif = kat;
+  renderManual();
+}
+function cariMenuManual(teks){
+  cariManual = teks.trim().toLowerCase();
   renderManual();
 }
 function pilihVarManual(i, grup, pilihan){
@@ -533,7 +540,9 @@ function renderManual(){
   document.getElementById("daftarMenuManual").innerHTML =
     semuaMenuManual.map((m,i) => ({m,i}))
       .filter(({m}) => isAktifManual(m) &&
-        (kategoriManualAktif === "Semua" || m.kategori === kategoriManualAktif))
+        (cariManual
+          ? m.nama.toLowerCase().includes(cariManual)
+          : kategoriManualAktif === "Semua" || m.kategori === kategoriManualAktif))
       .map(({m,i}) => {
         const vars = varianDari(m);
         const k = kombinasiManual(i);
@@ -561,7 +570,7 @@ function renderManual(){
               onclick="pilihVarManual(${i},'${g}','${v.pilihan}')">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</button>`
           ).join("")}</div>`).join("")}
         </div>`;
-      }).join("") || `<div class="kosong">Menu belum termuat, tutup lalu buka lagi</div>`;
+      }).join("") || `<div class="kosong">${cariManual ? "Menu tidak ditemukan" : "Menu belum termuat, tutup lalu buka lagi"}</div>`;
   const items = Object.values(keranjang);
   document.getElementById("keranjangManual").innerHTML = items.length ? `
     <div class="labelManual" style="margin-bottom:8px">Pesanan Dipilih</div>
