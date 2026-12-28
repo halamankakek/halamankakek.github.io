@@ -85,6 +85,17 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
 .tombolPw button:active{transform:scale(.94)}
 #pwBatal{background:#eef2e6;color:#5f7355}
 #pwOke{background:#24382b;color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
+#modalTanya{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
+.kotakTanya{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
+.ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#fdf0d5;display:flex;align-items:center;justify-content:center;font-size:28px}
+.kotakTanya h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
+.kotakTanya p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55}
+.tombolTanya{display:flex;gap:8px}
+.tombolTanya button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+.tombolTanya button:active{transform:scale(.94)}
+#tanyaBatal{background:#eef2e6;color:#5f7355}
+#tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
+#tanyaOke.aman{background:#24382b;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 </style>
 </head>
 <body>
@@ -151,10 +162,48 @@ input,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #df
   </div>
 </div>
 
+<div id="modalTanya">
+  <div class="kotakTanya">
+    <div class="ikonTanya" id="tanyaIkon">⚠️</div>
+    <h3 id="tanyaJudul">Yakin?</h3>
+    <p id="tanyaTeks"></p>
+    <div class="tombolTanya">
+      <button id="tanyaBatal">Batal</button>
+      <button id="tanyaOke">Oke</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], katAktif = null;
 let subTerbuka = null, editSub = null, editMenu = null;
+
+function tanya(teks, opsi){
+  opsi = opsi || {};
+  return new Promise(resolve => {
+    const modal = document.getElementById("modalTanya");
+    document.getElementById("tanyaIkon").textContent = opsi.ikon || "⚠️";
+    document.getElementById("tanyaJudul").textContent = opsi.judul || "Yakin?";
+    document.getElementById("tanyaTeks").textContent = teks;
+    const oke = document.getElementById("tanyaOke");
+    const batal = document.getElementById("tanyaBatal");
+    oke.textContent = opsi.oke || "Oke";
+    oke.classList.toggle("aman", !opsi.bahaya);
+    batal.style.display = opsi.satuTombol ? "none" : "block";
+    modal.style.display = "flex";
+    const selesai = nilai => {
+      modal.style.display = "none";
+      oke.onclick = null; batal.onclick = null;
+      resolve(nilai);
+    };
+    oke.onclick = () => selesai(true);
+    batal.onclick = () => selesai(false);
+  });
+}
+function info(teks){
+  return tanya(teks, {ikon:"ℹ️", judul:"Perhatian", satuTombol:true});
+}
 
 async function cekPin(pin){
   try{
@@ -177,7 +226,7 @@ async function masuk(){
   btn.disabled = true; btn.textContent = "Memeriksa...";
   const benar = await cekPin(document.getElementById("pin").value);
   btn.disabled = false; btn.textContent = "Masuk";
-  if(!benar){ alert("PIN salah"); return; }
+  if(!benar){ info("PIN salah"); return; }
   bukaPanel();
 }
 document.getElementById("pin").addEventListener("keydown", e => {
@@ -210,7 +259,7 @@ function mintaPassword(judul){
 async function mintaPinBackend(judul){
   const pin = await mintaPassword(judul);
   if(pin === null) return false;
-  if(!(await cekPin(pin))){ alert("Password salah, tidak dihapus"); return false; }
+  if(!(await cekPin(pin))){ info("Password salah, tidak dihapus"); return false; }
   return true;
 }
 function toggleForm(idForm,idPanah){
@@ -353,7 +402,7 @@ async function kirim(data){
 function tambahKategori(){
   const nama=document.getElementById("katNama").value.trim().toUpperCase();
   const ikon=document.getElementById("katIkon").value.trim()||"🍽️";
-  if(!nama) return alert("Isi nama kategori dulu");
+  if(!nama) return info("Isi nama kategori dulu");
   kirim({action:"tambahKategori",nama,ikon});
   document.getElementById("katNama").value="";
   document.getElementById("katIkon").value="";
@@ -361,7 +410,7 @@ function tambahKategori(){
 function tambahMenu(){
   const nama=document.getElementById("menuNama").value.trim();
   const harga=document.getElementById("menuHarga").value || 0;
-  if(!nama) return alert("Isi nama menu dulu");
+  if(!nama) return info("Isi nama menu dulu");
   kirim({action:"tambahMenu",nama,harga,
     kategori:document.getElementById("menuKategori").value,
     ikon:document.getElementById("menuIkon").value.trim()||"🍽️",
@@ -372,7 +421,7 @@ function tambahMenu(){
 function simpanEditMenu(i){
   const m = semuaMenu[i];
   const nama = document.getElementById("editMenuNama"+i).value.trim();
-  if(!nama) return alert("Isi nama menu dulu");
+  if(!nama) return info("Isi nama menu dulu");
   editMenu = null;
   kirim({action:"ubahMenu",kategoriLama:m.kategori,namaLama:m.nama,
     nama:nama,
@@ -389,7 +438,8 @@ function ubahAktif(i){
 async function hapusMenu(i){
   const m = semuaMenu[i];
   if(!(await mintaPinBackend("Hapus menu " + m.nama))) return;
-  if(confirm("Hapus menu "+m.nama+" dari "+m.kategori+"? Subnya ikut terhapus.")){
+  if(await tanya("Hapus menu "+m.nama+" dari "+m.kategori+"? Subnya ikut terhapus.",
+    {ikon:"🗑️", judul:"Hapus Menu", oke:"Hapus", bahaya:true})){
     subTerbuka = null;
     editMenu = null;
     kirim({action:"hapusMenu",kategori:m.kategori,nama:m.nama});
@@ -400,8 +450,8 @@ function tambahVarian(i){
   const grup = document.getElementById("subGrup"+i).value;
   const pilihan = document.getElementById("subPilihan"+i).value.trim();
   const harga = document.getElementById("subHarga"+i).value;
-  if(!pilihan) return alert("Isi nama pilihan dulu, contoh Ice");
-  if(grup !== "Jenis" && !harga) return alert("Grup "+grup+" harus isi harga");
+  if(!pilihan) return info("Isi nama pilihan dulu, contoh Ice");
+  if(grup !== "Jenis" && !harga) return info("Grup "+grup+" harus isi harga");
   kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,harga});
 }
 function ubahAktifVarian(vi){
@@ -412,7 +462,8 @@ function ubahAktifVarian(vi){
 async function hapusVarian(vi){
   const v = semuaVarian[vi];
   if(!(await mintaPinBackend("Hapus sub " + v.grup + " " + v.pilihan))) return;
-  if(confirm("Hapus sub "+v.grup+" "+v.pilihan+" dari "+v.menu+"?")){
+  if(await tanya("Hapus sub "+v.grup+" "+v.pilihan+" dari "+v.menu+"?",
+    {ikon:"🗑️", judul:"Hapus Sub", oke:"Hapus", bahaya:true})){
     kirim({action:"hapusVarian",kategori:v.kategori,menu:v.menu,
       grup:v.grup,pilihan:v.pilihan});
   }
@@ -426,7 +477,7 @@ function mulaiEdit(vi){
 function simpanHargaVarian(vi){
   const v = semuaVarian[vi];
   const harga = document.getElementById("editHarga"+vi).value;
-  if(v.grup !== "Jenis" && !harga) return alert("Harga tidak boleh kosong");
+  if(v.grup !== "Jenis" && !harga) return info("Harga tidak boleh kosong");
   editSub = null;
   kirim({action:"ubahHargaVarian",kategori:v.kategori,menu:v.menu,
     grup:v.grup,pilihan:v.pilihan,harga});
