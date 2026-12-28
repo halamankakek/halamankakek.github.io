@@ -74,7 +74,16 @@ label{font-size:12px;font-weight:700;color:#5f7355}
   transform:scale(.94);
 }
 #bar:active{transform:scale(.97)}
-.qty button:active{transform:scale(.88)}</style>
+.qty button:active{transform:scale(.88)}
+#popupKeranjang{
+  position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);
+  background:#24382b;color:#fff;font-weight:700;font-size:13px;
+  padding:12px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(36,56,43,.3);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+  z-index:120;white-space:nowrap;max-width:92vw;
+}
+#popupKeranjang.tampil{opacity:1;transform:translate(-50%,0)}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -148,6 +157,8 @@ label{font-size:12px;font-weight:700;color:#5f7355}
     <button class="btn-batal" onclick="location.reload()">Tutup</button>
   </div>
 </div>
+
+<div id="popupKeranjang">✅ Item telah ditambahkan ke keranjang</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -292,12 +303,20 @@ function masukKeranjang(){
   tambahKeKeranjang(namaLengkap, hargaSubTerpilih());
   tutup("modalSub");
 }
+let timerPopupKeranjang = null;
+function tampilPopupKeranjang(){
+  const el = document.getElementById("popupKeranjang");
+  el.classList.add("tampil");
+  clearTimeout(timerPopupKeranjang);
+  timerPopupKeranjang = setTimeout(() => el.classList.remove("tampil"), 1800);
+}
 function tambahKeKeranjang(nama, harga){
   const ada = keranjang.find(k=>k.nama===nama && !k.catatan);
   if(ada) ada.qty++;
   else keranjang.push({nama, harga, qty:1, catatan:""});
   simpanKeranjang();
   renderBar();
+  tampilPopupKeranjang();
 }
 function totalKeranjang(){
   return keranjang.reduce((t,k)=>t + k.harga * k.qty, 0);
