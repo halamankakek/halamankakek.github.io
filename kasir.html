@@ -25,7 +25,6 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .tabs button.aktif{background:#24382b;color:#fff}
 #filterTanggal{display:none;gap:8px;margin-bottom:12px}
 #filterTanggal input{margin:0;flex:1}
-#filterTanggal button{padding:0 16px;border:0;border-radius:11px;background:#eef2e6;color:#5f7355}
 #omzet{display:none;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
 .kotak{background:#fff;border:1px solid #eef0e6;border-radius:14px;padding:12px 14px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
 .kotak small{display:block;color:#9aa593;font-size:11px;font-weight:700;margin-bottom:3px}
@@ -178,7 +177,6 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
   </div>
   <div id="filterTanggal">
     <input type="date" id="pilihTanggal" onchange="gantiTanggal(this.value)">
-    <button onclick="resetTanggal()">Semua</button>
   </div>
   <div id="omzet"></div>
   <div id="daftar"></div>
@@ -587,15 +585,31 @@ function gantiTab(tab){
   el("tabMasuk").classList.toggle("aktif", tab === "masuk");
   el("tabSelesai").classList.toggle("aktif", tab === "selesai");
   el("filterTanggal").style.display = tab === "selesai" ? "flex" : "none";
+  if(tab === "selesai"){
+    tanggalFilter = tanggalHariIni();
+    el("pilihTanggal").value = tanggalFilter;
+  }
   renderDaftar();
 }
-function gantiTanggal(tgl){ tanggalFilter = tgl; renderDaftar(); }
-function resetTanggal(){ tanggalFilter = ""; el("pilihTanggal").value = ""; renderDaftar(); }
+function gantiTanggal(tgl){
+  tanggalFilter = tgl || tanggalHariIni();
+  el("pilihTanggal").value = tanggalFilter;
+  renderDaftar();
+}
 const pad = n => String(n).padStart(2, "0");
+function tanggalHariIni(){
+  const d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
 function tanggalDari(p){
   if(p.tanggal) return p.tanggal;
   const d = new Date(p.waktu);
   return isNaN(d) ? "" : d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function tanggalTampil(p){
+  const tgl = tanggalDari(p);
+  return tgl ? new Date(tgl + "T00:00:00")
+    .toLocaleDateString("id-ID", {day:"numeric", month:"short", year:"numeric"}) : "";
 }
 function jamDari(p){
   const d = new Date(p.waktu);
@@ -658,14 +672,13 @@ async function muat(){
 function renderOmzet(){
   const kotak = el("omzet");
   if(tabAktif !== "selesai"){ kotak.style.display = "none"; return; }
-  const tgl = tanggalFilter || tanggalDari({waktu:new Date()});
+  const tgl = tanggalFilter || tanggalHariIni();
   const lunas = dataTerakhir.filter(p => p.status === "Selesai" && p.bayar === "Sudah Bayar" && tanggalDari(p) === tgl);
   const qris = lunas.filter(isQris), tunai = lunas.filter(p => !isQris(p));
   const jumlah = arr => arr.reduce((t,p) => t + Number(p.total || 0), 0);
   const totalDiskon = lunas.reduce((t,p) => t + (diskonDari(p)?.potongan || 0), 0);
-  const labelTgl = tanggalFilter
-    ? new Date(tgl + "T00:00:00").toLocaleDateString("id-ID", {day:"numeric", month:"long", year:"numeric"})
-    : "Hari Ini";
+  const labelTgl = tgl === tanggalHariIni() ? "Hari Ini"
+    : new Date(tgl + "T00:00:00").toLocaleDateString("id-ID", {day:"numeric", month:"long", year:"numeric"});
   kotak.style.display = "grid";
   kotak.innerHTML = `
     <div class="kotak utama"><small>TOTAL PENJUALAN · ${labelTgl.toUpperCase()}</small><b>${rp(jumlah(lunas))}</b></div>
@@ -682,7 +695,7 @@ function renderDaftar(){
   renderOmzet();
   const tampilData = dataTerakhir.filter(p => tabAktif === "masuk"
     ? p.status === "Baru"
-    : p.status !== "Baru" && (!tanggalFilter || tanggalDari(p) === tanggalFilter));
+    : p.status !== "Baru" && tanggalDari(p) === (tanggalFilter || tanggalHariIni()));
   el("tabMasuk").textContent = "📥 Pesanan Masuk (" + dataTerakhir.filter(p => p.status === "Baru").length + ")";
   el("tabSelesai").textContent = "✅ Pesanan Selesai (" + dataTerakhir.filter(p => p.status !== "Baru").length + ")";
   el("daftar").innerHTML = tampilData.map(p => {
@@ -705,7 +718,7 @@ function renderDaftar(){
     }).join("");
     return `
     <div class="order ${p.status.toLowerCase()} ${menunggu ? "verifikasi" : ""}">
-      <div class="atas"><div class="waktu">${jamDari(p)} · ${p.nota}</div></div>
+      <div class="atas"><div class="waktu">${tanggalTampil(p)} · ${jamDari(p)} · ${p.nota}</div></div>
       <div class="nama">${p.nama}</div>
       <div class="isi">${isiRincian}</div>
       ${diskon ? `<div class="barisDiskonOrder"><span>Diskon ${diskon.persen}% <small style="font-weight:400">dari ${rp(diskon.subtotal)}</small></span><span>− ${rp(diskon.potongan)}</span></div>` : ""}
@@ -753,7 +766,7 @@ function cetakNota(nota){
     const {nama, qty} = pisahItem(s), harga = hargaItem(nama);
     return {nama, qty, harga, sub:harga * qty};
   });
-  const tglNota = new Date((tanggalDari(p) || tanggalDari({waktu:new Date()})) + "T00:00:00")
+  const tglNota = new Date((tanggalDari(p) || tanggalHariIni()) + "T00:00:00")
     .toLocaleDateString("id-ID", {day:"2-digit", month:"long", year:"numeric"});
   const nominal = Number(nominalBayar[p.nota] || 0), diskon = diskonDari(p);
   const catatanTanpaDiskon = String(p.catatan || "").split(" | ")
