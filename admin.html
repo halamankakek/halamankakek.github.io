@@ -12,11 +12,13 @@ body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:
 h1{font-family:'Fraunces',serif;font-size:28px;margin:0 0 4px}
 .sub{color:#8a9682;font-size:13px;margin-bottom:22px}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kartu{display:block;background:#fff;border:1px solid #eef0e6;border-radius:18px;padding:22px 16px;text-decoration:none;color:#24382b;box-shadow:0 2px 8px rgba(36,56,43,.06)}
+.kartu{display:block;background:#fff;border:1px solid #eef0e6;border-radius:18px;padding:22px 16px;text-decoration:none;color:#24382b;box-shadow:0 2px 8px rgba(36,56,43,.06);cursor:pointer;font-family:inherit;text-align:left;width:100%}
 .kartu .ikon{font-size:32px;display:block;margin-bottom:10px}
 .kartu b{display:block;font-size:15px;margin-bottom:3px}
 .kartu small{color:#8a9682;font-size:12px;line-height:1.4;display:block}
+.kartu.lebar{grid-column:1 / -1}
 input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
+label{font-size:12px;font-weight:700;color:#5f7355;display:block;text-align:left}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
 .atasAdmin{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .btn-keluar{border:0;background:#fdecec;color:#c0392b;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px}
@@ -28,6 +30,25 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .btn:active{transform:scale(.96)}
 .btn-keluar:active{transform:scale(.94)}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
+#panelPin{display:none;margin-top:14px;background:#fff;border:1px solid #eef0e6;border-radius:18px;padding:18px 16px;box-shadow:0 2px 8px rgba(36,56,43,.06)}
+#panelPin h2{font-size:15px;margin:0 0 4px}
+#panelPin p{color:#8a9682;font-size:12px;margin:0 0 14px;line-height:1.5}
+.btn-pin{width:100%;padding:14px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fbfaf5;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;margin-bottom:9px;text-align:left;transition:transform .1s ease;-webkit-tap-highlight-color:transparent}
+.btn-pin:active{transform:scale(.96)}
+#modalPw{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;align-items:center;justify-content:center;padding:20px}
+.kotakPw{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
+@keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.ikonPw{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
+.kotakPw h3{margin:0 0 4px;font-size:18px;font-family:'Fraunces',serif}
+.kotakPw p{margin:0 0 14px;color:#8a9682;font-size:12px;line-height:1.5}
+.kotakPw input{text-align:center;font-size:20px;letter-spacing:6px;padding:12px;border:1.5px solid #dfe5d4;border-radius:14px;background:#fbfaf5;margin:5px 0 12px;outline:none}
+.kotakPw input:focus{border-color:#5f7355;background:#fff}
+.tombolPw{display:flex;gap:8px}
+.tombolPw button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+.tombolPw button:active{transform:scale(.94)}
+#pwBatal{background:#eef2e6;color:#5f7355}
+#pwOke{background:#24382b;color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
+#pwOke:disabled{opacity:.35;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -66,11 +87,44 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
       <b>Laporan</b>
       <small>Rekap dan omzet penjualan</small>
     </a>
+    <button class="kartu lebar" onclick="togglePanelPin()">
+      <span class="ikon">🔐</span>
+      <b>Pengaturan PIN</b>
+      <small>Ubah PIN Backend Menu, Kasir, dan Laporan</small>
+    </button>
+  </div>
+  <div id="panelPin">
+    <h2>🔐 Pengaturan PIN</h2>
+    <p>PIN minimal 6 digit angka. PIN awal ketiganya 123456, segera ganti.</p>
+    <button class="btn-pin" onclick="bukaUbahPin('backend','PIN Backend Menu')">🍽️ PIN Backend Menu</button>
+    <button class="btn-pin" onclick="bukaUbahPin('kasir','PIN Kasir')">🧾 PIN Kasir</button>
+    <button class="btn-pin" style="margin-bottom:0" onclick="bukaUbahPin('laporan','PIN Laporan')">📊 PIN Laporan</button>
+  </div>
+</div>
+
+<div id="modalPw">
+  <div class="kotakPw">
+    <div class="ikonPw">🔒</div>
+    <h3 id="pwJudul">Ubah PIN</h3>
+    <p>PIN baru minimal 6 digit angka</p>
+    <label>PIN Lama</label>
+    <input id="pinLama" type="password" inputmode="numeric" placeholder="••••••">
+    <label>PIN Baru</label>
+    <input id="pinBaru" type="password" inputmode="numeric" placeholder="••••••">
+    <label>Ulangi PIN Baru</label>
+    <input id="pinUlang" type="password" inputmode="numeric" placeholder="••••••">
+    <div class="tombolPw">
+      <button id="pwBatal" onclick="tutupUbahPin()">Batal</button>
+      <button id="pwOke" onclick="simpanUbahPin()">Simpan</button>
+    </div>
   </div>
 </div>
 
 <script>
+const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PIN = "1234";
+let jenisPinAktif = null;
+
 function masuk(){
   if(document.getElementById("pin").value !== PIN){ alert("PIN salah"); return; }
   sessionStorage.setItem("adminLogin","1");
@@ -90,6 +144,51 @@ if(sessionStorage.getItem("adminLogin") === "1"){
 document.getElementById("pin").addEventListener("keydown", e => {
   if(e.key === "Enter") masuk();
 });
+function togglePanelPin(){
+  const panel = document.getElementById("panelPin");
+  panel.style.display = panel.style.display === "block" ? "none" : "block";
+  if(panel.style.display === "block") panel.scrollIntoView({behavior:"smooth"});
+}
+function bukaUbahPin(jenis, judul){
+  jenisPinAktif = jenis;
+  document.getElementById("pwJudul").textContent = judul;
+  document.getElementById("pinLama").value = "";
+  document.getElementById("pinBaru").value = "";
+  document.getElementById("pinUlang").value = "";
+  document.getElementById("modalPw").style.display = "flex";
+  setTimeout(() => document.getElementById("pinLama").focus(), 50);
+}
+function tutupUbahPin(){
+  document.getElementById("modalPw").style.display = "none";
+  jenisPinAktif = null;
+}
+async function simpanUbahPin(){
+  if(!jenisPinAktif) return;
+  const pinLama = document.getElementById("pinLama").value.trim();
+  const pinBaru = document.getElementById("pinBaru").value.trim();
+  const pinUlang = document.getElementById("pinUlang").value.trim();
+  if(!/^\d{6,}$/.test(pinBaru)){ alert("PIN baru minimal 6 digit angka"); return; }
+  if(pinBaru !== pinUlang){ alert("Ulangi PIN baru tidak sama"); return; }
+  const btn = document.getElementById("pwOke");
+  btn.disabled = true; btn.textContent = "Menyimpan...";
+  try{
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action:"ubahPin", jenis:jenisPinAktif, pinLama, pinBaru })
+    });
+    const hasil = await res.json();
+    if(hasil.ok){
+      alert("PIN berhasil diubah");
+      tutupUbahPin();
+    }else{
+      alert(hasil.pesan || "PIN gagal diubah");
+    }
+  }catch(e){
+    alert("Gagal terhubung, coba lagi");
+  }
+  btn.disabled = false; btn.textContent = "Simpan";
+}
 </script>
 </body>
 </html>
