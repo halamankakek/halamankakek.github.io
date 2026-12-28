@@ -57,7 +57,10 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
 .barisKeranjang .info{flex:1}
 .barisKeranjang small{color:#9aa593}
-.catatanItem{margin:0 0 6px;padding:6px 10px;font-size:12px;border-radius:9px}
+.btnCatatan{border:0;background:none;color:#5f7355;font-size:12px;padding:4px 0 8px}
+.barisCatatan{display:flex;align-items:center;gap:7px;margin:0 0 6px}
+.catatanItem{flex:1;margin:0;padding:6px 10px;font-size:12px;border-radius:9px}
+.btnXCatatan{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#fdecec;color:#c0392b;font-size:13px;line-height:1}
 .qty{display:flex;align-items:center;gap:9px}
 .qty button{width:30px;height:30px;border:0;border-radius:50%;background:#eef2e6;color:#24382b;font-size:17px;line-height:1}
 .qty button:hover{transform:scale(1.15)}
@@ -182,7 +185,7 @@ const kirim = data => fetch(API, {method:"POST", body:JSON.stringify(data)});
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
 let katAktif = null, metode = "", menuDipilih = null, pilihanSub = {};
 let pesananTerakhir = null, timerStatus = null, timerPopupKeranjang = null;
-let keranjang = [];
+let keranjang = [], catatanTerbuka = new Set();
 try { keranjang = JSON.parse(localStorage.getItem("keranjangHK") || "[]"); } catch(e){ keranjang = []; }
 const simpanKeranjang = () => localStorage.setItem("keranjangHK", JSON.stringify(keranjang));
 
@@ -322,6 +325,15 @@ function renderBar(){
   el("barTotal").textContent = rp(totalKeranjang());
 }
 function bukaKeranjang(){ pilihMetode(""); renderKeranjang(); tampil("modalKeranjang", true); }
+function bukaCatatan(i){
+  catatanTerbuka.add(keranjang[i]); renderKeranjang();
+  el("catatan-" + i).focus();
+}
+function batalCatatan(i){
+  keranjang[i].catatan = "";
+  catatanTerbuka.delete(keranjang[i]);
+  simpanKeranjang(); renderKeranjang();
+}
 function renderKeranjang(){
   el("isiKeranjang").innerHTML = keranjang.map((k,i) => `
     <div class="barisKeranjang">
@@ -332,15 +344,19 @@ function renderKeranjang(){
       </div>
       <b style="min-width:74px;text-align:right">${rp(k.harga * k.qty)}</b>
     </div>
-    <input class="catatanItem" placeholder="+ catatan"
-      value="${String(k.catatan || "").replace(/"/g, "&quot;")}"
-      oninput="keranjang[${i}].catatan = this.value; simpanKeranjang()">`).join("")
+    ${catatanTerbuka.has(k) || (k.catatan && k.catatan.trim()) ? `
+    <div class="barisCatatan">
+      <input class="catatanItem" id="catatan-${i}" placeholder="catatan"
+        value="${String(k.catatan || "").replace(/"/g, "&quot;")}"
+        oninput="keranjang[${i}].catatan = this.value; simpanKeranjang()">
+      <button type="button" class="btnXCatatan" onclick="batalCatatan(${i})">X</button>
+    </div>` : `<button type="button" class="btnCatatan" onclick="bukaCatatan(${i})">+ catatan</button>`}`).join("")
     || '<div class="kosong">Keranjang kosong</div>';
   el("totalKeranjang").textContent = rp(totalKeranjang());
 }
 function ubahQty(i, delta){
   keranjang[i].qty += delta;
-  if(keranjang[i].qty <= 0) keranjang.splice(i,1);
+  if(keranjang[i].qty <= 0){ catatanTerbuka.delete(keranjang[i]); keranjang.splice(i,1); }
   simpanKeranjang(); renderKeranjang(); renderBar();
   if(!keranjang.length) tutup("modalKeranjang");
 }
@@ -381,7 +397,7 @@ async function kirimPesanan(){
   btn.disabled = false; btn.textContent = "Kirim Pesanan";
   pesananTerakhir = {...data, nota:notaBaru, status:"Baru", bayar:"Belum Bayar",
     items: JSON.parse(JSON.stringify(keranjang))};
-  keranjang = []; simpanKeranjang(); renderBar();
+  keranjang = []; catatanTerbuka.clear(); simpanKeranjang(); renderBar();
   tutup("modalKeranjang");
   if(metode === "QRIS"){
     el("qrisTotal").textContent = rp(pesananTerakhir.total);
