@@ -137,7 +137,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
 .barisKeranjang .info{flex:1;min-width:0}
 .barisKeranjang small{color:#9aa593}
-.btnCatatan{border:0;background:none;color:#5f7355;font-size:12px;padding:4px 0 8px}
+.btnCatatan{border:0;background:#dbeafe;color:#2563a8;font-size:12px;padding:5px 12px;margin:2px 0 8px;border-radius:999px}
 .barisCatatan{display:flex;align-items:center;gap:7px;margin:0 0 6px}
 .catatanKeranjang{flex:1;margin:0;padding:6px 10px;font-size:12px;background:#fbfaf5;border-radius:9px}
 .btnXCatatan{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#fdecec;color:#c0392b;font-size:13px;line-height:1}
@@ -160,6 +160,8 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .kotakQrisManual{background:#fff;border-radius:20px;padding:22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.25)}
 .kotakQrisManual h3{margin:0 0 4px;font-size:18px}
 .kotakQrisManual p{margin:0 0 12px;color:#8a9682;font-size:12px}
+.qrisNominal{font-size:34px;font-weight:700;line-height:1.15;color:#24382b}
+.qrisNota{color:#8a9682;font-size:12px;margin:2px 0 12px}
 #qrManual{display:flex;justify-content:center;margin:8px 0}
 #qrManual img,#qrManual canvas{border-radius:8px}
 </style>
@@ -243,7 +245,8 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 <div id="modalQrisManual" class="modalTengah">
   <div class="kotakQrisManual">
     <h3>📱 Scan QRIS</h3>
-    <p id="qrisManualInfo"></p>
+    <div class="qrisNominal" id="qrisManualNominal"></div>
+    <div class="qrisNota" id="qrisManualNota"></div>
     <div id="qrManual"></div>
     <p>Halaman Kakek, Makanan<br>NMID: ID1026663906190</p>
     <div class="tombolBayar">
@@ -576,7 +579,8 @@ async function simpanManual(){
   if(!ketemu) return info("Pesanan tersimpan, cek di Pesanan Masuk");
   if(metode === "QRIS"){
     notaQrisManual = notaBaru;
-    el("qrisManualInfo").textContent = "Total " + rp(total) + " · " + notaBaru;
+    el("qrisManualNominal").textContent = Number(total).toLocaleString("id-ID");
+    el("qrisManualNota").textContent = notaBaru;
     el("qrManual").innerHTML = "";
     new QRCode(el("qrManual"), {text:qrisDinamis(total), width:240, height:240, correctLevel:QRCode.CorrectLevel.M});
     tampil("modalQrisManual", true);
