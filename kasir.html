@@ -162,6 +162,13 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 #tanyaBatal{background:#eef2e6;color:#5f7355}
 #tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
 #tanyaOke.aman{background:#24382b;box-shadow:0 6px 14px rgba(36,56,43,.25)}
+.diskonManual{margin-top:14px}
+.chipDiskon{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 8px}
+.chipDiskon button{flex:1;min-width:56px;padding:10px 4px;border:1.5px solid #dfe5d4;border-radius:999px;background:#fff;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
+.chipDiskon button.aktif{background:#c0392b;color:#fff;border-color:#c0392b}
+.rincianDiskon{display:none;background:#fdecec;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:13px}
+.rincianDiskon .baris{display:flex;justify-content:space-between;padding:3px 0}
+.rincianDiskon .potongan{color:#c0392b;font-weight:700}
 </style>
 </head>
 <body>
@@ -207,6 +214,16 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <div class="chipKat" id="chipKategoriManual"></div>
     <div id="daftarMenuManual"></div>
     <div id="keranjangManual"></div>
+    <div class="diskonManual">
+      <div class="labelManual">Diskon</div>
+      <div class="chipDiskon" id="chipDiskon">
+        <button onclick="pilihDiskonPersen(0)">Tanpa</button>
+        <button onclick="pilihDiskonPersen(10)">10%</button>
+        <button onclick="pilihDiskonPersen(20)">20%</button>
+        <button onclick="pilihDiskonPersen(50)">50%</button>
+      </div>
+      <div class="rincianDiskon" id="rincianDiskon"></div>
+    </div>
     <div class="labelManual">Metode Bayar</div>
     <div class="metodeManual">
       <button id="manualTunai" onclick="pilihMetodeManual('Tunai')">💵 Tunai</button>
@@ -294,7 +311,7 @@ const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
 let semuaMenuManual = [], semuaKategoriManual = [];
-let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "Semua", metodeManual = "";
+let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "Semua", metodeManual = "", diskonPersen = 0;
 let notaQrisManual = null;
 let sudahSentuh = false;
 let adaVerif = false, timerVerif = null;
@@ -443,6 +460,7 @@ function bukaManual(){
   pilihanVar = {};
   kategoriManualAktif = "Semua";
   metodeManual = "";
+  diskonPersen = 0;
   document.getElementById("manualNama").value = "";
   document.getElementById("manualMeja").value = "";
   document.getElementById("manualTunai").classList.remove("aktif");
@@ -479,8 +497,18 @@ function pilihMetodeManual(metode){
   document.getElementById("manualTunai").classList.toggle("aktif", metode === "Tunai");
   document.getElementById("manualQris").classList.toggle("aktif", metode === "QRIS");
 }
-function totalKeranjang(){
+function subtotalKeranjang(){
   return Object.values(keranjang).reduce((t,x) => t + x.harga * x.qty, 0);
+}
+function nilaiDiskon(){
+  return Math.round(subtotalKeranjang() * diskonPersen / 100);
+}
+function totalKeranjang(){
+  return subtotalKeranjang() - nilaiDiskon();
+}
+function pilihDiskonPersen(persen){
+  diskonPersen = persen;
+  renderManual();
 }
 function renderManual(){
   const kats = ["Semua", ...semuaKategoriManual.map(k => k.nama)];
@@ -528,6 +556,19 @@ function renderManual(){
         onchange="ubahCatatanManual('${x.nama.replace(/'/g,"\\'")}', this.value)">
     </div>`).join("")}` : "";
   document.getElementById("totalManual").textContent = rp(totalKeranjang());
+  document.querySelectorAll("#chipDiskon button").forEach((btn, i) => {
+    btn.classList.toggle("aktif", [0,10,20,50][i] === diskonPersen);
+  });
+  const rincian = document.getElementById("rincianDiskon");
+  if(nilaiDiskon() > 0){
+    rincian.style.display = "block";
+    rincian.innerHTML = `
+      <div class="baris"><span>Subtotal</span><span>${rp(subtotalKeranjang())}</span></div>
+      <div class="baris potongan"><span>Diskon ${diskonPersen}%</span><span>− ${rp(nilaiDiskon())}</span></div>`;
+  }else{
+    rincian.style.display = "none";
+    rincian.innerHTML = "";
+  }
 }
 async function simpanManual(){
   const items = Object.values(keranjang);
@@ -538,8 +579,13 @@ async function simpanManual(){
   const total = totalKeranjang();
   const metode = metodeManual;
   const pesanan = items.map(x => x.nama + " x" + x.qty).join(", ");
-  const catatan = items.filter(x => x.catatan.trim())
+  let catatan = items.filter(x => x.catatan.trim())
     .map(x => x.nama + ": " + x.catatan.trim()).join(" | ");
+  if(nilaiDiskon() > 0){
+    const teksDiskon = "Diskon " + diskonPersen + "%: −" +
+      rp(nilaiDiskon()) + " dari " + rp(subtotalKeranjang());
+    catatan = catatan ? catatan + " | " + teksDiskon : teksDiskon;
+  }
   const nota = "HK-" + Date.now().toString().slice(-6);
   const btn = document.getElementById("manualSimpan");
   btn.disabled = true; btn.textContent = "Menyimpan...";
