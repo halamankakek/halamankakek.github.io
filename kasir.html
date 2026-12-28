@@ -148,6 +148,9 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .kotakQrisManual p{margin:0 0 12px;color:#8a9682;font-size:12px}
 #qrManual{display:flex;justify-content:center;margin:8px 0}
 #qrManual img,#qrManual canvas{border-radius:8px}
+.kepalaManual{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#manualBatalAtas{flex:none;padding:9px 16px;border:0;border-radius:999px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px}
+#manualBatalAtas:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -179,8 +182,13 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 
 <div id="modalManual">
   <div class="kotakManual">
-    <h3>+ Pesanan Manual</h3>
-    <p class="petunjuk">Untuk pelanggan yang memesan langsung di kasir.</p>
+    <div class="kepalaManual">
+      <div>
+        <h3>+ Pesanan Manual</h3>
+        <p class="petunjuk">Untuk pelanggan yang memesan langsung di kasir.</p>
+      </div>
+      <button id="manualBatalAtas" onclick="tutupManual()">Batal</button>
+    </div>
     <div class="barisManual">
       <div><label>Nama (boleh kosong)</label><input id="manualNama" placeholder="Kasir"></div>
       <div><label>Meja (boleh kosong)</label><input id="manualMeja" placeholder="Kasir"></div>
@@ -195,7 +203,6 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     </div>
     <div class="totalManual"><span>Total</span><b id="totalManual">Rp0</b></div>
     <div class="tombolBayar">
-      <button id="manualBatal" onclick="tutupManual()" style="background:#eef2e6;color:#5f7355">Batal</button>
       <button id="manualSimpan" onclick="simpanManual()" style="background:#24382b;color:#fff">Simpan Pesanan</button>
     </div>
   </div>
