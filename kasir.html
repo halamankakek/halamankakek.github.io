@@ -314,7 +314,7 @@ const tampil = (id, ya) => el(id).style.display = ya ? "flex" : "none";
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
 let semuaMenuManual = [], semuaKategoriManual = [];
-let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "Semua", metodeManual = "", diskonPersen = 0, cariManual = "";
+let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "", metodeManual = "", diskonPersen = 0, cariManual = "";
 let notaQrisManual = null, sudahSentuh = false, adaVerif = false, timerVerif = null;
 let nominalBayar = {};
 try { nominalBayar = JSON.parse(localStorage.getItem("nominalBayarHK") || "{}"); } catch(e){ nominalBayar = {}; }
@@ -421,7 +421,7 @@ function kombinasiManual(i){
   };
 }
 function bukaManual(){
-  keranjang = {}; pilihanVar = {}; kategoriManualAktif = "Semua";
+  keranjang = {}; pilihanVar = {}; kategoriManualAktif = "";
   metodeManual = ""; diskonPersen = 0; cariManual = "";
   ["cariManual","manualNama"].forEach(id => el(id).value = "");
   el("manualTunai").classList.remove("aktif");
@@ -499,7 +499,9 @@ function renderManual(){
           `<button class="${(pilihanVar[i]||{})[g === "Jenis" ? "jenis" : "bayar"] === v.pilihan ? "aktif" : ""}"
             onclick="pilihVarManual(${i},'${g}','${v.pilihan}')">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</button>`).join("")}</div>`).join("")}
       </div>`;
-    }).join("") || `<div class="kosong">${cariManual ? "Menu tidak ditemukan" : !kategoriManualAktif ? "Pilih kategori untuk menampilkan menu" : "Menu belum termuat, tutup lalu buka lagi"}</div>`;
+    }).join("") || (cariManual ? `<div class="kosong">Menu tidak ditemukan</div>`
+      : !kategoriManualAktif ? ""
+      : `<div class="kosong">Menu belum termuat, tutup lalu buka lagi</div>`);
   const items = Object.values(keranjang);
   const jmlItem = items.reduce((t,x) => t + x.qty, 0);
   el("barManual").style.display = el("modalManual").style.display === "flex" && jmlItem ? "block" : "none";
