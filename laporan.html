@@ -439,6 +439,9 @@ function render(){
       ? -Math.abs(Number(p.jumlah||0))
       : Number(p.jumlah||0)), 0);
   const laba = total - totalKeluar;
+  const totalKeluarBiasa = keluar
+    .filter(p => p.kategori !== "Pinjaman" && p.kategori !== "Pembayaran Piutang")
+    .reduce((t,p)=>t+Number(p.jumlah||0),0);
   const totalPinjaman = pengeluaranTerakhir
     .filter(p => p.kategori === "Pinjaman")
     .reduce((t,p)=>t+Math.abs(Number(p.jumlah||0)),0);
@@ -457,7 +460,7 @@ function render(){
     <div class="kotak"><small>QRIS · ${qris.length} TRANSAKSI</small><b>${rp(jumlah(qris))}</b></div>
     <div class="kotak"><small>RATA-RATA PER TRANSAKSI</small><b>${rp(rata)}</b></div>
     <div class="kotak diskon"><small>TOTAL POTONGAN DISKON · ${jmlDiskon} TRANSAKSI</small><b>− ${rp(totalDiskon)}</b></div>
-    <div class="kotak"><small>TOTAL PENGELUARAN</small><b>${rp(totalKeluar)}</b></div>
+    <div class="kotak"><small>TOTAL PENGELUARAN</small><b>${rp(totalKeluarBiasa)}</b></div>
     <div class="kotak utama"><small>LABA BERSIH</small><b>${rp(laba)}</b></div>
     <div class="kotak piutang"><small>PIUTANG</small><b>${rp(piutang)}</b></div>`;
   const menu = {};
@@ -518,7 +521,6 @@ function render(){
   const keluarUrut = [...keluar]
     .filter(p => p.kategori !== "Pinjaman" && p.kategori !== "Pembayaran Piutang")
     .sort((a,b) => a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0);
-  const totalKeluarBiasa = keluarUrut.reduce((t,p)=>t+Number(p.jumlah||0),0);
   document.getElementById("rincianPengeluaran").innerHTML = keluarUrut.length ? `
     <table>
       <tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th><th class="no-print"></th></tr>
