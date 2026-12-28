@@ -26,6 +26,10 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .kotak b{font-size:17px}
 .kotak.utama{background:#24382b;color:#fff}
 .kotak.utama small{color:#b7c2a8}
+.kotak.diskon{background:#fdecec;grid-column:1/-1}
+.kotak.diskon small{color:#c0392b}
+.kotak.diskon b{color:#c0392b}
+.barisDiskonOrder{display:flex;justify-content:space-between;gap:10px;background:#fdecec;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:700;color:#c0392b;margin-top:8px}
 .order{background:#fff;border:1px solid #eef0e6;border-left:5px solid #f0b429;border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
 .order.selesai{border-left-color:#5f7355}
 .order.ditolak{border-left-color:#c0392b;opacity:.7}
@@ -374,6 +378,16 @@ function qrisDinamis(total){
     "54" + String(nominal.length).padStart(2, "0") + nominal +
     kode.slice(posisi) + "6304";
   return kode + crc16(kode);
+}
+function diskonDari(p){
+  const m = String(p.catatan || "").match(
+    /Diskon\s+(\d+)%:\s*[−-]\s*Rp([\d.]+)\s+dari\s+Rp([\d.]+)/);
+  if(!m) return null;
+  return {
+    persen: Number(m[1]),
+    potongan: Number(m[2].replace(/\./g, "")),
+    subtotal: Number(m[3].replace(/\./g, ""))
+  };
 }
 
 async function jagaLayar(){
@@ -766,6 +780,11 @@ function renderOmzet(){
   const qris = lunas.filter(p=>String(p.metode).toUpperCase().includes("QRIS"));
   const tunai = lunas.filter(p=>!String(p.metode).toUpperCase().includes("QRIS"));
   const jumlah = arr => arr.reduce((t,p)=>t+Number(p.total||0),0);
+  const totalDiskon = lunas.reduce((t,p)=>{
+    const d = diskonDari(p);
+    return t + (d ? d.potongan : 0);
+  },0);
+  const jmlDiskon = lunas.filter(p => diskonDari(p)).length;
   const labelTgl = tanggalFilter
     ? new Date(tgl + "T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})
     : "Hari Ini";
@@ -774,7 +793,8 @@ function renderOmzet(){
     <div class="kotak utama"><small>TOTAL PENJUALAN · ${labelTgl.toUpperCase()}</small><b>${rp(total)}</b></div>
     <div class="kotak"><small>TRANSAKSI</small><b>${lunas.length}</b></div>
     <div class="kotak"><small>TUNAI · ${tunai.length} TRANSAKSI</small><b>${rp(jumlah(tunai))}</b></div>
-    <div class="kotak"><small>QRIS · ${qris.length} TRANSAKSI</small><b>${rp(jumlah(qris))}</b></div>`;
+    <div class="kotak"><small>QRIS · ${qris.length} TRANSAKSI</small><b>${rp(jumlah(qris))}</b></div>
+    <div class="kotak diskon"><small>TOTAL POTONGAN DISKON · ${jmlDiskon} TRANSAKSI</small><b>− ${rp(totalDiskon)}</b></div>`;
 }
 function renderDaftar(){
   renderOmzet();
@@ -794,11 +814,13 @@ function renderDaftar(){
     const labelBayar = sudah ? "✅ Sudah Bayar"
       : menunggu ? "⏳ Menunggu Verifikasi" : "❌ Belum Bayar";
     const kelasBayar = sudah ? "sudah" : menunggu ? "menunggu" : "belum";
+    const diskon = diskonDari(p);
     const catatanPerItem = {};
     const catatanSisa = [];
     String(p.catatan || "").split(" | ").forEach(bagian => {
       const teks = bagian.trim();
       if(!teks) return;
+      if(/^Diskon\s+\d+%:/.test(teks)) return;
       const titik = teks.indexOf(": ");
       if(titik > 0){
         const namaCatatan = teks.slice(0, titik).trim();
@@ -837,6 +859,7 @@ function renderDaftar(){
       </div>
       <div class="nama">${p.nama}</div>
       <div class="isi">${isiRincian}</div>
+      ${diskon ? `<div class="barisDiskonOrder"><span>Diskon ${diskon.persen}% <small style="font-weight:400">dari ${rp(diskon.subtotal)}</small></span><span>− ${rp(diskon.potongan)}</span></div>` : ""}
       ${catatanSisa.length ? `<div class="catatan">📝 ${catatanSisa.join(" | ")}</div>` : ""}
       <div class="bawah">
         <div class="total">${rp(p.total)}</div>
@@ -888,12 +911,18 @@ function cetakNota(nota){
     ? new Date(tanggalDari(p) + "T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})
     : new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
   const nominal = Number(nominalBayar[p.nota] || 0);
+  const diskon = diskonDari(p);
+  const catatanTanpaDiskon = String(p.catatan || "")
+    .split(" | ")
+    .filter(b => !/^Diskon\s+\d+%:/.test(b.trim()))
+    .join(" | ");
   const adaQris = String(p.metode).toUpperCase().includes("QRIS") &&
     p.bayar === "Belum Bayar";
   const adaRincianTunai =
     !String(p.metode).toUpperCase().includes("QRIS") && nominal > 0;
   const W = 384;
-  const H = 526 + items.length * 52 + (p.catatan ? 30 : 0) +
+  const H = 526 + items.length * 52 + (catatanTanpaDiskon ? 30 : 0) +
+    (diskon ? 52 : 0) +
     (adaRincianTunai ? 52 : 0) + (adaQris ? 420 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
@@ -934,11 +963,15 @@ function cetakNota(nota){
     kiriKanan(it.nama, "", "16px monospace");
     kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.sub), "16px monospace");
   });
-  if(p.catatan){
+  if(catatanTanpaDiskon){
     x.font = "15px monospace"; x.textAlign = "left";
-    x.fillText("Catatan: " + p.catatan, 16, y); y += 28;
+    x.fillText("Catatan: " + catatanTanpaDiskon, 16, y); y += 28;
   }
   garis();
+  if(diskon){
+    kiriKanan("Subtotal", rp(diskon.subtotal), "16px monospace");
+    kiriKanan("Diskon " + diskon.persen + "%", "−" + rp(diskon.potongan), "16px monospace");
+  }
   kiriKanan("TOTAL", rp(p.total), "bold 21px monospace");
   if(adaRincianTunai){
     kiriKanan("Nominal Pembayaran", rp(nominal), "16px monospace");
