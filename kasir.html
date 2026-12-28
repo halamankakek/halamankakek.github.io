@@ -764,7 +764,7 @@ function renderDaftar(){
         ${p.status!=="Ditolak"&&p.status!=="Selesai" ? `<button class="btn-tolak" onclick="tolak('${p.nota}')">🚫 Tolak</button>` : ""}
         <button class="btn-cetak" onclick="cetakNota('${p.nota}')">🖨️ Cetak Nota</button>
         <button class="btn-hapus" onclick="hapus('${p.nota}')">🗑️ Hapus</button>
-        ${p.status==="Baru" ? `<button class="btn-selesai" onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
+        ${p.status==="Baru" ? `<button class="btn-selesai" ${String(p.metode).toUpperCase().includes("QRIS") && !sudah ? "disabled" : ""} onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
       </div>
     </div>`;
   }).join("") || `<div class="kosong">${tabAktif==="masuk" ? "Tidak ada pesanan masuk" : "Tidak ada pesanan selesai di tanggal ini"}</div>`;
