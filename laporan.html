@@ -361,7 +361,7 @@ async function simpanPengeluaran(){
   const keterangan = document.getElementById("keluarKeterangan").value.trim();
   const jumlahInput = Number(document.getElementById("keluarJumlah").value || 0);
   if(!tanggal || jumlahInput <= 0){ info("Tanggal dan jumlah wajib diisi"); return; }
-  const jumlah = kategori === "Pinjaman" ? -jumlahInput : jumlahInput;
+  const jumlah = jumlahInput;
   const btn = document.getElementById("btnSimpanKeluar");
   btn.disabled = true;
   btn.textContent = "Menyimpan...";
@@ -430,7 +430,10 @@ function render(){
     return t + (d ? d.potongan : 0);
   },0);
   const jmlDiskon = lunas.filter(p => diskonDari(p)).length;
-  const totalKeluar = keluar.reduce((t,p)=>t+Number(p.jumlah||0),0);
+  const totalKeluar = keluar.reduce((t,p)=>
+    t + (p.kategori === "Pinjaman"
+      ? -Math.abs(Number(p.jumlah||0))
+      : Number(p.jumlah||0)), 0);
   const laba = total - totalKeluar;
   const totalPinjaman = pengeluaranTerakhir
     .filter(p => p.kategori === "Pinjaman")
