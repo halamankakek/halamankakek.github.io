@@ -89,15 +89,13 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .tombolPw,.tombolTanya,.tombolBayar{display:flex;gap:8px}
 .tombolBayar{margin-top:14px}
 .tombolPw button,.tombolTanya button,.tombolBayar button{flex:1;padding:13px;border:0;border-radius:12px;font-size:14px}
-#pwBatal,#tanyaBatal,#bayarBatal,#metodeBatal{background:#eef2e6;color:#5f7355}
+#pwBatal,#tanyaBatal,#bayarBatal{background:#eef2e6;color:#5f7355}
 #pwOke{background:#24382b;color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 #tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
 #tanyaOke.aman{background:#24382b;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 .kotakBayar{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:340px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .kotakBayar h3{margin:0 0 14px;font-size:17px}
 .kotakBayar p{margin:-8px 0 14px;color:#8a9682;font-size:12px;line-height:1.5}
-.pilihanMetode{display:flex;gap:8px}
-.pilihanMetode button{flex:1;padding:14px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fbfaf5;font-size:14px}
 .barisBayar{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed #e3e9d8}
 .barisBayar small{color:#8a9682;font-weight:700}
 .barisBayar b{font-size:17px}
@@ -266,20 +264,6 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <div class="tombolPw">
       <button id="pwBatal">Batal</button>
       <button id="pwOke">Oke</button>
-    </div>
-  </div>
-</div>
-
-<div id="modalMetode" class="modalTengah">
-  <div class="kotakBayar">
-    <h3>💰 Metode Bayar Terakhir</h3>
-    <p>Pesanan ini QRIS tapi belum bayar. Pelanggan akhirnya bayar pakai apa?</p>
-    <div class="pilihanMetode">
-      <button onclick="pilihMetodeTerakhir('QRIS')">📱 QRIS</button>
-      <button onclick="pilihMetodeTerakhir('Tunai')">💵 Tunai</button>
-    </div>
-    <div class="tombolBayar">
-      <button id="metodeBatal" onclick="tutupPilihMetode()">Batal</button>
     </div>
   </div>
 </div>
@@ -742,7 +726,7 @@ function renderDaftar(){
         ` : sudah ? `
           <button class="btn-belum" onclick="bayar('${p.nota}','Belum Bayar')">↩️ Belum Bayar</button>
         ` : isQris(p) ? `
-          <button class="btn-bayar" onclick="bukaPilihMetode('${p.nota}')">💰 Sudah Bayar</button>
+          <button class="btn-bayar" onclick="bukaPembayaran('${p.nota}', true)">💵 Tunai</button>
           <button class="btn-qris" onclick="bukaQrisLagi('${p.nota}')">📱 Tampilkan QRIS</button>
         ` : `
           <button class="btn-bayar" onclick="bukaPembayaran('${p.nota}')">💵 Lakukan Pembayaran</button>
@@ -839,14 +823,6 @@ function cetakNota(nota){
   a.href = c.toDataURL("image/jpeg", 0.95);
   a.click();
 }
-let metodeNota = null;
-function bukaPilihMetode(nota){ metodeNota = nota; tampil("modalMetode", true); }
-function tutupPilihMetode(){ tampil("modalMetode"); metodeNota = null; }
-function pilihMetodeTerakhir(metode){
-  const nota = metodeNota; tutupPilihMetode();
-  if(!nota) return;
-  if(metode === "QRIS") bayar(nota, "Sudah Bayar"); else bukaPembayaran(nota, true);
-}
 let bayarNota = null, bayarTotalNilai = 0, bayarUbahTunai = false;
 function bukaPembayaran(nota, ubahTunai){
   const p = dataTerakhir.find(x => x.nota === nota);
@@ -909,9 +885,8 @@ async function batalSelesai(nota){
   gantiTab("masuk");
 }
 async function bayar(nota, bayar){
-  const p = dataTerakhir.find(x => x.nota === nota);
-  if(p && p.status === "Selesai" && bayar === "Belum Bayar" &&
-     !(await mintaPinKasir("Ubah pesanan selesai jadi Belum Bayar"))) return;
+  if(bayar === "Belum Bayar" &&
+     !(await mintaPinKasir("Ubah jadi Belum Bayar"))) return;
   if(bayar === "Belum Bayar"){ delete nominalBayar[nota]; simpanNominalBayar(); }
   post({action:"ubahBayar", nota, bayar});
 }
