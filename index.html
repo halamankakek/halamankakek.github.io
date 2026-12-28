@@ -14,6 +14,7 @@ h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px}
 input,textarea,select{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
 label{font-size:12px;font-weight:700;color:#5f7355}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.35;cursor:not-allowed}
 .btn-batal{width:100%;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
 .kembali{border:0;background:#eef2e6;color:#24382b;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;font-family:inherit;margin-bottom:12px;text-decoration:none;display:inline-block}
 .grid{display:flex;flex-direction:column;gap:10px}
@@ -73,6 +74,7 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .btn:active,.btn-batal:active,.kembali:active,.tambah:active,.pilihan button:active,.metode button:active{
   transform:scale(.94);
 }
+.btn:disabled:hover,.btn:disabled:active{transform:none}
 #bar:active{transform:scale(.97)}
 .qty button:active{transform:scale(.88)}
 #popupKeranjang{
@@ -266,11 +268,6 @@ function pilihMenu(i){
   pilihanSub = {};
   document.getElementById("subJudul").textContent = m.ikon + " " + m.nama;
   document.getElementById("subDesc").textContent = m.desc || "";
-  const grups = [...new Set(subs.map(v=>v.grup))];
-  grups.forEach(g=>{
-    const pertama = subs.find(v=>v.grup===g && isAktif(v));
-    if(pertama) pilihanSub[g] = pertama.pilihan;
-  });
   renderSub();
   document.getElementById("modalSub").style.display = "flex";
 }
@@ -287,9 +284,12 @@ function renderSub(){
           ${v.pilihan}${Number(v.harga)>0 ? " · " + rp(v.harga) : ""}
         </button>`).join("")}
     </div>`).join("");
-  const harga = hargaSubTerpilih();
-  document.getElementById("btnMasukKeranjang").textContent =
-    "Masukkan Keranjang · " + rp(harga);
+  const lengkap = grups.every(g => pilihanSub[g]);
+  const btn = document.getElementById("btnMasukKeranjang");
+  btn.disabled = !lengkap;
+  btn.textContent = lengkap
+    ? "Masukkan Keranjang · " + rp(hargaSubTerpilih())
+    : "Pilih varian dulu";
 }
 function hargaSubTerpilih(){
   const subs = varianMenu(menuDipilih);
@@ -299,6 +299,7 @@ function hargaSubTerpilih(){
 function masukKeranjang(){
   const subs = varianMenu(menuDipilih);
   const grups = [...new Set(subs.map(v=>v.grup))];
+  if(!grups.every(g => pilihanSub[g])) return;
   const namaLengkap = menuDipilih.nama + " " + grups.map(g=>pilihanSub[g]).join(" ");
   tambahKeKeranjang(namaLengkap, hargaSubTerpilih());
   tutup("modalSub");
