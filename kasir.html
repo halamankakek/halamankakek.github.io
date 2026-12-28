@@ -211,7 +211,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
   <div class="kotakSentuh">
     <span class="ikonSentuh">👆</span>
     <b>Sentuh Layar</b>
-    <p>Sentuh layar untuk mengaktifkan layar tetap menyala dan suara pesanan</p>
+    <p>Sentuh layar untuk layar penuh, layar tetap menyala, dan suara pesanan</p>
   </div>
 </div>
 
@@ -433,9 +433,15 @@ function aturReloadBesar(){
 ["touchstart","click","keydown","scroll"].forEach(ev =>
   document.addEventListener(ev, aturReloadBesar, {passive:true}));
 
+function layarPenuh(){
+  if(document.fullscreenElement) return;
+  const el = document.documentElement;
+  if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+}
 function aktifkanSentuh(){
   sudahSentuh = true;
   document.getElementById("popupSentuh").style.display = "none";
+  layarPenuh();
   if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if(audioCtx.state === "suspended") audioCtx.resume();
   if(window.speechSynthesis){
