@@ -42,7 +42,11 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .kotak.diskon{background:#fdecec}
 .kotak.diskon small{color:#c0392b}
 .kotak.diskon b{color:#c0392b}
+.kotak.piutang{background:#fdf0d5}
+.kotak.piutang small{color:#92600a}
+.kotak.piutang b{color:#92600a}
 .barisDiskon{color:#c0392b;font-weight:700}
+.barisPinjaman{color:#1e7d32;font-weight:700}
 .kolom{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:700px){.kolom{grid-template-columns:1fr 1fr}}
 .kartu{background:#fff;border:1px solid #eef0e6;border-radius:16px;padding:16px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
@@ -94,7 +98,9 @@ th:last-child,td:last-child{text-align:right}
   .kotak.utama{background:#24382b !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .kotak.utama small{color:#b7c2a8 !important}
   .kotak.diskon{background:#fdecec !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kotak.piutang{background:#fdf0d5 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .barisDiskon{color:#c0392b !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .barisPinjaman{color:#1e7d32 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -132,7 +138,7 @@ th:last-child,td:last-child{text-align:right}
     <div id="rincian"></div>
   </div>
   <div class="kartu no-print" id="kartuCatatPengeluaran" style="margin-bottom:14px">
-    <h2 style="margin:0;cursor:pointer" onclick="toggleCatatPengeluaran()">➕ Catat Pengeluaran</h2>
+    <h2 style="margin:0;cursor:pointer" onclick="toggleCatatPengeluaran()">➕ Catat Pengeluaran / Pinjaman</h2>
     <div id="menuCatatPengeluaran" style="display:none;margin-top:14px">
       <label>Tanggal</label>
       <input type="date" id="keluarTanggal">
@@ -141,13 +147,15 @@ th:last-child,td:last-child{text-align:right}
         <option>Gaji Karyawan</option>
         <option>Operasional</option>
         <option>Pembelian Bahan Baku</option>
+        <option>Pinjaman</option>
+        <option>Pembayaran Piutang</option>
         <option>Lainnya</option>
       </select>
       <label>Keterangan</label>
-      <input id="keluarKeterangan" placeholder="Contoh: Gaji Budi, beli kopi 5 kg">
+      <input id="keluarKeterangan" placeholder="Contoh: Gaji Budi, beli kopi 5 kg, pinjam dari ...">
       <label>Jumlah (Rp)</label>
       <input id="keluarJumlah" type="number" inputmode="numeric" placeholder="Contoh: 150000">
-      <button class="btn" id="btnSimpanKeluar" onclick="simpanPengeluaran()">Simpan Pengeluaran</button>
+      <button class="btn" id="btnSimpanKeluar" onclick="simpanPengeluaran()">Simpan</button>
     </div>
   </div>
   <div class="kartu" style="margin-bottom:14px">
@@ -329,7 +337,7 @@ function editPengeluaran(baris){
   document.getElementById("keluarTanggal").value = p.tanggal;
   document.getElementById("keluarKategori").value = p.kategori;
   document.getElementById("keluarKeterangan").value = p.keterangan;
-  document.getElementById("keluarJumlah").value = p.jumlah;
+  document.getElementById("keluarJumlah").value = Math.abs(Number(p.jumlah || 0));
   document.getElementById("btnSimpanKeluar").textContent = "Simpan Perubahan";
   document.getElementById("menuCatatPengeluaran").style.display = "block";
   document.getElementById("kartuCatatPengeluaran").scrollIntoView({behavior:"smooth"});
@@ -337,9 +345,9 @@ function editPengeluaran(baris){
 async function hapusPengeluaran(baris){
   const p = pengeluaranTerakhir.find(x => x.baris === baris);
   if(!p) return;
-  if(!(await mintaPinLaporan("Hapus pengeluaran " + p.kategori + " " + rp(p.jumlah)))) return;
-  if(!await tanya("Hapus pengeluaran " + p.kategori + " " + rp(p.jumlah) + "?",
-    {ikon:"🗑️", judul:"Hapus Pengeluaran", oke:"Hapus", bahaya:true})) return;
+  if(!(await mintaPinLaporan("Hapus " + p.kategori + " " + rp(Math.abs(p.jumlah))))) return;
+  if(!await tanya("Hapus " + p.kategori + " " + rp(Math.abs(p.jumlah)) + "?",
+    {ikon:"🗑️", judul:"Hapus Catatan", oke:"Hapus", bahaya:true})) return;
   await fetch(API, {
     method: "POST",
     headers: { "Content-Type": "text/plain" },
@@ -351,8 +359,9 @@ async function simpanPengeluaran(){
   const tanggal = document.getElementById("keluarTanggal").value;
   const kategori = document.getElementById("keluarKategori").value;
   const keterangan = document.getElementById("keluarKeterangan").value.trim();
-  const jumlah = Number(document.getElementById("keluarJumlah").value || 0);
-  if(!tanggal || jumlah <= 0){ info("Tanggal dan jumlah wajib diisi"); return; }
+  const jumlahInput = Number(document.getElementById("keluarJumlah").value || 0);
+  if(!tanggal || jumlahInput <= 0){ info("Tanggal dan jumlah wajib diisi"); return; }
+  const jumlah = kategori === "Pinjaman" ? -jumlahInput : jumlahInput;
   const btn = document.getElementById("btnSimpanKeluar");
   btn.disabled = true;
   btn.textContent = "Menyimpan...";
@@ -373,7 +382,7 @@ async function simpanPengeluaran(){
   document.getElementById("keluarKeterangan").value = "";
   document.getElementById("keluarJumlah").value = "";
   btn.disabled = false;
-  btn.textContent = "Simpan Pengeluaran";
+  btn.textContent = "Simpan";
   muat();
 }
 function tanggalDari(p){
@@ -423,6 +432,13 @@ function render(){
   const jmlDiskon = lunas.filter(p => diskonDari(p)).length;
   const totalKeluar = keluar.reduce((t,p)=>t+Number(p.jumlah||0),0);
   const laba = total - totalKeluar;
+  const totalPinjaman = pengeluaranTerakhir
+    .filter(p => p.kategori === "Pinjaman")
+    .reduce((t,p)=>t+Math.abs(Number(p.jumlah||0)),0);
+  const totalBayarPiutang = pengeluaranTerakhir
+    .filter(p => p.kategori === "Pembayaran Piutang")
+    .reduce((t,p)=>t+Number(p.jumlah||0),0);
+  const piutang = Math.max(0, totalPinjaman - totalBayarPiutang);
   const qris = lunas.filter(p=>String(p.metode).toUpperCase().includes("QRIS"));
   const tunai = lunas.filter(p=>!String(p.metode).toUpperCase().includes("QRIS"));
   const jumlah = arr => arr.reduce((t,p)=>t+Number(p.total||0),0);
@@ -435,7 +451,8 @@ function render(){
     <div class="kotak"><small>RATA-RATA PER TRANSAKSI</small><b>${rp(rata)}</b></div>
     <div class="kotak diskon"><small>TOTAL POTONGAN DISKON · ${jmlDiskon} TRANSAKSI</small><b>− ${rp(totalDiskon)}</b></div>
     <div class="kotak"><small>TOTAL PENGELUARAN</small><b>${rp(totalKeluar)}</b></div>
-    <div class="kotak utama"><small>LABA BERSIH</small><b>${rp(laba)}</b></div>`;
+    <div class="kotak utama"><small>LABA BERSIH</small><b>${rp(laba)}</b></div>
+    <div class="kotak piutang"><small>PIUTANG</small><b>${rp(piutang)}</b></div>`;
   const menu = {};
   lunas.forEach(p => {
     p.pesanan.split(", ").forEach(s => {
@@ -500,7 +517,9 @@ function render(){
         <td style="white-space:nowrap">${labelTanggal(p.tanggal)}</td>
         <td style="white-space:nowrap">${p.kategori}</td>
         <td>${p.keterangan}</td>
-        <td style="white-space:nowrap"><b>${rp(p.jumlah)}</b></td>
+        <td style="white-space:nowrap">${p.kategori === "Pinjaman"
+          ? `<span class="barisPinjaman">+ ${rp(Math.abs(p.jumlah))}</span>`
+          : `<b>${rp(p.jumlah)}</b>`}</td>
         <td class="no-print" style="white-space:nowrap">
           <button class="btn-kecil" onclick="editPengeluaran(${p.baris})">Edit</button>
           <button class="btn-kecil btn-hapus" onclick="hapusPengeluaran(${p.baris})">Hapus</button>
