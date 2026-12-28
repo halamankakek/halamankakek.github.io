@@ -39,6 +39,10 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .kotak b{font-size:17px}
 .kotak.utama{background:#24382b;color:#fff}
 .kotak.utama small{color:#b7c2a8}
+.kotak.diskon{background:#fdecec}
+.kotak.diskon small{color:#c0392b}
+.kotak.diskon b{color:#c0392b}
+.barisDiskon{color:#c0392b;font-weight:700}
 .kolom{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:700px){.kolom{grid-template-columns:1fr 1fr}}
 .kartu{background:#fff;border:1px solid #eef0e6;border-radius:16px;padding:16px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
@@ -89,6 +93,8 @@ th:last-child,td:last-child{text-align:right}
   .kotak,.kartu{box-shadow:none;border:1px solid #ccc}
   .kotak.utama{background:#24382b !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .kotak.utama small{color:#b7c2a8 !important}
+  .kotak.diskon{background:#fdecec !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .barisDiskon{color:#c0392b !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -380,6 +386,16 @@ function labelTanggal(tgl){
   return new Date(tgl + "T00:00:00").toLocaleDateString("id-ID",
     {day:"numeric",month:"long",year:"numeric"});
 }
+function diskonDari(p){
+  const m = String(p.catatan || "").match(
+    /Diskon\s+(\d+)%:\s*[−-]\s*Rp([\d.]+)\s+dari\s+Rp([\d.]+)/);
+  if(!m) return null;
+  return {
+    persen: Number(m[1]),
+    potongan: Number(m[2].replace(/\./g, "")),
+    subtotal: Number(m[3].replace(/\./g, ""))
+  };
+}
 function render(){
   const dari = document.getElementById("dari").value;
   const sampai = document.getElementById("sampai").value;
@@ -400,6 +416,11 @@ function render(){
       ? (dari === sampai ? labelTanggal(dari) : labelTanggal(dari) + " - " + labelTanggal(sampai))
       : "Semua Periode";
   const total = lunas.reduce((t,p)=>t+Number(p.total||0),0);
+  const totalDiskon = lunas.reduce((t,p)=>{
+    const d = diskonDari(p);
+    return t + (d ? d.potongan : 0);
+  },0);
+  const jmlDiskon = lunas.filter(p => diskonDari(p)).length;
   const totalKeluar = keluar.reduce((t,p)=>t+Number(p.jumlah||0),0);
   const laba = total - totalKeluar;
   const qris = lunas.filter(p=>String(p.metode).toUpperCase().includes("QRIS"));
@@ -412,6 +433,7 @@ function render(){
     <div class="kotak"><small>TUNAI · ${tunai.length} TRANSAKSI</small><b>${rp(jumlah(tunai))}</b></div>
     <div class="kotak"><small>QRIS · ${qris.length} TRANSAKSI</small><b>${rp(jumlah(qris))}</b></div>
     <div class="kotak"><small>RATA-RATA PER TRANSAKSI</small><b>${rp(rata)}</b></div>
+    <div class="kotak diskon"><small>TOTAL POTONGAN DISKON · ${jmlDiskon} TRANSAKSI</small><b>− ${rp(totalDiskon)}</b></div>
     <div class="kotak"><small>TOTAL PENGELUARAN</small><b>${rp(totalKeluar)}</b></div>
     <div class="kotak utama"><small>LABA BERSIH</small><b>${rp(laba)}</b></div>`;
   const menu = {};
@@ -449,16 +471,25 @@ function render(){
   document.getElementById("rincian").innerHTML = rincianUrut.length ? `
     <table>
       <tr><th>Tanggal</th><th>Nomor Nota</th><th>Uraian Pesanan</th><th>Jumlah</th></tr>
-      ${rincianUrut.map(p=>`<tr>
+      ${rincianUrut.map(p=>{
+        const d = diskonDari(p);
+        return `<tr>
         <td style="white-space:nowrap">${labelTanggal(tanggalDari(p))}</td>
         <td style="white-space:nowrap">${p.nota}</td>
-        <td>${p.pesanan.split(", ").join("<br>")}</td>
+        <td>${p.pesanan.split(", ").join("<br>")}${d
+          ? `<br><span class="barisDiskon">Diskon ${d.persen}% − ${rp(d.potongan)}</span><br><small style="color:#9aa593">dari ${rp(d.subtotal)}</small>`
+          : ""}</td>
         <td style="white-space:nowrap"><b>${rp(p.total)}</b></td>
-      </tr>`).join("")}
+      </tr>`;
+      }).join("")}
       <tr>
         <td colspan="3" style="text-align:right"><b>Total</b></td>
         <td style="white-space:nowrap"><b>${rp(total)}</b></td>
       </tr>
+      ${totalDiskon ? `<tr>
+        <td colspan="3" style="text-align:right" class="barisDiskon">Total Potongan Diskon</td>
+        <td style="white-space:nowrap" class="barisDiskon">− ${rp(totalDiskon)}</td>
+      </tr>` : ""}
     </table>` : `<div class="kosong">Tidak ada penjualan di periode ini</div>`;
   const keluarUrut = [...keluar].sort((a,b) =>
     a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0);
