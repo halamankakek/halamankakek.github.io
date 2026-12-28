@@ -39,8 +39,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .order.selesai{border-left-color:#5f7355}
 .order.ditolak{border-left-color:#c0392b;opacity:.7}
 .order.verifikasi{border-left-color:#e67e22;background:#fffaf2}
-.atas{display:flex;justify-content:space-between;align-items:center}
-.meja{font-family:'Fraunces',serif;font-size:19px}
+.atas{display:flex;justify-content:flex-end;align-items:center}
 .waktu{color:#9aa593;font-size:12px}
 .nama{color:#5f7355;font-weight:700;font-size:17px;margin:2px 0 8px}
 .isi{font-size:14px;line-height:1.55}
@@ -112,9 +111,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .kotakManual .petunjuk,.kotakKeranjangManual .kecil{color:#8a9682;font-size:12px;margin:0 0 14px}
 .kepalaManual{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:0;background:#fbfaf5;z-index:5;margin:0 -16px;padding:18px 16px 10px}
 #manualBatalAtas{flex:none;padding:9px 16px;border:0;border-radius:999px;background:#eef2e6;color:#5f7355;font-size:13px}
-.barisManual{display:flex;gap:10px}
-.barisManual>div{flex:1}
-.barisManual label,.labelManual{font-size:12px;font-weight:700;color:#5f7355}
+.labelManual{font-size:12px;font-weight:700;color:#5f7355}
 .chipKat{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;-webkit-overflow-scrolling:touch}
 .chipKat button,.chipVar button,.chipDiskon button{border:1.5px solid #dfe5d4;border-radius:999px;color:#5f7355;font-size:12px}
 .chipKat button{flex:none;padding:9px 14px;background:#fff}
@@ -140,7 +137,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
 .barisKeranjang .info{flex:1;min-width:0}
 .barisKeranjang small{color:#9aa593}
-.catatanKeranjang{margin:0 0 10px;padding:9px 11px;font-size:13px;background:#fbfaf5}
+.catatanKeranjang{margin:0 0 6px;padding:6px 10px;font-size:12px;background:#fbfaf5;border-radius:9px}
 .qtyKeranjang{gap:9px}
 .qtyKeranjang button{width:30px;height:30px}
 .btn-kembali-keranjang{width:100%;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;margin-top:8px}
@@ -200,10 +197,8 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
       </div>
       <button id="manualBatalAtas" onclick="tutupManual()">Batal</button>
     </div>
-    <div class="barisManual">
-      <div><label>Nama (boleh kosong)</label><input id="manualNama" placeholder="Kasir"></div>
-      <div><label>Meja (boleh kosong)</label><input id="manualMeja" placeholder="Kasir"></div>
-    </div>
+    <label class="labelManual">Nama (boleh kosong)</label>
+    <input id="manualNama" placeholder="Kasir">
     <input id="cariManual" placeholder="🔍 Cari menu..." oninput="cariMenuManual(this.value)">
     <div class="chipKat" id="chipKategoriManual"></div>
     <div id="daftarMenuManual"></div>
@@ -428,7 +423,7 @@ function kombinasiManual(i){
 function bukaManual(){
   keranjang = {}; pilihanVar = {}; kategoriManualAktif = "Semua";
   metodeManual = ""; diskonPersen = 0; cariManual = "";
-  ["cariManual","manualNama","manualMeja"].forEach(id => el(id).value = "");
+  ["cariManual","manualNama"].forEach(id => el(id).value = "");
   el("manualTunai").classList.remove("aktif");
   el("manualQris").classList.remove("aktif");
   tampil("modalManual", true); renderManual();
@@ -519,7 +514,7 @@ function renderManual(){
       </div>
       <b style="min-width:74px;text-align:right">${rp(x.harga * x.qty)}</b>
     </div>
-    <input class="catatanKeranjang" placeholder="Catatan untuk ${x.nama} (boleh kosong)"
+    <input class="catatanKeranjang" placeholder="+ catatan"
       value="${x.catatan.replace(/"/g,"&quot;")}" onchange="ubahCatatanManual('${kutip(x.nama)}', this.value)">`).join("")
     : `<div class="kosong">Keranjang kosong</div>`;
   el("totalManual").textContent = rp(totalKeranjang());
@@ -546,7 +541,6 @@ async function simpanManual(){
   btn.disabled = true; btn.textContent = "Menyimpan...";
   const hasil = await (await kirim({action:"pesan", nota,
     nama: el("manualNama").value.trim() || "Kasir",
-    meja: el("manualMeja").value.trim() || "Kasir",
     pesanan: items.map(x => x.nama + " x" + x.qty).join(", "),
     catatan, total, metode})).json();
   const notaBaru = hasil.nota || nota;
@@ -697,7 +691,7 @@ function renderDaftar(){
     }).join("");
     return `
     <div class="order ${p.status.toLowerCase()} ${menunggu ? "verifikasi" : ""}">
-      <div class="atas"><div class="meja">Meja ${p.meja}</div><div class="waktu">${jamDari(p)} · ${p.nota}</div></div>
+      <div class="atas"><div class="waktu">${jamDari(p)} · ${p.nota}</div></div>
       <div class="nama">${p.nama}</div>
       <div class="isi">${isiRincian}</div>
       ${diskon ? `<div class="barisDiskonOrder"><span>Diskon ${diskon.persen}% <small style="font-weight:400">dari ${rp(diskon.subtotal)}</small></span><span>− ${rp(diskon.potongan)}</span></div>` : ""}
@@ -752,7 +746,7 @@ function cetakNota(nota){
   const adaQris = isQris(p) && p.bayar === "Belum Bayar";
   const adaRincianTunai = !isQris(p) && nominal > 0;
   const W = 384;
-  const H = 526 + items.length * 52 + (catatanTanpaDiskon ? 30 : 0) +
+  const H = 500 + items.length * 52 + (catatanTanpaDiskon ? 30 : 0) +
     (diskon ? 52 : 0) + (adaRincianTunai ? 52 : 0) + (adaQris ? 420 : 0);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -772,7 +766,7 @@ function cetakNota(nota){
   tengah("COFFEE", "bold 27px monospace", 30);
   tengah("Terima kasih sudah mampir", "15px monospace", 28);
   garis();
-  [["No Nota",p.nota],["Nama",p.nama],["Meja",String(p.meja)],["Tanggal",tglNota],
+  [["No Nota",p.nota],["Nama",p.nama],["Tanggal",tglNota],
    ["Waktu",jamDari(p)],["Bayar",p.metode],["Status",p.bayar]]
     .forEach(([k,v]) => kiriKanan(k, v, (k === "Tanggal" || k === "Status" ? "15" : "16") + "px monospace"));
   garis();
