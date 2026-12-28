@@ -130,7 +130,7 @@ label{font-size:12px;font-weight:700;color:#5f7355}
     <div class="qrisNama">Halaman Kakek, Makanan</div>
     <div class="qrisKecil">NMID: ID1026663906190</div>
     <button class="btn" style="margin-top:14px" onclick="sudahBayarQris()">✅ Sudah Bayar</button>
-    <button class="btn-batal" onclick="tutup('modalQris');bukaStatus()">Bayar Nanti</button>
+    <button class="btn-batal" onclick="bayarNanti()">Bayar Nanti</button>
   </div>
 </div>
 
@@ -399,6 +399,11 @@ async function sudahBayarQris(){
   tutup("modalQris");
   bukaStatus();
 }
+function bayarNanti(){
+  tutup("modalQris");
+  bukaStatus();
+  cetakNota();
+}
 function bukaStatus(){
   document.getElementById("modalStatus").style.display = "flex";
   renderStatus();
@@ -449,9 +454,11 @@ function cetakNota(){
   if(!p) return;
   const tglNota = new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
   const jam = new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":");
+  const adaQris = String(p.metode).toUpperCase().includes("QRIS") &&
+    p.bayar === "Belum Bayar";
   const W = 384;
   const jmlCatatanItem = p.items.filter(it=>it.catatan && it.catatan.trim()).length;
-  const H = 526 + p.items.length * 52 + jmlCatatanItem * 26;
+  const H = 526 + p.items.length * 52 + jmlCatatanItem * 26 + (adaQris ? 420 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -498,7 +505,26 @@ function cetakNota(){
   garis();
   kiriKanan("TOTAL", rp(p.total), "bold 21px monospace");
   y += 4; garis();
-  if(String(p.metode).toUpperCase().includes("QRIS")){
+  if(adaQris){
+    tengah("Scan QRIS · " + rp(p.total), "bold 16px monospace", 30);
+    const wadah = document.createElement("div");
+    new QRCode(wadah, {
+      text: qrisDinamis(p.total),
+      width: 260,
+      height: 260,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    const qrCanvas = wadah.querySelector("canvas");
+    if(qrCanvas){
+      x.drawImage(qrCanvas, (W - 260) / 2, y, 260, 260);
+      y += 260 + 28;
+    }
+    tengah("Halaman Kakek, Makanan", "bold 15px monospace", 24);
+    tengah("NMID: ID1026663906190", "13px monospace", 30);
+    tengah("Mohon untuk segera melakukan", "15px monospace");
+    tengah("pembayaran, agar pesanan anda", "15px monospace");
+    tengah("bisa kami proses secepatnya", "15px monospace");
+  }else if(String(p.metode).toUpperCase().includes("QRIS")){
     tengah("Pesanan anda akan segera", "15px monospace");
     tengah("diproses setelah verifikasi", "15px monospace");
     tengah("pembayaran selesai, terima kasih", "15px monospace");
