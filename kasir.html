@@ -940,7 +940,7 @@ function renderDaftar(){
         </div>
       </div>
       <div class="aksi">
-        ${menunggu ? `
+        ${p.status !== "Baru" ? "" : menunggu ? `
           <button class="btn-bayar" disabled>💰 Sudah Bayar</button>
           <button class="btn-verif" onclick="bayar('${p.nota}','Sudah Bayar')">✔️ Verifikasi</button>
           <button class="btn-tolak" onclick="bayar('${p.nota}','Belum Bayar')">✖️ Tolak Bayar</button>
@@ -955,7 +955,7 @@ function renderDaftar(){
         <button class="btn-cetak" onclick="cetakNota('${p.nota}')">🖨️ Cetak Nota</button>
         ${p.status==="Selesai" ? `<button class="btn-batal-selesai" onclick="batalSelesai('${p.nota}')">↩️ Batal Selesai</button>` : ""}
         <button class="btn-hapus" onclick="hapus('${p.nota}')">🗑️ Hapus</button>
-        ${p.status==="Baru" ? `<button class="btn-selesai" ${String(p.metode).toUpperCase().includes("QRIS") && !sudah ? "disabled" : ""} onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
+        ${p.status==="Baru" ? `<button class="btn-selesai" ${!sudah ? "disabled" : ""} onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>` : ""}
       </div>
     </div>`;
   }).join("") || `<div class="kosong">${tabAktif==="masuk" ? "Tidak ada pesanan masuk" : "Tidak ada pesanan selesai di tanggal ini"}</div>`;
