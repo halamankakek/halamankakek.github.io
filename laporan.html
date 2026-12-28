@@ -162,6 +162,10 @@ th:last-child,td:last-child{text-align:right}
     <h2>💸 Rincian Pengeluaran</h2>
     <div id="rincianPengeluaran"></div>
   </div>
+  <div class="kartu" style="margin-bottom:14px">
+    <h2>🤝 Rincian Piutang</h2>
+    <div id="rincianPiutang"></div>
+  </div>
   <button class="btn no-print" id="btnCetak" onclick="window.print()">🖨️ Cetak PDF</button>
 
   <div class="kolom">
@@ -511,8 +515,10 @@ function render(){
         <td style="white-space:nowrap" class="barisDiskon">− ${rp(totalDiskon)}</td>
       </tr>` : ""}
     </table>` : `<div class="kosong">Tidak ada penjualan di periode ini</div>`;
-  const keluarUrut = [...keluar].sort((a,b) =>
-    a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0);
+  const keluarUrut = [...keluar]
+    .filter(p => p.kategori !== "Pinjaman" && p.kategori !== "Pembayaran Piutang")
+    .sort((a,b) => a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0);
+  const totalKeluarBiasa = keluarUrut.reduce((t,p)=>t+Number(p.jumlah||0),0);
   document.getElementById("rincianPengeluaran").innerHTML = keluarUrut.length ? `
     <table>
       <tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th><th class="no-print"></th></tr>
@@ -520,9 +526,7 @@ function render(){
         <td style="white-space:nowrap">${labelTanggal(p.tanggal)}</td>
         <td style="white-space:nowrap">${p.kategori}</td>
         <td>${p.keterangan}</td>
-        <td style="white-space:nowrap">${p.kategori === "Pinjaman"
-          ? `<span class="barisPinjaman">+ ${rp(Math.abs(p.jumlah))}</span>`
-          : `<b>${rp(p.jumlah)}</b>`}</td>
+        <td style="white-space:nowrap"><b>${rp(p.jumlah)}</b></td>
         <td class="no-print" style="white-space:nowrap">
           <button class="btn-kecil" onclick="editPengeluaran(${p.baris})">Edit</button>
           <button class="btn-kecil btn-hapus" onclick="hapusPengeluaran(${p.baris})">Hapus</button>
@@ -530,10 +534,34 @@ function render(){
       </tr>`).join("")}
       <tr>
         <td colspan="3" style="text-align:right"><b>Total Pengeluaran</b></td>
-        <td style="white-space:nowrap"><b>${rp(totalKeluar)}</b></td>
+        <td style="white-space:nowrap"><b>${rp(totalKeluarBiasa)}</b></td>
         <td class="no-print"></td>
       </tr>
     </table>` : `<div class="kosong">Tidak ada pengeluaran di periode ini</div>`;
+  const piutangUrut = [...keluar]
+    .filter(p => p.kategori === "Pinjaman" || p.kategori === "Pembayaran Piutang")
+    .sort((a,b) => a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0);
+  document.getElementById("rincianPiutang").innerHTML = piutangUrut.length ? `
+    <table>
+      <tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th><th class="no-print"></th></tr>
+      ${piutangUrut.map(p=>`<tr>
+        <td style="white-space:nowrap">${labelTanggal(p.tanggal)}</td>
+        <td style="white-space:nowrap">${p.kategori}</td>
+        <td>${p.keterangan}</td>
+        <td style="white-space:nowrap">${p.kategori === "Pinjaman"
+          ? `<span class="barisPinjaman">+ ${rp(Math.abs(p.jumlah))}</span>`
+          : `<span class="barisDiskon">− ${rp(p.jumlah)}</span>`}</td>
+        <td class="no-print" style="white-space:nowrap">
+          <button class="btn-kecil" onclick="editPengeluaran(${p.baris})">Edit</button>
+          <button class="btn-kecil btn-hapus" onclick="hapusPengeluaran(${p.baris})">Hapus</button>
+        </td>
+      </tr>`).join("")}
+      <tr>
+        <td colspan="3" style="text-align:right"><b>Sisa Piutang</b></td>
+        <td style="white-space:nowrap"><b>${rp(piutang)}</b></td>
+        <td class="no-print"></td>
+      </tr>
+    </table>` : `<div class="kosong">Tidak ada piutang di periode ini</div>`;
 }
 </script>
 </body>
