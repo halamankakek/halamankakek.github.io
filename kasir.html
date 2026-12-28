@@ -76,9 +76,12 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .tombolPw button:active{transform:scale(.94)}
 #pwBatal{background:#eef2e6;color:#5f7355}
 #pwOke{background:#24382b;color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
-#modalBayar{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:99;align-items:center;justify-content:center;padding:20px}
+#modalBayar,#modalMetode{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:99;align-items:center;justify-content:center;padding:20px}
 .kotakBayar{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:340px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .kotakBayar h3{margin:0 0 14px;font-size:17px}
+.kotakBayar p{margin:-8px 0 14px;color:#8a9682;font-size:12px;line-height:1.5}
+.pilihanMetode{display:flex;gap:8px}
+.pilihanMetode button{flex:1;padding:14px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fbfaf5;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px}
 .barisBayar{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed #e3e9d8}
 .barisBayar small{color:#8a9682;font-weight:700}
 .barisBayar b{font-size:17px}
@@ -88,14 +91,14 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .uangCepat button{flex:1;min-width:62px;padding:9px 4px;border:1px solid #dfe5d4;border-radius:10px;background:#fbfaf5;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
 .tombolBayar{display:flex;gap:8px;margin-top:14px}
 .tombolBayar button{flex:1;padding:13px;border:0;border-radius:11px;font-weight:700;cursor:pointer;font-family:inherit}
-#bayarBatal{background:#eef2e6;color:#5f7355}
+#bayarBatal,#metodeBatal{background:#eef2e6;color:#5f7355}
 #bayarSimpan{background:#24382b;color:#fff}
 #bayarSimpan:disabled{opacity:.35;cursor:not-allowed}
-.aksi button,.tabs button,.uangCepat button,.tombolPw button,.tombolBayar button,#filterTanggal button,.btn{
+.aksi button,.tabs button,.uangCepat button,.tombolPw button,.tombolBayar button,.pilihanMetode button,#filterTanggal button,.btn{
   transition:transform .1s ease,box-shadow .1s ease;
   -webkit-tap-highlight-color:transparent;
 }
-.aksi button:active,.tabs button:active,.uangCepat button:active,.tombolPw button:active,.tombolBayar button:active,#filterTanggal button:active,.btn:active{
+.aksi button:active,.tabs button:active,.uangCepat button:active,.tombolPw button:active,.tombolBayar button:active,.pilihanMetode button:active,#filterTanggal button:active,.btn:active{
   transform:scale(.94);
 }
 .aksi button:disabled:active{transform:none}
@@ -147,6 +150,20 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
   </div>
 </div>
 
+<div id="modalMetode">
+  <div class="kotakBayar">
+    <h3>💰 Metode Bayar Terakhir</h3>
+    <p>Pesanan ini QRIS tapi belum bayar. Pelanggan akhirnya bayar pakai apa?</p>
+    <div class="pilihanMetode">
+      <button onclick="pilihMetodeTerakhir('QRIS')">📱 QRIS</button>
+      <button onclick="pilihMetodeTerakhir('Tunai')">💵 Tunai</button>
+    </div>
+    <div class="tombolBayar">
+      <button id="metodeBatal" onclick="tutupPilihMetode()">Batal</button>
+    </div>
+  </div>
+</div>
+
 <div id="modalBayar">
   <div class="kotakBayar">
     <h3>💵 Pembayaran Tunai</h3>
@@ -162,8 +179,10 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
+const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303801185002090380118500303UMI51440014ID.CO.QRIS.WWW0215ID10266639061900303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563049F55";
 const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
@@ -174,6 +193,25 @@ let nominalBayar = {};
 try { nominalBayar = JSON.parse(localStorage.getItem("nominalBayarHK") || "{}"); } catch(e){ nominalBayar = {}; }
 function simpanNominalBayar(){
   localStorage.setItem("nominalBayarHK", JSON.stringify(nominalBayar));
+}
+function crc16(teks){
+  let crc = 0xFFFF;
+  for(let i = 0; i < teks.length; i++){
+    crc ^= teks.charCodeAt(i) << 8;
+    for(let j = 0; j < 8; j++)
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc &= 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function qrisDinamis(total){
+  const nominal = String(Math.round(Number(total) || 0));
+  let kode = QRIS_STATIS.replace("010211", "010212").slice(0, -8);
+  const posisi = kode.indexOf("5802ID");
+  kode = kode.slice(0, posisi) +
+    "54" + String(nominal.length).padStart(2, "0") + nominal +
+    kode.slice(posisi) + "6304";
+  return kode + crc16(kode);
 }
 
 async function jagaLayar(){
@@ -411,7 +449,7 @@ function renderDaftar(){
         ` : sudah ? `
           <button class="btn-belum" onclick="bayar('${p.nota}','Belum Bayar')">↩️ Belum Bayar</button>
         ` : String(p.metode).toUpperCase().includes("QRIS") ? `
-          <button class="btn-bayar" onclick="bayar('${p.nota}','Sudah Bayar')">💰 Sudah Bayar</button>
+          <button class="btn-bayar" onclick="bukaPilihMetode('${p.nota}')">💰 Sudah Bayar</button>
         ` : `
           <button class="btn-bayar" onclick="bukaPembayaran('${p.nota}')">💵 Lakukan Pembayaran</button>
         `}
@@ -445,10 +483,13 @@ function cetakNota(nota){
     ? new Date(tanggalDari(p) + "T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"})
     : new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});
   const nominal = Number(nominalBayar[p.nota] || 0);
+  const adaQris = String(p.metode).toUpperCase().includes("QRIS") &&
+    p.bayar === "Belum Bayar";
   const adaRincianTunai =
     !String(p.metode).toUpperCase().includes("QRIS") && nominal > 0;
   const W = 384;
-  const H = 526 + items.length * 52 + (p.catatan ? 30 : 0) + (adaRincianTunai ? 52 : 0);
+  const H = 526 + items.length * 52 + (p.catatan ? 30 : 0) +
+    (adaRincianTunai ? 52 : 0) + (adaQris ? 420 : 0);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -499,20 +540,58 @@ function cetakNota(nota){
     kiriKanan("Kembalian", rp(nominal - Number(p.total || 0)), "16px monospace");
   }
   y += 4; garis();
-  tengah("Senang bisa melayanimu,", "15px monospace");
-  tengah("sampai jumpa lagi ya", "15px monospace");
-  tengah("~ Halaman Kakek ~", "15px monospace");
+  if(adaQris){
+    tengah("Scan QRIS · " + rp(p.total), "bold 16px monospace", 30);
+    const wadah = document.createElement("div");
+    new QRCode(wadah, {
+      text: qrisDinamis(p.total),
+      width: 260,
+      height: 260,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    const qrCanvas = wadah.querySelector("canvas");
+    if(qrCanvas){
+      x.drawImage(qrCanvas, (W - 260) / 2, y, 260, 260);
+      y += 260 + 28;
+    }
+    tengah("Halaman Kakek, Makanan", "bold 15px monospace", 24);
+    tengah("NMID: ID1026663906190", "13px monospace", 30);
+    tengah("Mohon untuk segera melakukan", "15px monospace");
+    tengah("pembayaran, agar pesanan anda", "15px monospace");
+    tengah("bisa kami proses secepatnya", "15px monospace");
+  }else{
+    tengah("Senang bisa melayanimu,", "15px monospace");
+    tengah("sampai jumpa lagi ya", "15px monospace");
+    tengah("~ Halaman Kakek ~", "15px monospace");
+  }
 
   const a = document.createElement("a");
   a.download = "nota-" + p.nota + ".jpg";
   a.href = c.toDataURL("image/jpeg", 0.95);
   a.click();
 }
-let bayarNota = null, bayarTotalNilai = 0;
-function bukaPembayaran(nota){
+let metodeNota = null;
+function bukaPilihMetode(nota){
+  metodeNota = nota;
+  document.getElementById("modalMetode").style.display = "flex";
+}
+function tutupPilihMetode(){
+  document.getElementById("modalMetode").style.display = "none";
+  metodeNota = null;
+}
+function pilihMetodeTerakhir(metode){
+  const nota = metodeNota;
+  tutupPilihMetode();
+  if(!nota) return;
+  if(metode === "QRIS") bayar(nota, "Sudah Bayar");
+  else bukaPembayaran(nota, true);
+}
+let bayarNota = null, bayarTotalNilai = 0, bayarUbahTunai = false;
+function bukaPembayaran(nota, ubahTunai){
   const p = dataTerakhir.find(x => x.nota === nota);
   if(!p) return;
   bayarNota = nota;
+  bayarUbahTunai = ubahTunai === true;
   bayarTotalNilai = Number(p.total || 0);
   document.getElementById("bayarTotal").textContent = rp(bayarTotalNilai);
   const input = document.getElementById("bayarNominal");
@@ -543,13 +622,19 @@ document.getElementById("bayarNominal").addEventListener("input", hitungKembalia
 function tutupPembayaran(){
   document.getElementById("modalBayar").style.display = "none";
   bayarNota = null;
+  bayarUbahTunai = false;
 }
-function simpanPembayaran(){
+async function simpanPembayaran(){
   if(!bayarNota) return;
   const nota = bayarNota;
+  const ubahTunai = bayarUbahTunai;
   nominalBayar[nota] = Number(document.getElementById("bayarNominal").value || 0);
   simpanNominalBayar();
   tutupPembayaran();
+  if(ubahTunai){
+    await fetch(API,{method:"POST",body:JSON.stringify({
+      action:"ubahMetode", nota:nota, metode:"Tunai"})});
+  }
   bayar(nota, "Sudah Bayar");
 }
 function mintaPassword(judul){
