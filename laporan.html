@@ -50,7 +50,7 @@ th:last-child,td:last-child{text-align:right}
 .kosong{text-align:center;color:#8a9682;padding:26px 0}
 #judulCetak{display:none}
 @page{
-  size:A4 landscape;
+  size:A4 portrait;
   margin:1cm;
 }
 @media print{
@@ -60,8 +60,8 @@ th:last-child,td:last-child{text-align:right}
   #judulCetak{display:block;text-align:center;margin-bottom:14px}
   #judulCetak h1{font-size:22px;margin:0;letter-spacing:1px}
   #judulCetak p{margin:3px 0 0;color:#555;font-size:12px}
-  .ringkasan{grid-template-columns:repeat(4,1fr)}
-  .kolom{grid-template-columns:1fr 1fr}
+  .ringkasan{grid-template-columns:repeat(3,1fr)}
+  .kolom{grid-template-columns:1fr}
   .kotak,.kartu{box-shadow:none;border:1px solid #ccc}
   .kotak.utama{background:#24382b !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .kotak.utama small{color:#b7c2a8 !important}
