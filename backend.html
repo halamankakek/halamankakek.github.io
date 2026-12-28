@@ -322,7 +322,7 @@ function panelSub(m,i,subs){
       </div>`;
     }).join("") || '<p class="petunjuk">Belum ada sub. Menu ini tampil sebagai tombol + di web pelanggan.</p>'}
     <div class="form-sub">
-      <p class="petunjuk">Tambah sub: grup <b>Jenis</b> harga dikosongkan, grup <b>Suhu</b> atau <b>Ukuran</b> isi harga.</p>
+      <p class="petunjuk">Tambah sub: minuman harga dari grup <b>Suhu</b> atau <b>Ukuran</b>, grup <b>Jenis</b> dikosongkan. Makanan tanpa Suhu/Ukuran: isi harga di grup <b>Jenis</b>.</p>
       <div class="baris">
         <div><label>Grup</label>
           <select id="subGrup${i}">
@@ -402,8 +402,7 @@ function tambahVarian(i){
   const harga = document.getElementById("subHarga"+i).value;
   if(!pilihan) return alert("Isi nama pilihan dulu, contoh Ice");
   if(grup !== "Jenis" && !harga) return alert("Grup "+grup+" harus isi harga");
-  kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,
-    harga: grup === "Jenis" ? "" : harga});
+  kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,harga});
 }
 function ubahAktifVarian(vi){
   const v = semuaVarian[vi];
@@ -430,7 +429,7 @@ function simpanHargaVarian(vi){
   if(v.grup !== "Jenis" && !harga) return alert("Harga tidak boleh kosong");
   editSub = null;
   kirim({action:"ubahHargaVarian",kategori:v.kategori,menu:v.menu,
-    grup:v.grup,pilihan:v.pilihan,harga: v.grup === "Jenis" ? "" : harga});
+    grup:v.grup,pilihan:v.pilihan,harga});
 }
 </script>
 </body>
