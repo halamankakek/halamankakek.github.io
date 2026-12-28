@@ -64,6 +64,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .btn-tolak{background:#fdecec;color:#c0392b}
 .btn-hapus{background:#f0f0f0;color:#777}
 .btn-cetak{background:#e8f1fa;color:#2563a8}
+.btn-qris{background:#dbeafe;color:#2563a8}
 .btn-batal-selesai{background:#c0392b;color:#fff}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
 @keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
@@ -548,6 +549,18 @@ function renderManual(){
     <div class="baris"><span>Subtotal</span><span>${rp(subtotalKeranjang())}</span></div>
     <div class="baris potongan"><span>Diskon ${diskonPersen}%</span><span>− ${rp(nilaiDiskon())}</span></div>` : "";
 }
+function tampilkanQris(nota, total){
+  notaQrisManual = nota;
+  el("qrisManualNominal").textContent = Number(total).toLocaleString("id-ID");
+  el("qrisManualNota").textContent = nota;
+  el("qrManual").innerHTML = "";
+  new QRCode(el("qrManual"), {text:qrisDinamis(total), width:240, height:240, correctLevel:QRCode.CorrectLevel.M});
+  tampil("modalQrisManual", true);
+}
+function bukaQrisLagi(nota){
+  const p = dataTerakhir.find(x => x.nota === nota);
+  if(p) tampilkanQris(p.nota, p.total);
+}
 async function simpanManual(){
   const items = Object.values(keranjang);
   if(!items.length) return info("Pilih menu dulu");
@@ -577,14 +590,8 @@ async function simpanManual(){
     ketemu = dataTerakhir.some(p => p.nota === notaBaru);
   }
   if(!ketemu) return info("Pesanan tersimpan, cek di Pesanan Masuk");
-  if(metode === "QRIS"){
-    notaQrisManual = notaBaru;
-    el("qrisManualNominal").textContent = Number(total).toLocaleString("id-ID");
-    el("qrisManualNota").textContent = notaBaru;
-    el("qrManual").innerHTML = "";
-    new QRCode(el("qrManual"), {text:qrisDinamis(total), width:240, height:240, correctLevel:QRCode.CorrectLevel.M});
-    tampil("modalQrisManual", true);
-  }else bukaPembayaran(notaBaru);
+  if(metode === "QRIS") tampilkanQris(notaBaru, total);
+  else bukaPembayaran(notaBaru);
 }
 function tutupQrisManual(){ tampil("modalQrisManual"); notaQrisManual = null; muat(); }
 function verifManual(){
@@ -736,6 +743,7 @@ function renderDaftar(){
           <button class="btn-belum" onclick="bayar('${p.nota}','Belum Bayar')">↩️ Belum Bayar</button>
         ` : isQris(p) ? `
           <button class="btn-bayar" onclick="bukaPilihMetode('${p.nota}')">💰 Sudah Bayar</button>
+          <button class="btn-qris" onclick="bukaQrisLagi('${p.nota}')">📱 Tampilkan QRIS</button>
         ` : `
           <button class="btn-bayar" onclick="bukaPembayaran('${p.nota}')">💵 Lakukan Pembayaran</button>
         `}
