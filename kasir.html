@@ -697,7 +697,9 @@ function renderDaftar(){
     ? p.status === "Baru"
     : p.status !== "Baru" && tanggalDari(p) === (tanggalFilter || tanggalHariIni()));
   el("tabMasuk").textContent = "📥 Pesanan Masuk (" + dataTerakhir.filter(p => p.status === "Baru").length + ")";
-  el("tabSelesai").textContent = "✅ Pesanan Selesai (" + dataTerakhir.filter(p => p.status !== "Baru").length + ")";
+  el("tabSelesai").textContent = "✅ Pesanan Selesai (" +
+    dataTerakhir.filter(p => p.status !== "Baru" &&
+      tanggalDari(p) === (tanggalFilter || tanggalHariIni())).length + ")";
   el("daftar").innerHTML = tampilData.map(p => {
     const sudah = p.bayar === "Sudah Bayar", menunggu = p.bayar === "Menunggu Verifikasi";
     const diskon = diskonDari(p), catatanPerItem = {}, catatanSisa = [];
