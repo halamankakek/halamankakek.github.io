@@ -473,38 +473,34 @@ async function simpanManual(){
   const pesanan = items.map(x => x.nama + " x" + x.qty).join(", ");
   const catatan = items.filter(x => x.catatan.trim())
     .map(x => x.nama + ": " + x.catatan.trim()).join(" | ");
-  const notaSebelum = new Set(dataTerakhir.map(p => p.nota));
+  const nota = "HK-" + Date.now().toString().slice(-6);
   const btn = document.getElementById("manualSimpan");
   btn.disabled = true; btn.textContent = "Menyimpan...";
-  await fetch(API, {
+  const res = await fetch(API, {
     method: "POST",
-    headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({
-      action: "tambahPesanan",
+      action: "pesan",
+      nota: nota,
       nama: nama, meja: meja, pesanan: pesanan, catatan: catatan,
-      total: total, metode: metode, status: "Baru", bayar: "Belum Bayar"
+      total: total, metode: metode
     })
   });
+  const hasil = await res.json();
+  const notaBaru = hasil.nota || nota;
+  if(notaDikenal && !notaDikenal.includes(notaBaru)) notaDikenal.push(notaBaru);
   btn.disabled = false; btn.textContent = "Simpan Pesanan";
   tutupManual();
   gantiTab("masuk");
-  let notaBaru = null;
-  for(let coba = 0; coba < 6 && !notaBaru; coba++){
+  let ketemu = false;
+  for(let coba = 0; coba < 6 && !ketemu; coba++){
     await new Promise(r => setTimeout(r, 1000));
-    const res = await fetch(API + "?action=pesanan");
-    const data = await res.json();
-    const baru = data.pesanan.filter(p => !notaSebelum.has(p.nota));
-    const cocok = baru.find(p => String(p.nama) === nama &&
-      String(p.meja) === meja && Number(p.total) === total) || baru[baru.length - 1];
-    if(cocok){
-      notaBaru = cocok.nota;
-      if(notaDikenal && !notaDikenal.includes(notaBaru)) notaDikenal.push(notaBaru);
-      dataTerakhir = data.pesanan;
-      renderDaftar();
-    }
+    const res2 = await fetch(API + "?action=pesanan");
+    const data = await res2.json();
+    dataTerakhir = data.pesanan;
+    renderDaftar();
+    ketemu = dataTerakhir.some(p => p.nota === notaBaru);
   }
-  if(!notaBaru){
-    muat();
+  if(!ketemu){
     alert("Pesanan tersimpan, cek di Pesanan Masuk");
     return;
   }
