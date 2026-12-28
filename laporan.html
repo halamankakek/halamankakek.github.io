@@ -62,6 +62,17 @@ th:last-child,td:last-child{text-align:right}
 .tombolPw button:active{transform:scale(.94)}
 #pwBatal{background:#eef2e6;color:#5f7355}
 #pwOke{background:#24382b;color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
+#modalTanya{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
+.kotakTanya{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
+.ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#fdf0d5;display:flex;align-items:center;justify-content:center;font-size:28px}
+.kotakTanya h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
+.kotakTanya p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55}
+.tombolTanya{display:flex;gap:8px}
+.tombolTanya button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+.tombolTanya button:active{transform:scale(.94)}
+#tanyaBatal{background:#eef2e6;color:#5f7355}
+#tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
+#tanyaOke.aman{background:#24382b;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 @page{
   size:A4 portrait;
   margin:1cm;
@@ -164,12 +175,50 @@ th:last-child,td:last-child{text-align:right}
   </div>
 </div>
 
+<div id="modalTanya" class="no-print">
+  <div class="kotakTanya">
+    <div class="ikonTanya" id="tanyaIkon">⚠️</div>
+    <h3 id="tanyaJudul">Yakin?</h3>
+    <p id="tanyaTeks"></p>
+    <div class="tombolTanya">
+      <button id="tanyaBatal">Batal</button>
+      <button id="tanyaOke">Oke</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let dataTerakhir = [];
 let pengeluaranTerakhir = [];
 let barisEditPengeluaran = null;
+
+function tanya(teks, opsi){
+  opsi = opsi || {};
+  return new Promise(resolve => {
+    const modal = document.getElementById("modalTanya");
+    document.getElementById("tanyaIkon").textContent = opsi.ikon || "⚠️";
+    document.getElementById("tanyaJudul").textContent = opsi.judul || "Yakin?";
+    document.getElementById("tanyaTeks").textContent = teks;
+    const oke = document.getElementById("tanyaOke");
+    const batal = document.getElementById("tanyaBatal");
+    oke.textContent = opsi.oke || "Oke";
+    oke.classList.toggle("aman", !opsi.bahaya);
+    batal.style.display = opsi.satuTombol ? "none" : "block";
+    modal.style.display = "flex";
+    const selesai = nilai => {
+      modal.style.display = "none";
+      oke.onclick = null; batal.onclick = null;
+      resolve(nilai);
+    };
+    oke.onclick = () => selesai(true);
+    batal.onclick = () => selesai(false);
+  });
+}
+function info(teks){
+  return tanya(teks, {ikon:"ℹ️", judul:"Perhatian", satuTombol:true});
+}
 
 async function cekPin(pin){
   try{
@@ -194,7 +243,7 @@ async function masuk(){
   btn.disabled = true; btn.textContent = "Memeriksa...";
   const benar = await cekPin(document.getElementById("pin").value);
   btn.disabled = false; btn.textContent = "Masuk";
-  if(!benar){ alert("PIN salah"); return; }
+  if(!benar){ info("PIN salah"); return; }
   bukaPanel();
 }
 document.getElementById("pin").addEventListener("keydown", e => {
@@ -227,7 +276,7 @@ function mintaPassword(judul){
 async function mintaPinLaporan(judul){
   const pin = await mintaPassword(judul);
   if(pin === null) return false;
-  if(!(await cekPin(pin))){ alert("Password salah, tidak dihapus"); return false; }
+  if(!(await cekPin(pin))){ info("Password salah, tidak dihapus"); return false; }
   return true;
 }
 function toggleCatatPengeluaran(){
@@ -283,7 +332,8 @@ async function hapusPengeluaran(baris){
   const p = pengeluaranTerakhir.find(x => x.baris === baris);
   if(!p) return;
   if(!(await mintaPinLaporan("Hapus pengeluaran " + p.kategori + " " + rp(p.jumlah)))) return;
-  if(!confirm("Hapus pengeluaran " + p.kategori + " " + rp(p.jumlah) + "?")) return;
+  if(!await tanya("Hapus pengeluaran " + p.kategori + " " + rp(p.jumlah) + "?",
+    {ikon:"🗑️", judul:"Hapus Pengeluaran", oke:"Hapus", bahaya:true})) return;
   await fetch(API, {
     method: "POST",
     headers: { "Content-Type": "text/plain" },
@@ -296,7 +346,7 @@ async function simpanPengeluaran(){
   const kategori = document.getElementById("keluarKategori").value;
   const keterangan = document.getElementById("keluarKeterangan").value.trim();
   const jumlah = Number(document.getElementById("keluarJumlah").value || 0);
-  if(!tanggal || jumlah <= 0){ alert("Tanggal dan jumlah wajib diisi"); return; }
+  if(!tanggal || jumlah <= 0){ info("Tanggal dan jumlah wajib diisi"); return; }
   const btn = document.getElementById("btnSimpanKeluar");
   btn.disabled = true;
   btn.textContent = "Menyimpan...";
