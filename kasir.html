@@ -143,7 +143,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <div class="ikonPw">🔒</div>
     <h3>Password</h3>
     <p id="pwJudul"></p>
-    <input id="pwInput" type="password" inputmode="numeric" placeholder="••••">
+    <input id="pwInput" type="password" inputmode="numeric" placeholder="••••••">
     <div class="tombolPw">
       <button id="pwBatal">Batal</button>
       <button id="pwOke">Oke</button>
@@ -184,7 +184,6 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303801185002090380118500303UMI51440014ID.CO.QRIS.WWW0215ID10266639061900303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563049F55";
-const PIN = "1234";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
@@ -194,6 +193,17 @@ let nominalBayar = {};
 try { nominalBayar = JSON.parse(localStorage.getItem("nominalBayarHK") || "{}"); } catch(e){ nominalBayar = {}; }
 function simpanNominalBayar(){
   localStorage.setItem("nominalBayarHK", JSON.stringify(nominalBayar));
+}
+async function cekPinKasir(pin){
+  try{
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action:"cekPin", jenis:"kasir", pin:String(pin || "") })
+    });
+    const hasil = await res.json();
+    return hasil.ok === true;
+  }catch(e){ return false; }
 }
 function crc16(teks){
   let crc = 0xFFFF;
@@ -686,6 +696,12 @@ function mintaPassword(judul){
     input.onkeydown = e => { if(e.key === "Enter") selesai(input.value); };
   });
 }
+async function mintaPinKasir(judul){
+  const pin = await mintaPassword(judul);
+  if(pin === null) return false;
+  if(!(await cekPinKasir(pin))){ alert("Password salah"); return false; }
+  return true;
+}
 async function post(data){
   await fetch(API,{method:"POST",body:JSON.stringify(data)});
   muat();
@@ -694,8 +710,7 @@ function ubah(nota,status){ post({action:"ubahStatus",nota,status}); }
 async function bayar(nota,bayar){
   const p = dataTerakhir.find(x => x.nota === nota);
   if(p && p.status === "Selesai" && bayar === "Belum Bayar"){
-    const pw = await mintaPassword("Ubah pesanan selesai jadi Belum Bayar");
-    if(pw !== PIN){ if(pw !== null) alert("Password salah, status bayar tidak diubah"); return; }
+    if(!(await mintaPinKasir("Ubah pesanan selesai jadi Belum Bayar"))) return;
   }
   if(bayar === "Belum Bayar"){
     delete nominalBayar[nota];
@@ -704,13 +719,11 @@ async function bayar(nota,bayar){
   post({action:"ubahBayar",nota,bayar});
 }
 async function tolak(nota){
-  const pw = await mintaPassword("Tolak pesanan ini");
-  if(pw !== PIN){ if(pw !== null) alert("Password salah, pesanan tidak ditolak"); return; }
+  if(!(await mintaPinKasir("Tolak pesanan ini"))) return;
   if(confirm("Tolak pesanan ini?")) ubah(nota,"Ditolak");
 }
 async function hapus(nota){
-  const pw = await mintaPassword("Hapus pesanan ini");
-  if(pw !== PIN){ if(pw !== null) alert("Password salah, pesanan tidak dihapus"); return; }
+  if(!(await mintaPinKasir("Hapus pesanan ini"))) return;
   if(confirm("Hapus permanen pesanan ini dari Spreadsheet?"))
     post({action:"hapusPesanan",nota});
 }
