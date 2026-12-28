@@ -222,7 +222,9 @@ function varianMenu(m){
   return semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
 }
 function teksHarga(m){
-  const harga = varianMenu(m).map(v=>Number(v.harga)).filter(h=>h>0);
+  const subs = varianMenu(m);
+  let harga = subs.filter(v=>v.grup!=="Jenis").map(v=>Number(v.harga)).filter(h=>h>0);
+  if(!harga.length) harga = subs.map(v=>Number(v.harga)).filter(h=>h>0);
   if(!harga.length) return rp(m.harga);
   const min = Math.min(...harga), max = Math.max(...harga);
   return min === max ? rp(min) : rp(min) + " - " + rp(max);
@@ -301,8 +303,11 @@ function renderSub(){
 }
 function hargaSubTerpilih(){
   const subs = varianMenu(menuDipilih);
-  const terpilih = subs.filter(v=>pilihanSub[v.grup]===v.pilihan && Number(v.harga)>0);
-  return terpilih.length ? Number(terpilih[terpilih.length-1].harga) : Number(menuDipilih.harga||0);
+  const berbayar = subs.filter(v=>v.grup!=="Jenis" && pilihanSub[v.grup]===v.pilihan && Number(v.harga)>0);
+  if(berbayar.length) return Number(berbayar[berbayar.length-1].harga);
+  const jenis = subs.find(v=>v.grup==="Jenis" && pilihanSub[v.grup]===v.pilihan && Number(v.harga)>0);
+  if(jenis) return Number(jenis.harga);
+  return Number(menuDipilih.harga||0);
 }
 function masukKeranjang(){
   const subs = varianMenu(menuDipilih);
