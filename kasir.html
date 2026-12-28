@@ -190,7 +190,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
     <div id="keranjangManual"></div>
     <div class="labelManual">Metode Bayar</div>
     <div class="metodeManual">
-      <button id="manualTunai" class="aktif" onclick="pilihMetodeManual('Tunai')">💵 Tunai</button>
+      <button id="manualTunai" onclick="pilihMetodeManual('Tunai')">💵 Tunai</button>
       <button id="manualQris" onclick="pilihMetodeManual('QRIS')">📱 QRIS</button>
     </div>
     <div class="totalManual"><span>Total</span><b id="totalManual">Rp0</b></div>
@@ -264,7 +264,7 @@ const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
 let semuaMenuManual = [], semuaKategoriManual = [];
-let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "Semua", metodeManual = "Tunai";
+let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "Semua", metodeManual = "";
 let notaQrisManual = null;
 let sudahSentuh = false;
 let adaVerif = false, timerVerif = null;
@@ -369,23 +369,25 @@ function kombinasiManual(i){
   const vars = varianDari(m);
   if(!vars.length) return { nama: m.nama, harga: Number(m.harga || 0) };
   const p = pilihanVar[i] || {};
-  const jenis = vars.filter(v => v.grup === "Jenis");
-  const berbayar = vars.filter(v => v.grup !== "Jenis");
-  const pilihJenis = jenis.find(v => v.pilihan === p.jenis) || jenis[0];
-  const pilihBayar = berbayar.find(v => v.pilihan === p.bayar) || berbayar[0];
+  const grups = [...new Set(vars.map(v => v.grup))];
+  const lengkap = grups.every(g =>
+    g === "Jenis" ? p.jenis : p.bayar);
+  if(!lengkap) return null;
+  const jenis = vars.find(v => v.grup === "Jenis" && v.pilihan === p.jenis);
+  const berbayar = vars.find(v => v.grup !== "Jenis" && v.pilihan === p.bayar);
   let nama = m.nama;
-  if(pilihJenis) nama += " " + pilihJenis.pilihan;
-  if(pilihBayar) nama += " " + pilihBayar.pilihan;
-  return { nama, harga: pilihBayar ? Number(pilihBayar.harga || 0) : Number(m.harga || 0) };
+  if(jenis) nama += " " + jenis.pilihan;
+  if(berbayar) nama += " " + berbayar.pilihan;
+  return { nama, harga: berbayar ? Number(berbayar.harga || 0) : Number(m.harga || 0) };
 }
 function bukaManual(){
   keranjang = {};
   pilihanVar = {};
   kategoriManualAktif = "Semua";
-  metodeManual = "Tunai";
+  metodeManual = "";
   document.getElementById("manualNama").value = "";
   document.getElementById("manualMeja").value = "";
-  document.getElementById("manualTunai").classList.add("aktif");
+  document.getElementById("manualTunai").classList.remove("aktif");
   document.getElementById("manualQris").classList.remove("aktif");
   document.getElementById("modalManual").style.display = "flex";
   renderManual();
@@ -405,6 +407,7 @@ function pilihVarManual(i, grup, pilihan){
 }
 function ubahQtyManual(i, delta){
   const k = kombinasiManual(i);
+  if(!k) return alert("Pilih varian dulu");
   if(!keranjang[k.nama]) keranjang[k.nama] = { nama:k.nama, harga:k.harga, qty:0, catatan:"" };
   keranjang[k.nama].qty += delta;
   if(keranjang[k.nama].qty <= 0) delete keranjang[k.nama];
@@ -433,12 +436,19 @@ function renderManual(){
       .map(({m,i}) => {
         const vars = varianDari(m);
         const k = kombinasiManual(i);
-        const qty = keranjang[k.nama] ? keranjang[k.nama].qty : 0;
+        const qty = k && keranjang[k.nama] ? keranjang[k.nama].qty : 0;
         const grups = [...new Set(vars.map(v => v.grup))];
+        const hargaVar = vars.map(v => Number(v.harga)).filter(h => h > 0);
+        const teksHarga = k ? rp(k.harga)
+          : hargaVar.length
+            ? (Math.min(...hargaVar) === Math.max(...hargaVar)
+                ? rp(Math.min(...hargaVar))
+                : rp(Math.min(...hargaVar)) + " - " + rp(Math.max(...hargaVar)))
+            : rp(m.harga);
         return `<div class="menuManual">
           <div class="kepala">
             <div class="ikon">${m.ikon || "🍽️"}</div>
-            <div class="info"><b>${m.nama}</b><br><small>${m.kategori} · ${rp(k.harga)}</small></div>
+            <div class="info"><b>${m.nama}</b><br><small>${m.kategori} · ${teksHarga}</small></div>
             <div class="qtyManual">
               <button onclick="ubahQtyManual(${i},-1)">−</button>
               <b>${qty}</b>
@@ -446,9 +456,7 @@ function renderManual(){
             </div>
           </div>
           ${grups.map(g => `<div class="chipVar">${vars.filter(v => v.grup === g).map(v =>
-            `<button class="${(g === "Jenis" ? (pilihanVar[i]||{}).jenis : (pilihanVar[i]||{}).bayar) === v.pilihan ||
-              (!(g === "Jenis" ? (pilihanVar[i]||{}).jenis : (pilihanVar[i]||{}).bayar) &&
-               vars.filter(x => x.grup === g)[0].pilihan === v.pilihan) ? "aktif" : ""}"
+            `<button class="${(g === "Jenis" ? (pilihanVar[i]||{}).jenis : (pilihanVar[i]||{}).bayar) === v.pilihan ? "aktif" : ""}"
               onclick="pilihVarManual(${i},'${g}','${v.pilihan}')">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</button>`
           ).join("")}</div>`).join("")}
         </div>`;
@@ -466,6 +474,7 @@ function renderManual(){
 async function simpanManual(){
   const items = Object.values(keranjang);
   if(!items.length) return alert("Pilih menu dulu");
+  if(!metodeManual) return alert("Pilih metode bayar dulu, Tunai atau QRIS");
   const nama = document.getElementById("manualNama").value.trim() || "Kasir";
   const meja = document.getElementById("manualMeja").value.trim() || "Kasir";
   const total = totalKeranjang();
