@@ -137,7 +137,10 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
 .barisKeranjang .info{flex:1;min-width:0}
 .barisKeranjang small{color:#9aa593}
-.catatanKeranjang{margin:0 0 6px;padding:6px 10px;font-size:12px;background:#fbfaf5;border-radius:9px}
+.btnCatatan{border:0;background:none;color:#5f7355;font-size:12px;padding:4px 0 8px}
+.barisCatatan{display:flex;align-items:center;gap:7px;margin:0 0 6px}
+.catatanKeranjang{flex:1;margin:0;padding:6px 10px;font-size:12px;background:#fbfaf5;border-radius:9px}
+.btnXCatatan{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#fdecec;color:#c0392b;font-size:13px;line-height:1}
 .qtyKeranjang{gap:9px}
 .qtyKeranjang button{width:30px;height:30px}
 .btn-kembali-keranjang{width:100%;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;margin-top:8px}
@@ -315,6 +318,7 @@ let notaDikenal = null, audioCtx = null, tabAktif = "masuk";
 let dataTerakhir = [], hargaMenu = {}, semuaVarian = [], wakeLock = null, tanggalFilter = "";
 let semuaMenuManual = [], semuaKategoriManual = [];
 let keranjang = {}, pilihanVar = {}, kategoriManualAktif = "", metodeManual = "", diskonPersen = 0, cariManual = "";
+let catatanTerbuka = new Set();
 let notaQrisManual = null, sudahSentuh = false, adaVerif = false, timerVerif = null;
 let nominalBayar = {};
 try { nominalBayar = JSON.parse(localStorage.getItem("nominalBayarHK") || "{}"); } catch(e){ nominalBayar = {}; }
@@ -421,7 +425,7 @@ function kombinasiManual(i){
   };
 }
 function bukaManual(){
-  keranjang = {}; pilihanVar = {}; kategoriManualAktif = "";
+  keranjang = {}; pilihanVar = {}; kategoriManualAktif = ""; catatanTerbuka.clear();
   metodeManual = ""; diskonPersen = 0; cariManual = "";
   ["cariManual","manualNama"].forEach(id => el(id).value = "");
   el("manualTunai").classList.remove("aktif");
@@ -442,7 +446,7 @@ function pilihVarManual(i, grup, pilihan){
 function tambahQty(nama, harga, delta){
   if(!keranjang[nama]) keranjang[nama] = {nama, harga, qty:0, catatan:""};
   keranjang[nama].qty += delta;
-  if(keranjang[nama].qty <= 0) delete keranjang[nama];
+  if(keranjang[nama].qty <= 0){ delete keranjang[nama]; catatanTerbuka.delete(nama); }
   renderManual();
 }
 function ubahQtyManual(i, delta){
@@ -456,6 +460,15 @@ function ubahQtyKeranjang(nama, delta){
   if(!Object.keys(keranjang).length) tutupKeranjangManual();
 }
 function ubahCatatanManual(nama, nilai){ if(keranjang[nama]) keranjang[nama].catatan = nilai; }
+function bukaCatatan(nama){
+  catatanTerbuka.add(nama); renderManual();
+  const input = document.querySelector(`[data-catatan="${CSS.escape(nama)}"]`);
+  if(input) input.focus();
+}
+function batalCatatan(nama){
+  if(keranjang[nama]) keranjang[nama].catatan = "";
+  catatanTerbuka.delete(nama); renderManual();
+}
 function pilihMetodeManual(metode){
   metodeManual = metode;
   el("manualTunai").classList.toggle("aktif", metode === "Tunai");
@@ -516,8 +529,12 @@ function renderManual(){
       </div>
       <b style="min-width:74px;text-align:right">${rp(x.harga * x.qty)}</b>
     </div>
-    <input class="catatanKeranjang" placeholder="+ catatan"
-      value="${x.catatan.replace(/"/g,"&quot;")}" onchange="ubahCatatanManual('${kutip(x.nama)}', this.value)">`).join("")
+    ${catatanTerbuka.has(x.nama) || x.catatan.trim() ? `
+    <div class="barisCatatan">
+      <input class="catatanKeranjang" data-catatan="${x.nama.replace(/"/g,"&quot;")}" placeholder="catatan"
+        value="${x.catatan.replace(/"/g,"&quot;")}" oninput="ubahCatatanManual('${kutip(x.nama)}', this.value)">
+      <button type="button" class="btnXCatatan" onclick="batalCatatan('${kutip(x.nama)}')">X</button>
+    </div>` : `<button type="button" class="btnCatatan" onclick="bukaCatatan('${kutip(x.nama)}')">+ catatan</button>`}`).join("")
     : `<div class="kosong">Keranjang kosong</div>`;
   el("totalManual").textContent = rp(totalKeranjang());
   document.querySelectorAll("#chipDiskon button").forEach((btn, i) =>
