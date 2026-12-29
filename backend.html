@@ -316,6 +316,12 @@ function toggleForm(idForm,idPanah){
   form.style.display = terbuka ? "none" : "block";
   document.getElementById(idPanah).textContent = terbuka ? "▾" : "▴";
 }
+function tutupSemuaForm(){
+  document.getElementById("formKategori").style.display = "none";
+  document.getElementById("panahKategori").textContent = "▾";
+  document.getElementById("formMenu").style.display = "none";
+  document.getElementById("panahMenu").textContent = "▾";
+}
 function isAktif(x){
   return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 }
@@ -456,6 +462,7 @@ function tambahKategori(){
   kirim({action:"tambahKategori",nama,ikon});
   document.getElementById("katNama").value="";
   document.getElementById("katIkon").value="";
+  tutupSemuaForm();
 }
 function tambahMenu(){
   const nama=document.getElementById("menuNama").value.trim();
@@ -467,6 +474,7 @@ function tambahMenu(){
     desc:document.getElementById("menuDesc").value.trim(),
     badge:document.getElementById("menuBadge").value.trim()});
   ["menuNama","menuHarga","menuIkon","menuDesc","menuBadge"].forEach(id=>document.getElementById(id).value="");
+  tutupSemuaForm();
 }
 function simpanEditMenu(i){
   const m = semuaMenu[i];
