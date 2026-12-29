@@ -69,9 +69,14 @@ th:last-child,td:last-child{text-align:right}
 #grafik{margin-top:8px}
 #grafik svg{width:100%;height:auto;display:block}
 .infoGrafik{color:#8a9682;font-size:12px;margin-top:4px}
+@keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+#popupSentuh{position:fixed;inset:0;background:rgba(20,30,22,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.kotakSentuh{background:#fffef9;border-radius:22px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s ease}
+.kotakSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
+.kotakSentuh b{display:block;font-size:16px;margin-bottom:5px}
+.kotakSentuh p{margin:0;color:#8a9682;font-size:12px;line-height:1.55}
 #modalPw{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;align-items:center;justify-content:center;padding:20px}
 .kotakPw{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
-@keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .ikonPw{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
 .kotakPw h3{margin:0 0 4px;font-size:18px;font-family:'Fraunces',serif}
 .kotakPw p{margin:0 0 14px;color:#8a9682;font-size:12px;line-height:1.5}
@@ -143,6 +148,11 @@ tr:hover td{background:#eef2e6}
 </style>
 </head>
 <body>
+
+<div id="popupSentuh" class="no-print" onclick="aktifkanSentuh()"><div class="kotakSentuh">
+<span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
+<p>Sentuh layar untuk layar penuh dan layar tetap menyala</p>
+</div></div>
 
 <div id="login">
   <h1>📊 Laporan</h1>
@@ -261,6 +271,25 @@ let dataTerakhir = [];
 let pengeluaranTerakhir = [];
 let barisEditPengeluaran = null;
 let grafikHari = 7;
+let sudahSentuh = false;
+
+async function jagaLayar(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
+function masukFullscreen(){
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen)
+    document.documentElement.requestFullscreen().catch(()=>{});
+}
+function aktifkanSentuh(){
+  sudahSentuh = true;
+  document.getElementById("popupSentuh").style.display = "none";
+  masukFullscreen();
+  jagaLayar();
+}
+document.addEventListener("pointerdown", () => {
+  if(sudahSentuh) masukFullscreen();
+});
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && sudahSentuh) jagaLayar();
+});
 
 function tanya(teks, opsi){
   opsi = opsi || {};
