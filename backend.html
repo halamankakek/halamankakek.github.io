@@ -371,16 +371,18 @@ function panelSub(m,i,subs){
       </div>`;
     }).join("") || '<p class="petunjuk">Belum ada sub. Menu ini tampil sebagai tombol + di web pelanggan.</p>'}
     <div class="form-sub">
-      <p class="petunjuk">Tambah sub: minuman harga dari grup <b>Suhu</b> atau <b>Ukuran</b>, grup <b>Jenis</b> dikosongkan. Makanan tanpa Suhu/Ukuran: isi harga di grup <b>Jenis</b>.</p>
+      <p class="petunjuk">Tambah sub per grup, pelanggan memilih satu dari tiap grup. Contoh Mie Instan: <b>Jenis</b> Goreng/Rebus harga 0, <b>Merek</b> Indomie/Sedap harga 0, <b>Varian</b> Telor 13000 / Tanpa Telor 8000, <b>Ukuran</b> Biasa 0 / Jumbo 8000. Minuman: harga dari grup <b>Suhu</b> atau <b>Ukuran</b>, grup <b>Jenis</b> harga 0. Pilihan gratis isi harga 0.</p>
       <div class="baris">
         <div><label>Grup</label>
           <select id="subGrup${i}">
             <option>Jenis</option>
+            <option>Merek</option>
+            <option>Varian</option>
             <option>Suhu</option>
             <option>Ukuran</option>
           </select></div>
         <div><label>Pilihan</label><input id="subPilihan${i}" placeholder="Contoh: Ice"></div>
-        <div><label>Harga</label><input id="subHarga${i}" type="number" placeholder="23000"></div>
+        <div><label>Harga</label><input id="subHarga${i}" type="number" placeholder="0 kalau gratis"></div>
       </div>
       <button class="btn" onclick="tambahVarian(${i})">+ Tambah Sub</button>
     </div>
@@ -451,8 +453,8 @@ function tambahVarian(i){
   const pilihan = document.getElementById("subPilihan"+i).value.trim();
   const harga = document.getElementById("subHarga"+i).value;
   if(!pilihan) return info("Isi nama pilihan dulu, contoh Ice");
-  if(grup !== "Jenis" && !harga) return info("Grup "+grup+" harus isi harga");
-  kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,harga});
+  kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,
+    harga: harga === "" ? 0 : harga});
 }
 function ubahAktifVarian(vi){
   const v = semuaVarian[vi];
@@ -477,10 +479,9 @@ function mulaiEdit(vi){
 function simpanHargaVarian(vi){
   const v = semuaVarian[vi];
   const harga = document.getElementById("editHarga"+vi).value;
-  if(v.grup !== "Jenis" && !harga) return info("Harga tidak boleh kosong");
   editSub = null;
   kirim({action:"ubahHargaVarian",kategori:v.kategori,menu:v.menu,
-    grup:v.grup,pilihan:v.pilihan,harga});
+    grup:v.grup,pilihan:v.pilihan,harga: harga === "" ? 0 : harga});
 }
 </script>
 </body>
