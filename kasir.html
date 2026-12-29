@@ -16,6 +16,7 @@ h1{font-family:'Fraunces',serif;font-size:25px;margin:8px 0 2px;color:#24382b}
 input{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
 input:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
 .btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:14px;box-shadow:0 7px 16px rgba(36,56,43,.2)}
+#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
 .btn-admin{display:none;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);transition:transform .15s}
 .btn-admin:hover{transform:scale(1.04)}
 .btn-admin:active{transform:scale(.94)}
@@ -161,7 +162,15 @@ h1{font-size:34px}
 </style>
 </head>
 <body>
-<div class="wrap" id="panel">
+
+<div id="login">
+<h1>🧾 Kasir</h1>
+<p class="sub">Halaman Kakek Coffee</p>
+<input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+<button class="btn" id="btnMasuk" onclick="masukLayar()">Masuk</button>
+</div>
+
+<div class="wrap" id="panel" style="display:none">
 <a class="btn-admin" id="btnAdmin" href="admin.html">← Admin</a>
 <h1>Kasir</h1>
 <p class="sub">Otomatis refresh tiap 3 detik · <span id="info">memuat...</span></p>
@@ -271,7 +280,7 @@ const pad=n=>String(n).padStart(2,"0"),kutip=s=>s.replace(/'/g,"\\'");
 let notaDikenal=null,audioCtx=null,tabAktif="masuk",dataTerakhir=[],hargaMenu={},semuaVarian=[],tanggalFilter="";
 let semuaMenuManual=[],semuaKategoriManual=[],keranjang={},pilihanVar={},kategoriManualAktif="",diskonPersen=0,cariManual="";
 let catatanTerbuka=new Set(),notaQrisManual=null,sudahSentuh=false,adaVerif=false,timerVerif=null,timerPopupKeranjang=null;
-let nominalBayar={};
+let nominalBayar={},sudahMulai=false;
 try{nominalBayar=JSON.parse(localStorage.getItem("nominalBayarHK")||"{}")}catch(e){}
 const simpanNominalBayar=()=>localStorage.setItem("nominalBayarHK",JSON.stringify(nominalBayar));
 const isQris=p=>String(p.metode).toUpperCase().includes("QRIS");
@@ -299,13 +308,34 @@ oke.onclick=()=>selesai(true);batal.onclick=()=>selesai(false);
 }
 const info=teks=>tanya(teks,{ikon:"ℹ️",judul:"Perhatian",satuTombol:true});
 
-async function cekPinKasir(pin){
+async function cekPinJenis(jenis,pin){
 try{
 const res=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},
-body:JSON.stringify({action:"cekPin",jenis:"kasir",pin:String(pin||"")})});
+body:JSON.stringify({action:"cekPin",jenis,pin:String(pin||"")})});
 return (await res.json()).ok===true;
 }catch(e){return false}
 }
+const cekPinKasir=pin=>cekPinJenis("kasir",pin);
+const cekPinLayar=pin=>cekPinJenis("kasirLayar",pin);
+function bukaPanel(){
+el("login").style.display="none";
+el("panel").style.display="block";
+if(!sudahMulai){sudahMulai=true;masuk()}
+}
+async function masukLayar(){
+const btn=el("btnMasuk");
+btn.disabled=true;btn.textContent="Memeriksa...";
+const benar=await cekPinLayar(el("pin").value);
+btn.disabled=false;btn.textContent="Masuk";
+if(!benar)return info("PIN salah");
+bukaPanel();
+}
+el("pin").addEventListener("keydown",e=>{
+if(e.key==="Enter")masukLayar();
+});
+if(new URLSearchParams(location.search).get("dari")==="admin"&&
+   sessionStorage.getItem("adminLogin")==="1")
+  bukaPanel();
 function crc16(teks){
 let crc=0xFFFF;
 for(let i=0;i<teks.length;i++){
@@ -359,7 +389,6 @@ data.menu.forEach(m=>hargaMenu[m.nama]=Number(m.harga));
 semuaVarian=data.varian||[];semuaMenuManual=data.menu||[];semuaKategoriManual=data.kategori||[];
 muat();setInterval(muat,3000);
 }
-masuk();
 
 const varianDari=m=>semuaVarian.filter(v=>v.kategori===m.kategori&&v.menu===m.nama&&isAktifManual(v));
 function kombinasiManual(i){
