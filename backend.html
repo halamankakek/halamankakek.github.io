@@ -206,7 +206,7 @@ h1{font-size:34px}
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], katAktif = null;
-let subTerbuka = null, editSub = null, editMenu = null;
+let subTerbuka = null, editSub = null, editMenu = null, formSubTerbuka = null;
 let sudahSentuh = false;
 
 async function jagaLayar(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
@@ -352,7 +352,7 @@ function render(){
       ${semuaKategori.map(k=>{
         const items = semuaMenu.filter(m=>m.kategori===k.nama);
         const habis = items.filter(m=>!isAktif(m)).length;
-        return `<div class="kat" onclick="katAktif='${k.nama}';subTerbuka=null;editSub=null;editMenu=null;render()">
+        return `<div class="kat" onclick="katAktif='${k.nama}';subTerbuka=null;editSub=null;editMenu=null;formSubTerbuka=null;render()">
           <div class="ikon">${k.ikon}</div>
           <div class="teks"><b>${k.nama}</b>
           <small>${items.length} menu${habis ? " · " + habis + " habis" : ""}</small></div>
@@ -363,7 +363,7 @@ function render(){
   }
   const items = semuaMenu.map((m,i)=>({m,i})).filter(x=>x.m.kategori===katAktif);
   el.innerHTML = `
-    <button class="kembali" onclick="katAktif=null;subTerbuka=null;editSub=null;editMenu=null;render()">← Semua Kategori</button>
+    <button class="kembali" onclick="katAktif=null;subTerbuka=null;editSub=null;editMenu=null;formSubTerbuka=null;render()">← Semua Kategori</button>
     ${items.map(({m,i})=>{
       const aktif = isAktif(m);
       const subs = varianMenu(m);
@@ -424,6 +424,7 @@ function panelSub(m,i,subs){
         <button class="hapus" onclick="hapusVarian(${vi})">Hapus</button>
       </div>`;
     }).join("") || '<p class="petunjuk">Belum ada sub. Menu ini tampil sebagai tombol + di web pelanggan.</p>'}
+    ${formSubTerbuka === i ? `
     <div class="form-sub">
       <p class="petunjuk">Tambah sub per grup, pelanggan memilih satu dari tiap grup. Contoh Mie Instan: <b>Jenis</b> Goreng/Rebus harga 0, <b>Merek</b> Indomie/Sedap harga 0, <b>Varian</b> Telor 13000 / Tanpa Telor 8000, <b>Ukuran</b> Biasa 0 / Jumbo 8000. Minuman: harga dari grup <b>Suhu</b> atau <b>Ukuran</b>, grup <b>Jenis</b> harga 0. Pilihan gratis isi harga 0.</p>
       <div class="baris">
@@ -438,13 +439,22 @@ function panelSub(m,i,subs){
         <div><label>Pilihan</label><input id="subPilihan${i}" placeholder="Contoh: Ice"></div>
         <div><label>Harga</label><input id="subHarga${i}" type="number" placeholder="0 kalau gratis"></div>
       </div>
-      <button class="btn" onclick="tambahVarian(${i})">+ Tambah Sub</button>
-    </div>
+      <button class="btn" onclick="tambahVarian(${i})">Simpan</button>
+      <button class="hapus" onclick="formSubTerbuka=null;render()" style="width:100%;margin-top:6px">Batal</button>
+    </div>` : `
+    <button class="btn" style="margin-top:10px" onclick="bukaFormSub(${i})">+ Sub</button>`}
   </div>`;
+}
+function bukaFormSub(i){
+  formSubTerbuka = i;
+  render();
+  const el = document.getElementById("subPilihan"+i);
+  if(el) el.focus();
 }
 function toggleSub(i){
   subTerbuka = subTerbuka === i ? null : i;
   editSub = null;
+  formSubTerbuka = null;
   render();
 }
 function toggleEditMenu(i){
@@ -500,6 +510,7 @@ async function hapusMenu(i){
     {ikon:"🗑️", judul:"Hapus Menu", oke:"Hapus", bahaya:true})){
     subTerbuka = null;
     editMenu = null;
+    formSubTerbuka = null;
     kirim({action:"hapusMenu",kategori:m.kategori,nama:m.nama});
   }
 }
@@ -509,6 +520,7 @@ function tambahVarian(i){
   const pilihan = document.getElementById("subPilihan"+i).value.trim();
   const harga = document.getElementById("subHarga"+i).value;
   if(!pilihan) return info("Isi nama pilihan dulu, contoh Ice");
+  formSubTerbuka = null;
   kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,
     harga: harga === "" ? 0 : harga});
 }
