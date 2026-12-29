@@ -7,35 +7,37 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b;font-size:14px}
-button{font-family:inherit;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(170deg,#fbfaf5 0%,#f4f7ee 60%,#fbf6e9 100%);min-height:100vh;margin:0;color:#24382b;font-size:14px}
+button{font-family:inherit;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease}
 button:active{transform:scale(.94)}button:disabled{opacity:.4;cursor:not-allowed}button:disabled:active{transform:none}
-.wrap{max-width:560px;margin:auto;padding:18px 14px 40px}
-h1{font-family:'Fraunces',serif;font-size:24px;margin:6px 0 2px}
-.sub{color:#8a9682;font-size:12px;margin-bottom:14px}
-input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
-.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-size:14px}
-.btn-admin{display:inline-block;background:#eef2e6;color:#24382b;font-weight:700;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:13px;transition:transform .15s}
+.wrap{max-width:560px;margin:auto;padding:20px 15px 42px}
+h1{font-family:'Fraunces',serif;font-size:25px;margin:8px 0 2px;color:#24382b}
+.sub{color:#8a9682;font-size:12px;margin-bottom:15px}
+input{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
+.btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:14px;box-shadow:0 7px 16px rgba(36,56,43,.2)}
+.btn-admin{display:inline-block;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);transition:transform .15s}
 .btn-admin:hover{transform:scale(1.04)}
-#btnManual{margin-bottom:14px;background:#5f7355}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
-.tabs button{flex:1;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;font-size:13px}
-.tabs button.aktif{background:#24382b;color:#fff}
+.btn-admin:active{transform:scale(.94)}
+#btnManual{margin-bottom:14px;background:linear-gradient(140deg,#5f7355,#3d5c46)}
+.tabs{display:flex;gap:8px;margin-bottom:14px;padding:5px;background:#eef2e6;border:1px solid #e3e9d8;border-radius:16px}
+.tabs button{flex:1;padding:12px;border:0;border-radius:12px;background:transparent;color:#5f7355;font-size:13px}
+.tabs button.aktif{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 5px 12px rgba(36,56,43,.22)}
 #filterTanggal{display:none;gap:8px;margin-bottom:12px}#filterTanggal input{margin:0;flex:1}
-#omzet{display:none;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
-.kotak{background:#fff;border:1px solid #eef0e6;border-radius:14px;padding:12px 14px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
+#omzet{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.kotak{background:#fffef9;border:1px solid #e9eee0;border-radius:16px;padding:13px 15px;box-shadow:0 5px 14px rgba(36,56,43,.06)}
 .kotak small{display:block;color:#9aa593;font-size:11px;font-weight:700;margin-bottom:3px}.kotak b{font-size:17px}
-.kotak.utama{background:#24382b;color:#fff}.kotak.utama small{color:#b7c2a8}
+.kotak.utama{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 8px 18px rgba(36,56,43,.22)}.kotak.utama small{color:#b7c2a8}
 .kotak.diskon{background:#fdecec;grid-column:1/-1}.kotak.diskon small,.kotak.diskon b{color:#c0392b}
-.barisDiskonOrder{display:flex;justify-content:space-between;gap:10px;background:#fdecec;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:700;color:#c0392b;margin-top:8px}
-.order{background:#fff;border:1px solid #eef0e6;border-left:5px solid #f0b429;border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 2px 6px rgba(36,56,43,.06)}
+.barisDiskonOrder{display:flex;justify-content:space-between;gap:10px;background:#fdecec;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;color:#c0392b;margin-top:8px}
+.order{background:#fffef9;border:1px solid #e9eee0;border-left:5px solid #f0b429;border-radius:18px;padding:15px 17px;margin-bottom:12px;box-shadow:0 5px 15px rgba(36,56,43,.06)}
 .order.selesai{border-left-color:#5f7355}.order.ditolak{border-left-color:#c0392b;opacity:.7}
 .order.verifikasi{border-left-color:#e67e22;background:#fffaf2}
 .atas{display:flex;justify-content:flex-end}.waktu{color:#9aa593;font-size:12px}
-.nama{color:#5f7355;font-weight:700;font-size:17px;margin:2px 0 8px}
+.nama{color:#3d5c46;font-weight:700;font-size:17px;margin:2px 0 8px}
 .isi{line-height:1.55}.isi .barisItem{display:flex;justify-content:space-between;gap:10px}
 .isi .rincian{color:#5f7355;font-weight:700;white-space:nowrap}
-.catatanItem,.catatan{background:#fdf6e3;border-radius:9px;padding:6px 10px;font-size:12px;margin:3px 0 7px}
+.catatanItem,.catatan{background:#fdf6e3;border-radius:10px;padding:6px 10px;font-size:12px;margin:3px 0 7px}
 .catatanItem{font-weight:700;color:#92600a}.catatan{padding:7px 10px;margin-top:8px}
 .bawah{display:flex;justify-content:space-between;align-items:center;margin-top:11px;flex-wrap:wrap;gap:6px}
 .total{font-weight:700;font-size:15px}
@@ -44,95 +46,118 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 .ditolak .status,.belum{background:#fdecec;color:#c0392b}
 .sudah{background:#e6f4ea;color:#1e7d32}.menunggu{background:#fdebd0;color:#b45f06}
 .aksi{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
-.aksi button{flex:1;min-width:76px;padding:10px 6px;border:0;border-radius:11px;font-size:12px}
-.btn-selesai{background:#24382b;color:#fff}.btn-bayar{background:#e6f4ea;color:#1e7d32}
+.aksi button{flex:1;min-width:76px;padding:10px 6px;border:0;border-radius:12px;font-size:12px}
+.btn-selesai{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 5px 12px rgba(36,56,43,.2)}.btn-bayar{background:#e6f4ea;color:#1e7d32}
 .btn-belum{background:#fdf0d5;color:#92600a}.btn-verif{background:#e67e22;color:#fff}
 .btn-tolak{background:#fdecec;color:#c0392b}.btn-hapus{background:#f0f0f0;color:#777}
-.btn-cetak{background:#e8f1fa;color:#2563a8}.btn-batal-selesai{background:#c0392b;color:#fff}
+.btn-cetak{background:#eef2e6;color:#3d5c46}.btn-batal-selesai{background:#c0392b;color:#fff}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
 @keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1)}}
 .modalTengah,.modalBawah{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);justify-content:center}
 .modalTengah{z-index:99;align-items:center;padding:20px}.modalBawah{align-items:flex-end}
 #popupSentuh{position:fixed;inset:0;background:rgba(20,30,22,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-.kotakSentuh{background:#fff;border-radius:20px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s}
+.kotakSentuh{background:#fffef9;border-radius:22px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s}
 .kotakSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
 .kotakSentuh b{display:block;font-size:16px;margin-bottom:5px}
 .kotakSentuh p{margin:0;color:#8a9682;font-size:12px;line-height:1.55}
 #modalPw,#modalTanya{backdrop-filter:blur(3px)}#modalTanya{z-index:200}
-.kotakPw,.kotakTanya{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s}
+.kotakPw,.kotakTanya{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s}
 .ikonPw,.ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px}
-.ikonPw{background:#eef2e6}.ikonTanya{background:#fdf0d5}
+.ikonPw,.ikonTanya{background:#eef2e6}
 .kotakPw h3,.kotakTanya h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
 .kotakPw p,.kotakTanya p{margin:0 0 14px;color:#8a9682;font-size:12px;line-height:1.55}
 .kotakTanya p{margin-bottom:18px;font-size:13px}
 #pwInput{text-align:center;font-size:22px;letter-spacing:8px;padding:13px 12px 13px 20px;border:1.5px solid #dfe5d4;border-radius:14px;background:#fbfaf5;margin:0 0 14px;outline:none}
-#pwInput:focus{border-color:#5f7355;background:#fff}
+#pwInput:focus{border-color:#5f7355;background:#fff;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
 .tombolPw,.tombolTanya,.tombolBayar{display:flex;gap:8px}.tombolBayar{margin-top:14px}
 .tombolPw button,.tombolTanya button,.tombolBayar button{flex:1;padding:13px;border:0;border-radius:12px;font-size:14px}
 #pwBatal,#tanyaBatal,#bayarBatal{background:#eef2e6;color:#5f7355}
-#pwOke,#tanyaOke.aman{background:#24382b;color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
+#pwOke,#tanyaOke.aman{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 #tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
-.kotakBayar{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:340px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.kotakBayar{background:#fffef9;border-radius:20px;padding:21px;width:100%;max-width:340px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .kotakBayar h3{margin:0 0 14px;font-size:17px}
 .barisBayar{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed #e3e9d8}
 .barisBayar small{color:#8a9682;font-weight:700}.barisBayar b{font-size:17px}
 #bayarKembali{color:#1e7d32}#bayarKembali.kurang{color:#c0392b}
 .uangCepat{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
-.uangCepat button{flex:1;min-width:62px;padding:9px 4px;border:1px solid #dfe5d4;border-radius:10px;background:#fbfaf5;font-size:12px}
-#bayarSimpan{background:#24382b;color:#fff}
+.uangCepat button{flex:1;min-width:62px;padding:9px 4px;border:1.5px solid #dfe5d4;border-radius:11px;background:#fff;font-size:12px;color:#3d5c46}
+#bayarSimpan{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff}
 #modalManual{z-index:98}
-.kotakManual{background:#fbfaf5;width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:0 16px 110px;animation:popPw .22s}
+.kotakManual{background:#fbfaf5;width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:0 16px 112px;animation:popPw .22s;box-shadow:0 -10px 34px rgba(20,30,22,.22)}
 .kotakManual h3,.kotakKeranjangManual h3{margin:0 0 4px;font-size:19px;font-family:'Fraunces',serif}
 .kotakManual .petunjuk,.kotakKeranjangManual .kecil{color:#8a9682;font-size:12px;margin:0 0 14px}
 .kepalaManual{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:0;background:#fbfaf5;z-index:5;margin:0 -16px;padding:18px 16px 10px}
-#manualBatalAtas{flex:none;padding:9px 16px;border:0;border-radius:999px;background:#eef2e6;color:#5f7355;font-size:13px}
+#manualBatalAtas{flex:none;padding:9px 16px;border:1.5px solid #dfe5d4;border-radius:999px;background:#fff;color:#5f7355;font-size:13px}
 .labelManual{font-size:12px;font-weight:700;color:#5f7355}
 .chipKat{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px}
 .chipKat button,.chipVar button,.chipDiskon button{border:1.5px solid #dfe5d4;border-radius:999px;color:#5f7355;font-size:12px}
 .chipKat button{flex:none;padding:9px 14px;background:#fff}
-.chipKat button.aktif{background:#24382b;color:#fff;border-color:#24382b}
-.menuManual{background:#fff;border:1px solid #eef0e6;border-radius:14px;padding:12px 14px;margin-bottom:9px}
+.chipKat button.aktif{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;border-color:#24382b}
+.menuManual{background:#fffef9;border:1px solid #e9eee0;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(36,56,43,.05)}
 .menuManual .kepala{display:flex;align-items:center;gap:10px}
-.menuManual .ikon{font-size:20px;background:#f2f5ec;width:38px;height:38px;min-width:38px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.menuManual .ikon{font-size:20px;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;width:40px;height:40px;min-width:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .menuManual .info{flex:1;min-width:0}.menuManual small{color:#9aa593}
 .chipVar{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.chipVar button{padding:7px 12px;background:#fbfaf5}
+.chipVar button{padding:7px 12px;background:#fff}
 .chipVar button.aktif{background:#5f7355;color:#fff;border-color:#5f7355}
 .qtyManual,.qtyKeranjang{display:flex;align-items:center;gap:8px}
-.qtyManual button,.qtyKeranjang button{border:0;border-radius:50%;background:#eef2e6;color:#24382b;font-size:17px;line-height:1}
-.qtyManual button{width:34px;height:34px}.qtyManual button.tambah{background:#24382b;color:#fff}
+.qtyManual button,.qtyKeranjang button{border:1px solid #dfe5d4;border-radius:50%;background:#eef2e6;color:#24382b;font-size:17px;line-height:1}
+.qtyManual button{width:34px;height:34px}.qtyManual button.tambah{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;border:0;box-shadow:0 4px 10px rgba(36,56,43,.22)}
 .qtyManual b{min-width:18px;text-align:center}
-#barManual{display:none;position:fixed;left:14px;right:14px;bottom:16px;max-width:532px;margin:auto;background:#24382b;color:#fff;border-radius:16px;padding:15px 18px;cursor:pointer;box-shadow:0 10px 24px rgba(36,56,43,.3);z-index:101;transition:transform .15s}
+#barManual{display:none;position:fixed;left:14px;right:14px;bottom:16px;max-width:532px;margin:auto;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;border-radius:18px;padding:16px 19px;cursor:pointer;box-shadow:0 12px 26px rgba(36,56,43,.32);z-index:101;transition:transform .15s}
 #barManual:active{transform:scale(.97)}
 #barManual .dalam{display:flex;justify-content:space-between;align-items:center;font-weight:700}
-#popupKeranjang{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#24382b;color:#fff;font-weight:700;font-size:13px;padding:12px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(36,56,43,.3);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:104;white-space:nowrap;max-width:92vw}
+#popupKeranjang{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-weight:700;font-size:13px;padding:12px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(36,56,43,.3);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:104;white-space:nowrap;max-width:92vw}
 #popupKeranjang.tampil{opacity:1;transform:translate(-50%,0)}
 #modalKeranjangManual{z-index:102}
-.kotakKeranjangManual{background:#fff;border-radius:20px 20px 0 0;padding:20px 18px 26px;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;animation:popPw .22s}
+.kotakKeranjangManual{background:#fbfaf5;border-radius:24px 24px 0 0;padding:21px 19px 27px;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;animation:popPw .22s;box-shadow:0 -10px 34px rgba(20,30,22,.22)}
 .barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
 .barisKeranjang .info{flex:1;min-width:0}.barisKeranjang small{color:#9aa593}
-.btnCatatan{border:0;background:#dbeafe;color:#2563a8;font-size:12px;padding:5px 12px;margin:2px 0 8px;border-radius:999px}
+.btnCatatan{border:0;background:#eef2e6;color:#3d5c46;font-size:12px;padding:5px 12px;margin:2px 0 8px;border-radius:999px}
 .barisCatatan{display:flex;align-items:center;gap:7px;margin:0 0 6px}
-.catatanKeranjang{flex:1;margin:0;padding:6px 10px;font-size:12px;background:#fbfaf5;border-radius:9px}
+.catatanKeranjang{flex:1;margin:0;padding:7px 11px;font-size:12px;background:#fff;border-radius:10px}
 .btnXCatatan{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#fdecec;color:#c0392b;font-size:13px;line-height:1}
 .qtyKeranjang{gap:9px}.qtyKeranjang button{width:30px;height:30px}
-.btn-kembali-keranjang{width:100%;padding:12px;border:0;border-radius:12px;background:#eef2e6;color:#5f7355;margin-top:8px}
+.btn-kembali-keranjang{width:100%;padding:12px;border:1.5px solid #dfe5d4;border-radius:13px;background:#eef2e6;color:#5f7355;margin-top:8px}
 .diskonManual{margin-top:14px}
 .chipDiskon{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 8px}
 .chipDiskon button{flex:1;min-width:56px;padding:10px 4px;background:#fff}
 .chipDiskon button.aktif{background:#c0392b;color:#fff;border-color:#c0392b}
-.rincianDiskon{display:none;background:#fdecec;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:13px}
+.rincianDiskon{display:none;background:#fdecec;border-radius:13px;padding:10px 14px;margin-top:10px;font-size:13px}
 .rincianDiskon .baris{display:flex;justify-content:space-between;padding:3px 0}
 .rincianDiskon .potongan{color:#c0392b;font-weight:700}
 .metodeManual{display:flex;gap:8px;margin:6px 0 4px}
-.metodeManual button{flex:1;padding:14px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fff;font-size:14px}
+.metodeManual button{flex:1;padding:14px;border:1.5px solid #dfe5d4;border-radius:13px;background:#fff;font-size:14px;color:#3d5c46}
 .totalManual{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;font-size:16px}
 .totalManual b{font-size:19px}
 #modalQrisManual{z-index:103}
-.kotakQrisManual{background:#fff;border-radius:20px;padding:22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+.kotakQrisManual{background:#fffef9;border-radius:22px;padding:22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.25)}
 .kotakQrisManual h3{margin:0 0 4px;font-size:18px}.kotakQrisManual p{margin:0 0 12px;color:#8a9682;font-size:12px}
 .qrisNominal{font-size:34px;font-weight:700;line-height:1.15}.qrisNota{color:#8a9682;font-size:12px;margin:2px 0 12px}
 #qrManual{display:flex;justify-content:center;margin:8px 0}#qrManual img,#qrManual canvas{border-radius:8px}
+@media(min-width:900px){
+.wrap{max-width:1080px;padding:38px 30px 56px}
+h1{font-size:34px}
+.sub{font-size:13px}
+#btnManual{width:auto;padding:14px 26px}
+.tabs{max-width:560px}
+#filterTanggal{max-width:340px}
+#omzet{grid-template-columns:repeat(4,1fr);gap:13px}
+.kotak{border-radius:18px;padding:16px 18px}
+.kotak.diskon{grid-column:span 2}
+#daftar{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+#daftar .kosong{grid-column:1/-1}
+.order{margin-bottom:0;border-radius:20px;padding:18px 20px;transition:transform .15s ease,box-shadow .15s ease}
+.order:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(36,56,43,.11)}
+.aksi button:hover{transform:scale(1.03)}
+.modalBawah{align-items:center;padding:24px}
+.kotakManual{max-width:860px;max-height:92dvh;border-radius:24px;padding:0 24px 112px;box-shadow:0 22px 48px rgba(20,30,22,.3)}
+.kepalaManual{margin:0 -24px;padding:22px 24px 12px}
+#daftarMenuManual{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:start}
+.menuManual{margin-bottom:0}
+.kotakKeranjangManual{max-width:640px;border-radius:24px;padding:25px 24px 28px;box-shadow:0 22px 48px rgba(20,30,22,.3)}
+#barManual{max-width:760px;bottom:24px;padding:18px 23px;border-radius:20px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -185,7 +210,7 @@ input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;bo
 <div class="rincianDiskon" id="rincianDiskon"></div>
 </div>
 <div class="totalManual"><span>Total</span><b id="totalManual">Rp0</b></div>
-<div class="tombolBayar"><button id="manualSimpan" onclick="simpanManual()" style="background:#24382b;color:#fff">Simpan Pesanan</button></div>
+<div class="tombolBayar"><button id="manualSimpan" onclick="simpanManual()" style="background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff">Simpan Pesanan</button></div>
 <button class="btn-kembali-keranjang" onclick="tutupKeranjangManual()">Kembali</button>
 </div></div>
 
