@@ -40,6 +40,17 @@ h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px;color:#24382b}
 .kotakSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
 .kotakSentuh b{display:block;font-size:16px;margin-bottom:5px}
 .kotakSentuh p{margin:0;color:#8a9682;font-size:12px;line-height:1.55}
+#popupQris{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:90;align-items:center;justify-content:center;padding:20px}
+.kotakQris{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:360px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
+.kotakQris h3{margin:0 0 4px;font-size:19px;font-family:'Fraunces',serif}
+.kotakQris p{margin:0 0 12px;color:#8a9682;font-size:12px;line-height:1.55}
+.qrisNominal{font-size:36px;font-weight:700;line-height:1.15}
+.qrisInfo{color:#8a9682;font-size:12px;margin:2px 0 12px}
+#qrIndex{width:300px;max-width:100%;margin:8px auto;background:#fff;padding:12px;border-radius:16px;border:1px solid #e9eee0;box-shadow:0 6px 16px rgba(36,56,43,.08)}
+#qrIndex img,#qrIndex canvas{width:100%!important;height:auto!important;display:block}
+.qrisNama{text-align:center;font-weight:700;margin-top:10px}
+.qrisKecil{text-align:center;color:#8a9682;font-size:11px;margin-top:2px}
+.ikonTerima{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:#e6f4ea;display:flex;align-items:center;justify-content:center;font-size:34px}
 @media(min-width:900px){
 .wrap{max-width:1080px;padding:38px 30px 60px}
 .wrap>div img{width:215px!important}
@@ -67,6 +78,10 @@ h1{font-size:36px}
 <p>Sentuh layar untuk layar penuh dan layar tetap menyala</p>
 </div></div>
 
+<div id="popupQris">
+  <div class="kotakQris" id="kotakQrisIsi"></div>
+</div>
+
 <div class="wrap">
   <a id="btnAdmin" class="kembali" href="admin.html" style="display:none">← Admin</a>
   <div style="text-align:center;margin:10px 0 18px">
@@ -77,13 +92,16 @@ h1{font-size:36px}
   <div id="daftar">Memuat menu...</div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
+const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303801185002090380118500303UMI51440014ID.CO.QRIS.WWW0215ID10266639061900303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563049F55";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 const el = id => document.getElementById(id);
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
 let katAktif = null;
 let sudahSentuh = false;
+let notaQrisTampil = null, timerTerima = null;
 
 if(new URLSearchParams(location.search).get("dari") === "admin")
   el("btnAdmin").style.display = "inline-block";
@@ -105,6 +123,68 @@ document.addEventListener("pointerdown", () => {
 document.addEventListener("visibilitychange", () => {
   if(document.visibilityState === "visible" && sudahSentuh) jagaLayar();
 });
+
+function crc16(teks){
+  let crc = 0xFFFF;
+  for(let i = 0; i < teks.length; i++){
+    crc ^= teks.charCodeAt(i) << 8;
+    for(let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc &= 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function qrisDinamis(total){
+  const nominal = String(Math.round(Number(total) || 0));
+  let kode = QRIS_STATIS.replace("010211", "010212").slice(0, -8);
+  const posisi = kode.indexOf("5802ID");
+  kode = kode.slice(0, posisi) + "54" + String(nominal.length).padStart(2, "0") + nominal + kode.slice(posisi) + "6304";
+  return kode + crc16(kode);
+}
+const isQris = p => String(p.metode).toUpperCase().includes("QRIS");
+
+function tampilQris(p){
+  if(notaQrisTampil === p.nota) return;
+  notaQrisTampil = p.nota;
+  clearTimeout(timerTerima);
+  el("kotakQrisIsi").innerHTML = `
+    <h3>📱 Scan QRIS</h3>
+    <p>Silakan scan untuk membayar, nominal sudah terisi</p>
+    <div class="qrisNominal">${Number(p.total).toLocaleString("id-ID")}</div>
+    <div class="qrisInfo">${p.nama} · ${p.nota}</div>
+    <div id="qrIndex"></div>
+    <div class="qrisNama">Halaman Kakek, Makanan</div>
+    <div class="qrisKecil">NMID: ID1026663906190</div>`;
+  new QRCode(el("qrIndex"), {text:qrisDinamis(p.total), width:300, height:300, correctLevel:QRCode.CorrectLevel.M});
+  el("popupQris").style.display = "flex";
+}
+function tampilTerima(){
+  notaQrisTampil = null;
+  el("kotakQrisIsi").innerHTML = `
+    <div class="ikonTerima">✅</div>
+    <h3>Pembayaran Diterima</h3>
+    <p>Terima kasih, pesananmu segera kami proses</p>`;
+  el("popupQris").style.display = "flex";
+  clearTimeout(timerTerima);
+  timerTerima = setTimeout(() => el("popupQris").style.display = "none", 4000);
+}
+function sembunyiQris(){
+  notaQrisTampil = null;
+  el("popupQris").style.display = "none";
+}
+async function cekQris(){
+  try{
+    const data = await (await fetch(API + "?action=pesanan")).json();
+    const daftar = data.pesanan || [];
+    if(notaQrisTampil){
+      const p = daftar.find(x => x.nota === notaQrisTampil);
+      if(p && p.bayar === "Sudah Bayar") return tampilTerima();
+      if(!p || p.status !== "Baru" || !isQris(p)) sembunyiQris();
+    }
+    const menunggu = daftar.filter(p =>
+      p.status === "Baru" && isQris(p) && p.bayar === "Belum Bayar");
+    if(menunggu.length) tampilQris(menunggu[menunggu.length - 1]);
+  }catch(e){}
+}
 
 const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 const isBestSeller = m => menuBestSeller.some(b =>
@@ -153,6 +233,8 @@ function render(){
     }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
 }
 muat();
+cekQris();
+setInterval(cekQris, 3000);
 </script>
 </body>
 </html>
