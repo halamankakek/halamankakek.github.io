@@ -57,6 +57,15 @@ td{padding:7px 6px;border-bottom:1px solid #f0f2e8}
 th:last-child,td:last-child{text-align:right}
 .kosong{text-align:center;color:#8a9682;padding:26px 0}
 #judulCetak{display:none}
+.kepalaGrafik{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.kepalaGrafik h2{margin:0}
+.pilihGrafik{display:flex;gap:7px}
+.pilihGrafik button{border:0;border-radius:999px;padding:8px 14px;background:#eef2e6;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+.pilihGrafik button:active{transform:scale(.94)}
+.pilihGrafik button.aktif{background:#24382b;color:#fff}
+#grafik{margin-top:8px}
+#grafik svg{width:100%;height:auto;display:block}
+.infoGrafik{color:#8a9682;font-size:12px;margin-top:4px}
 #modalPw{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;align-items:center;justify-content:center;padding:20px}
 .kotakPw{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
 @keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
@@ -81,6 +90,52 @@ th:last-child,td:last-child{text-align:right}
 #tanyaBatal{background:#eef2e6;color:#5f7355}
 #tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
 #tanyaOke.aman{background:#24382b;box-shadow:0 6px 14px rgba(36,56,43,.25)}
+@media(min-width:900px){
+body{background:linear-gradient(160deg,#fbfaf5 0%,#f3f6ec 55%,#fdf6e3 100%);min-height:100vh}
+.wrap{max-width:1180px;padding:30px 28px 56px}
+h1{font-size:34px}
+.sub{font-size:13px;margin-bottom:20px}
+.btn-admin{padding:9px 16px;box-shadow:0 2px 8px rgba(36,56,43,.08)}
+.filter{gap:12px;margin-bottom:14px}
+.filter input{padding:13px 14px;border-radius:13px;box-shadow:0 2px 8px rgba(36,56,43,.05)}
+.filter input:focus{outline:2px solid #b7c2a8;border-color:#5f7355}
+.cepat{gap:10px;margin-bottom:20px}
+.cepat button{padding:13px;border-radius:14px;font-size:14px;box-shadow:0 2px 8px rgba(36,56,43,.06)}
+.cepat button:nth-child(1){background:#e6f4ea;color:#1e7d32}
+.cepat button:nth-child(2){background:#dbeafe;color:#2563a8}
+.cepat button:nth-child(3){background:#f3e8fd;color:#7c3aed}
+.cepat button.aktif{background:#24382b;color:#fff;box-shadow:0 8px 18px rgba(36,56,43,.28)}
+.ringkasan{grid-template-columns:repeat(5,1fr);gap:13px;margin-bottom:20px}
+.kotak{border-radius:18px;padding:17px 18px;border-top:5px solid #dfe5d4;box-shadow:0 6px 18px rgba(36,56,43,.08);transition:transform .15s ease,box-shadow .15s ease}
+.kotak:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(36,56,43,.13)}
+.kotak b{font-size:20px}
+.kotak.utama{background:linear-gradient(140deg,#24382b,#3d5c46);border-top-color:#f0b429}
+.kotak:nth-child(2){background:#e6f7f4;border-top-color:#14b8a6}
+.kotak:nth-child(2) small{color:#0f766e}
+.kotak:nth-child(3){background:#fdf3d7;border-top-color:#f0b429}
+.kotak:nth-child(3) small{color:#92600a}
+.kotak:nth-child(4){background:#dbeafe;border-top-color:#3b82f6}
+.kotak:nth-child(4) small{color:#2563a8}
+.kotak:nth-child(5){background:#f3e8fd;border-top-color:#a855f7}
+.kotak:nth-child(5) small{color:#7c3aed}
+.kotak.diskon{border-top-color:#e05252}
+.kotak:nth-child(7){background:#fde8d7;border-top-color:#e67e22}
+.kotak:nth-child(7) small{color:#b45f06}
+.kotak.piutang{border-top-color:#f0b429}
+.kartu{border-radius:20px;padding:22px;box-shadow:0 8px 22px rgba(36,56,43,.08);margin-bottom:18px}
+.kartu h2{font-size:17px;margin-bottom:14px}
+table{font-size:13.5px}
+th{background:#f2f5ec;color:#5f7355;padding:10px 8px;border-bottom:2px solid #dfe5d4;position:sticky;top:0}
+td{padding:9px 8px}
+tbody tr:nth-child(even) td{background:#fbfaf5}
+tr:hover td{background:#eef6e9}
+.pilihGrafik button{padding:9px 18px;font-size:13px}
+.pilihGrafik button:nth-child(1){background:#e6f4ea;color:#1e7d32}
+.pilihGrafik button:nth-child(2){background:#dbeafe;color:#2563a8}
+.pilihGrafik button.aktif{background:#24382b;color:#fff}
+#btnCetak{padding:15px;border-radius:14px;font-size:15px;box-shadow:0 8px 18px rgba(36,56,43,.22)}
+.kolom{gap:18px}
+}
 @page{
   size:A4 portrait;
   margin:1cm;
@@ -133,6 +188,17 @@ th:last-child,td:last-child{text-align:right}
     <button id="cepatSemua" onclick="cepat('semua')">Semua</button>
   </div>
   <div class="ringkasan" id="ringkasan"></div>
+  <div class="kartu no-print" style="margin-bottom:14px">
+    <div class="kepalaGrafik">
+      <h2>📈 Grafik Penjualan</h2>
+      <div class="pilihGrafik">
+        <button id="grafik7" class="aktif" onclick="gantiGrafik(7)">1 Minggu</button>
+        <button id="grafik30" onclick="gantiGrafik(30)">1 Bulan</button>
+      </div>
+    </div>
+    <div id="grafik"></div>
+    <div class="infoGrafik" id="infoGrafik"></div>
+  </div>
   <div class="kartu" style="margin-bottom:14px">
     <h2>🧾 Rincian Transaksi</h2>
     <div id="rincian"></div>
@@ -211,6 +277,7 @@ const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let dataTerakhir = [];
 let pengeluaranTerakhir = [];
 let barisEditPengeluaran = null;
+let grafikHari = 7;
 
 function tanya(teks, opsi){
   opsi = opsi || {};
@@ -409,6 +476,63 @@ function diskonDari(p){
     subtotal: Number(m[3].replace(/\./g, ""))
   };
 }
+function gantiGrafik(hari){
+  grafikHari = hari;
+  document.getElementById("grafik7").classList.toggle("aktif", hari === 7);
+  document.getElementById("grafik30").classList.toggle("aktif", hari === 30);
+  renderGrafik();
+}
+function renderGrafik(){
+  const perTanggal = {};
+  dataTerakhir.forEach(p => {
+    if(p.status !== "Selesai" || p.bayar !== "Sudah Bayar") return;
+    const tgl = tanggalDari(p);
+    perTanggal[tgl] = (perTanggal[tgl] || 0) + Number(p.total || 0);
+  });
+  const titik = [];
+  const kini = new Date();
+  for(let i = grafikHari - 1; i >= 0; i--){
+    const d = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate() - i);
+    const tgl = tglStr(d);
+    titik.push({tgl:tgl, tanggal:d, total:perTanggal[tgl] || 0});
+  }
+  const maks = Math.max(...titik.map(t => t.total), 1);
+  const totalGrafik = titik.reduce((t,x) => t + x.total, 0);
+  const W = 720, H = 260, kiri = 64, kanan = 16, atas = 26, bawah = 38;
+  const lebar = W - kiri - kanan, tinggi = H - atas - bawah;
+  const xDari = i => kiri + (titik.length === 1 ? lebar / 2 : i * lebar / (titik.length - 1));
+  const yDari = nilai => atas + tinggi - nilai / maks * tinggi;
+  const garis = titik.map((t,i) => xDari(i).toFixed(1) + "," + yDari(t.total).toFixed(1)).join(" ");
+  const area = kiri + "," + (atas + tinggi) + " " + garis + " " + (kiri + lebar) + "," + (atas + tinggi);
+  const langkahLabel = grafikHari === 7 ? 1 : 5;
+  document.getElementById("grafik").innerHTML = `
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik penjualan">
+    <defs>
+      <linearGradient id="gradGrafik" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5f7355" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#5f7355" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    ${[0, 0.5, 1].map(f => `
+      <line x1="${kiri}" y1="${yDari(maks * f)}" x2="${kiri + lebar}" y2="${yDari(maks * f)}" stroke="#e3e9d8" stroke-width="1"/>
+      <text x="${kiri - 8}" y="${yDari(maks * f) + 4}" text-anchor="end" font-size="11" fill="#9aa593">${rp(Math.round(maks * f))}</text>`).join("")}
+    <polygon points="${area}" fill="url(#gradGrafik)"/>
+    <polyline points="${garis}" fill="none" stroke="#3d5c46" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${titik.map((t,i) => `
+      <circle cx="${xDari(i)}" cy="${yDari(t.total)}" r="${grafikHari === 7 ? 5 : 3.5}"
+        fill="${t.total === maks && maks > 1 ? "#e67e22" : "#fff"}" stroke="#3d5c46" stroke-width="2.5"
+        style="cursor:pointer" onclick="info('${labelTanggal(t.tgl)}: ${rp(t.total)}')">
+        <title>${labelTanggal(t.tgl)}: ${rp(t.total)}</title>
+      </circle>
+      ${i % langkahLabel === 0 || i === titik.length - 1 ? `
+      <text x="${xDari(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#8a9682">${grafikHari === 7
+        ? t.tanggal.toLocaleDateString("id-ID",{weekday:"short"}) + " " + t.tanggal.getDate()
+        : t.tanggal.getDate() + "/" + (t.tanggal.getMonth() + 1)}</text>` : ""}`).join("")}
+  </svg>`;
+  document.getElementById("infoGrafik").textContent =
+    (grafikHari === 7 ? "7 hari terakhir" : "30 hari terakhir") +
+    " · Total " + rp(totalGrafik) + " · Sentuh titik untuk melihat nominal per hari";
+}
 function render(){
   const dari = document.getElementById("dari").value;
   const sampai = document.getElementById("sampai").value;
@@ -463,6 +587,7 @@ function render(){
     <div class="kotak"><small>TOTAL PENGELUARAN</small><b>${rp(totalKeluarBiasa)}</b></div>
     <div class="kotak utama"><small>LABA BERSIH</small><b>${rp(laba)}</b></div>
     <div class="kotak piutang"><small>PIUTANG</small><b>${rp(piutang)}</b></div>`;
+  renderGrafik();
   const menu = {};
   lunas.forEach(p => {
     p.pesanan.split(", ").forEach(s => {
