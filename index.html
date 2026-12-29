@@ -101,7 +101,7 @@ const el = id => document.getElementById(id);
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
 let katAktif = null;
 let sudahSentuh = false;
-let notaQrisTampil = null, timerTerima = null;
+let notaQrisTampil = null, totalQrisTampil = null, timerTerima = null;
 
 if(new URLSearchParams(location.search).get("dari") === "admin")
   el("btnAdmin").style.display = "inline-block";
@@ -143,8 +143,11 @@ function qrisDinamis(total){
 const isQris = p => String(p.metode).toUpperCase().includes("QRIS");
 
 function tampilQris(p){
-  if(notaQrisTampil === p.nota) return;
+  // Gambar ulang kalau nota berganti ATAU total berubah,
+  // misalnya setelah Tambah Pesanan di kasir
+  if(notaQrisTampil === p.nota && totalQrisTampil === Number(p.total)) return;
   notaQrisTampil = p.nota;
+  totalQrisTampil = Number(p.total);
   clearTimeout(timerTerima);
   el("kotakQrisIsi").innerHTML = `
     <h3>📱 Scan QRIS</h3>
@@ -159,6 +162,7 @@ function tampilQris(p){
 }
 function tampilTerima(){
   notaQrisTampil = null;
+  totalQrisTampil = null;
   el("kotakQrisIsi").innerHTML = `
     <div class="ikonTerima">✅</div>
     <h3>Pembayaran Diterima</h3>
@@ -169,6 +173,7 @@ function tampilTerima(){
 }
 function sembunyiQris(){
   notaQrisTampil = null;
+  totalQrisTampil = null;
   el("popupQris").style.display = "none";
 }
 async function cekQris(){
