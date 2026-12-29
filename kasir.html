@@ -260,6 +260,7 @@ el("tanyaJudul").textContent=opsi.judul||"Yakin?";
 el("tanyaTeks").textContent=teks;
 const oke=el("tanyaOke"),batal=el("tanyaBatal");
 oke.textContent=opsi.oke||"Oke";
+batal.textContent=opsi.batal||"Batal";
 oke.classList.toggle("aman",!opsi.bahaya);
 batal.style.display=opsi.satuTombol?"none":"block";
 tampil("modalTanya",true);
@@ -673,7 +674,7 @@ ${p.status!=="Ditolak"&&p.status!=="Selesai"?`<button class="btn-tolak" onclick=
 <button class="btn-cetak" onclick="cetakNota('${p.nota}')">🖨️ Cetak Nota</button>
 ${p.status==="Selesai"?`<button class="btn-batal-selesai" onclick="batalSelesai('${p.nota}')">↩️ Batal Selesai</button>`:""}
 <button class="btn-hapus" onclick="hapus('${p.nota}')">🗑️ Hapus</button>
-${p.status==="Baru"?`<button class="btn-selesai" ${!sudah?"disabled":""} onclick="ubah('${p.nota}','Selesai')">✅ Selesai</button>`:""}
+${p.status==="Baru"?`<button class="btn-selesai" ${!sudah?"disabled":""} onclick="selesaiPesanan('${p.nota}')">✅ Selesai</button>`:""}
 </div></div>`;
 }).join("")||`<div class="kosong">${tabAktif==="masuk"?"Tidak ada pesanan masuk":"Tidak ada pesanan selesai di tanggal ini"}</div>`;
 }
@@ -833,6 +834,11 @@ return true;
 }
 const post=async data=>{await kirim(data);muat()};
 const ubah=(nota,status)=>post({action:"ubahStatus",nota,status});
+async function selesaiPesanan(nota){
+if(await tanya("Apakah anda akan menyelesaikan pesanan ini?",
+{ikon:"✅",judul:"Selesaikan Pesanan",oke:"Ya",batal:"Tidak"}))
+ubah(nota,"Selesai");
+}
 async function batalSelesai(nota){
 if(!(await mintaPinKasir("Batalkan selesai, pesanan kembali ke Pesanan Masuk")))return;
 await post({action:"ubahStatus",nota,status:"Baru"});
