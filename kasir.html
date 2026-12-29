@@ -279,11 +279,19 @@ const QRIS_STATIS="00020101021126570011ID.DANA.WWW011893600915303801185002090380
 const rp=n=>"Rp"+Number(n).toLocaleString("id-ID"),el=id=>document.getElementById(id);
 const tampil=(id,ya)=>el(id).style.display=ya?"flex":"none";
 const kirim=data=>fetch(API,{method:"POST",body:JSON.stringify(data)});
+async function ambilJson(url){
+const batal=new AbortController();
+const timer=setTimeout(()=>batal.abort(),15000);
+try{
+const res=await fetch(url,{signal:batal.signal});
+return await res.json();
+}finally{clearTimeout(timer)}
+}
 const pad=n=>String(n).padStart(2,"0"),kutip=s=>s.replace(/'/g,"\\'");
 let notaDikenal=null,audioCtx=null,tabAktif="masuk",dataTerakhir=[],hargaMenu={},semuaVarian=[],tanggalFilter="";
 let semuaMenuManual=[],semuaKategoriManual=[],keranjang={},pilihanVar={},kategoriManualAktif="",diskonPersen=0,cariManual="";
 let catatanTerbuka=new Set(),notaQrisManual=null,sudahSentuh=false,adaVerif=false,timerVerif=null,timerPopupKeranjang=null;
-let nominalBayar={},sudahMulai=false,modeEdit=null;
+let nominalBayar={},sudahMulai=false,modeEdit=null,menuTermuat=false;
 try{nominalBayar=JSON.parse(localStorage.getItem("nominalBayarHK")||"{}")}catch(e){}
 const simpanNominalBayar=()=>localStorage.setItem("nominalBayarHK",JSON.stringify(nominalBayar));
 const isQris=p=>String(p.metode).toUpperCase().includes("QRIS");
@@ -386,12 +394,23 @@ if(!document.fullscreenElement&&document.documentElement.requestFullscreen)
 document.documentElement.requestFullscreen().catch(()=>{});
 pancingSuara();jagaLayar();aturReloadBesar();
 }
-async function masuk(){
-pancingSuara();jagaLayar();aturReloadBesar();
-const data=await (await fetch(API)).json();
+async function muatMenu(){
+try{
+const data=await ambilJson(API);
+if(!data||!Array.isArray(data.menu))throw new Error("menu kosong");
 data.menu.forEach(m=>hargaMenu[m.nama]=Number(m.harga));
 semuaVarian=data.varian||[];semuaMenuManual=data.menu||[];semuaKategoriManual=data.kategori||[];
+menuTermuat=true;
+renderDaftar();
+if(el("modalManual").style.display==="flex")renderManual();
+}catch(e){
+setTimeout(muatMenu,3000);
+}
+}
+function masuk(){
+pancingSuara();jagaLayar();aturReloadBesar();
 muat();setInterval(muat,3000);
+muatMenu();
 }
 
 const varianDari=m=>semuaVarian.filter(v=>v.kategori===m.kategori&&v.menu===m.nama&&isAktifManual(v));
@@ -538,6 +557,7 @@ ${grups.map(g=>`<div class="chipVar">${vars.filter(v=>v.grup===g).map(v=>
 onclick="pilihVarManual(${i},'${g}','${v.pilihan}')">${v.pilihan}${Number(v.harga)>0?" · "+rp(v.harga):""}</button>`).join("")}</div>`).join("")}
 </div>`;
 }).join("")||(cariManual?`<div class="kosong">Menu tidak ditemukan</div>`
+:!menuTermuat?`<div class="kosong">Menu sedang dimuat, tunggu sebentar...</div>`
 :!kategoriManualAktif?"":`<div class="kosong">Menu belum termuat, tutup lalu buka lagi</div>`);
 const items=Object.values(keranjang),jmlItem=items.reduce((t,x)=>t+x.qty,0);
 el("barManual").style.display=el("modalManual").style.display==="flex"&&jmlItem?"block":"none";
@@ -717,7 +737,9 @@ adaVerif=false;clearInterval(timerVerif);timerVerif=null;
 }
 }
 async function muat(){
-const data=await (await fetch(API+"?action=pesanan")).json();
+try{
+const data=await ambilJson(API+"?action=pesanan");
+if(!data||!Array.isArray(data.pesanan))throw new Error("pesanan kosong");
 const notaMasuk=data.pesanan.filter(p=>p.status==="Baru").map(p=>p.nota);
 if(notaDikenal!==null&&notaMasuk.some(nota=>!notaDikenal.includes(nota)))bunyi();
 notaDikenal=[...new Set([...(notaDikenal||[]),...data.pesanan.map(p=>p.nota)])];
@@ -725,6 +747,9 @@ const verif=data.pesanan.filter(p=>p.bayar==="Menunggu Verifikasi").length;
 cekVerif(verif);
 el("info").textContent=verif?"⏳ "+verif+" menunggu verifikasi":"tidak ada verifikasi tertunda";
 dataTerakhir=data.pesanan;renderDaftar();
+}catch(e){
+el("info").textContent="⚠️ gagal memuat, mencoba lagi...";
+}
 }
 function renderOmzet(){
 const kotak=el("omzet");
