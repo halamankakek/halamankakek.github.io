@@ -8,20 +8,10 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(170deg,#fbfaf5 0%,#f4f7ee 60%,#fbf6e9 100%);min-height:100vh;margin:0;color:#24382b;font-size:14px}
-button{font-family:inherit;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease}
-button:hover{transform:scale(1.04)}
-button:active{transform:scale(.94)}
-button:disabled{opacity:.35;cursor:not-allowed}
-button:disabled:hover,button:disabled:active{transform:none}
-.wrap{max-width:560px;margin:auto;padding:20px 15px 112px}
+.wrap{max-width:560px;margin:auto;padding:20px 15px 40px}
 h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px;color:#24382b}
 .sub{color:#8a9682;font-size:12px;margin-bottom:16px}
-input,textarea,select{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fffef9;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
-input:focus,textarea:focus,select:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15);background:#fff}
-label{font-size:12px;font-weight:700;color:#5f7355}
-.btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:14px;box-shadow:0 7px 16px rgba(36,56,43,.22)}
-.btn-batal{width:100%;padding:12px;border:1.5px solid #dfe5d4;border-radius:13px;background:#eef2e6;color:#5f7355;margin-top:8px}
-.kembali{border:1.5px solid #dfe5d4;background:#fff;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;margin-bottom:13px;text-decoration:none;display:inline-block;box-shadow:0 3px 9px rgba(36,56,43,.07);transition:transform .15s ease}
+.kembali{border:1.5px solid #dfe5d4;background:#fff;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;margin-bottom:13px;text-decoration:none;display:inline-block;box-shadow:0 3px 9px rgba(36,56,43,.07);transition:transform .15s ease;font-family:inherit;cursor:pointer}
 .kembali:hover{transform:scale(1.04)}
 .kembali:active{transform:scale(.94)}
 .grid{display:flex;flex-direction:column;gap:11px}
@@ -43,66 +33,15 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .badge{background:#fdf0d5;color:#92600a}
 .badge-best{background:#f5b301;color:#3d2c00}
 .label-habis{background:#fdecec;color:#c0392b}
-.tambah{width:39px;height:39px;min-width:39px;border:0;border-radius:50%;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:22px;line-height:1;box-shadow:0 5px 12px rgba(36,56,43,.25)}
-.btn-habis{border:0;background:#f0f0f0;color:#999;padding:9px 12px;border-radius:999px;font-size:12px;cursor:not-allowed}
-#bar{display:none;position:fixed;left:14px;right:14px;bottom:16px;max-width:532px;margin:auto;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;border-radius:18px;padding:16px 19px;cursor:pointer;box-shadow:0 12px 26px rgba(36,56,43,.32);z-index:50;transition:transform .15s ease;-webkit-tap-highlight-color:transparent}
-#bar:hover{transform:scale(1.02)}
-#bar:active{transform:scale(.97)}
-#bar .dalam{display:flex;justify-content:space-between;align-items:center;font-weight:700}
-.modal{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);z-index:99;align-items:flex-end;justify-content:center}
-.sheet{background:#fbfaf5;border-radius:24px 24px 0 0;padding:22px 19px 27px;width:100%;max-width:560px;max-height:88vh;overflow:auto;box-shadow:0 -10px 34px rgba(20,30,22,.22)}
-.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:999px;background:#dfe5d4;margin:-8px auto 14px}
-.sheet h3{margin:0 0 4px;font-size:17px}
-.sheet .kecil{color:#8a9682;font-size:12px;margin-bottom:14px}
-.pilihan{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
-.pilihan button{padding:10px 15px;border:1.5px solid #dfe5d4;border-radius:999px;background:#fff;font-size:13px;color:#3d5c46}
-.pilihan button.aktif,.metode button.aktif{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;border-color:#24382b;box-shadow:0 5px 12px rgba(36,56,43,.22)}
-.pilihan button:disabled{opacity:.4;text-decoration:line-through}
-.barisKeranjang{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e3e9d8}
-.barisKeranjang .info{flex:1}
-.barisKeranjang small{color:#9aa593}
-.btnCatatan{border:0;background:#eef2e6;color:#3d5c46;font-size:12px;padding:5px 12px;margin:2px 0 8px;border-radius:999px}
-.barisCatatan{display:flex;align-items:center;gap:7px;margin:0 0 6px}
-.catatanItem{flex:1;margin:0;padding:7px 11px;font-size:12px;background:#fff;border-radius:10px}
-.btnXCatatan{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#fdecec;color:#c0392b;font-size:13px;line-height:1}
-.qty{display:flex;align-items:center;gap:9px}
-.qty button{width:30px;height:30px;border:1px solid #dfe5d4;border-radius:50%;background:#eef2e6;color:#24382b;font-size:17px;line-height:1}
-.qty button:hover{transform:scale(1.15)}
-.qty button:active{transform:scale(.88)}
-.totalBaris{display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding:13px 0;color:#24382b}
-.metode{display:flex;gap:8px;margin:6px 0 14px}
-.metode button{flex:1;padding:13px;border:1.5px solid #dfe5d4;border-radius:13px;background:#fff;color:#3d5c46}
-#qrisBox{width:320px;max-width:100%;margin:10px auto;background:#fff;padding:14px;border-radius:16px;border:1px solid #e9eee0;box-shadow:0 6px 16px rgba(36,56,43,.08)}
-#qrisBox img,#qrisBox canvas{width:100%!important;height:auto!important;display:block}
-.qrisNama{text-align:center;font-weight:700;margin-top:10px}
-.qrisKecil{text-align:center;color:#8a9682;font-size:11px;margin-top:2px}
-.statusBox{text-align:center;padding:18px 6px}
-.statusBox .besar{font-size:44px}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
-#popupKeranjang{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-weight:700;font-size:13px;padding:12px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(36,56,43,.3);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:120;white-space:nowrap;max-width:92vw}
-#popupKeranjang.tampil{opacity:1;transform:translate(-50%,0)}
 @keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 #popupSentuh{position:fixed;inset:0;background:rgba(20,30,22,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .kotakSentuh{background:#fffef9;border-radius:22px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s ease}
 .kotakSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
 .kotakSentuh b{display:block;font-size:16px;margin-bottom:5px}
 .kotakSentuh p{margin:0;color:#8a9682;font-size:12px;line-height:1.55}
-#modalTanya,#modalKonfirmasi{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
-.kotakTanya{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
-.kotakKonfirmasi{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:360px;max-height:88vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.28);animation:popPw .22s ease}
-.ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
-.kotakTanya h3,.kotakKonfirmasi h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif;text-align:center}
-.kotakTanya p,.kotakKonfirmasi p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55;text-align:center}
-.konfirmasiInfo{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #e3e9d8;font-size:13px}
-.konfirmasiInfo small{color:#9aa593}
-.konfirmasiTotal{display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding:13px 0 4px}
-.tombolTanya{display:flex;gap:8px;margin-top:16px}
-.tombolTanya button{flex:1;padding:13px;border:0;border-radius:12px;font-size:14px}
-#tanyaBatal,#konfirmasiBatal{background:#eef2e6;color:#5f7355}
-#tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
-#tanyaOke.aman,#konfirmasiOke{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 @media(min-width:900px){
-.wrap{max-width:1080px;padding:38px 30px 124px}
+.wrap{max-width:1080px;padding:38px 30px 60px}
 .wrap>div img{width:215px!important}
 h1{font-size:36px}
 .sub{font-size:13px}
@@ -118,10 +57,6 @@ h1{font-size:36px}
 .item{margin-bottom:0;padding:17px;border-radius:20px;transition:transform .15s ease,box-shadow .15s ease}
 .item:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(36,56,43,.11)}
 .item .ikon{width:56px;height:56px;min-width:56px;font-size:27px}
-#bar{max-width:760px;bottom:24px;padding:18px 23px;border-radius:20px;font-size:15px}
-.modal{align-items:center;padding:24px}
-.sheet{max-width:640px;border-radius:24px;padding:26px 25px 29px;box-shadow:0 22px 48px rgba(20,30,22,.3)}
-.sheet::before{display:none}
 }
 </style>
 </head>
@@ -137,112 +72,18 @@ h1{font-size:36px}
   <div style="text-align:center;margin:10px 0 18px">
     <img src="logo.jpg" alt="Logo Halaman Kakek Coffee" style="width:180px;height:auto;display:block;margin:0 auto 10px">
     <h1 style="margin:0;letter-spacing:1px">HALAMAN KAKEK COFFEE</h1>
-    <p class="sub" style="margin:4px 0 0">Pilih Kategori, pesan di mejamu</p>
+    <p class="sub" style="margin:4px 0 0">Lihat menu kami</p>
   </div>
   <div id="daftar">Memuat menu...</div>
 </div>
 
-<div id="bar" onclick="bukaKeranjang()">
-  <div class="dalam"><span id="barItem">0 item</span><span id="barTotal">Rp0</span><span>Lihat Keranjang ›</span></div>
-</div>
-
-<div class="modal" id="modalSub">
-  <div class="sheet">
-    <h3 id="subJudul"></h3>
-    <p class="kecil" id="subDesc"></p>
-    <div id="subIsi"></div>
-    <button class="btn" id="btnMasukKeranjang" onclick="masukKeranjang()">Masukkan Keranjang</button>
-    <button class="btn-batal" onclick="tutup('modalSub')">Batal</button>
-  </div>
-</div>
-
-<div class="modal" id="modalKeranjang">
-  <div class="sheet">
-    <h3>🧺 Keranjang</h3>
-    <p class="kecil">Cek lagi pesananmu sebelum dikirim</p>
-    <div id="isiKeranjang"></div>
-    <div class="totalBaris"><span>Total</span><span id="totalKeranjang">Rp0</span></div>
-    <label>Nama</label>
-    <input id="nama" placeholder="Nama kamu">
-    <label>Metode Bayar</label>
-    <div class="metode">
-      <button type="button" id="metodeTunai" onclick="pilihMetode('Tunai')">💵 Tunai</button>
-      <button type="button" id="metodeQris" onclick="pilihMetode('QRIS')">📱 QRIS</button>
-    </div>
-    <button class="btn" id="btnKirim" onclick="kirimPesanan()">Kirim Pesanan</button>
-    <button class="btn-batal" onclick="tutup('modalKeranjang')">Kembali</button>
-  </div>
-</div>
-
-<div class="modal" id="modalQris">
-  <div class="sheet">
-    <h3>📱 Bayar QRIS</h3>
-    <p class="kecil">Scan, nominal sudah terisi, lalu tekan Sudah Bayar</p>
-    <div class="totalBaris"><span>Total Bayar</span><span id="qrisTotal">Rp0</span></div>
-    <div id="qrisBox"></div>
-    <div class="qrisNama">Halaman Kakek, Makanan</div>
-    <div class="qrisKecil">NMID: ID1026663906190</div>
-    <button class="btn" style="margin-top:14px" onclick="sudahBayarQris()">✅ Sudah Bayar</button>
-  </div>
-</div>
-
-<div class="modal" id="modalStatus">
-  <div class="sheet">
-    <div class="statusBox">
-      <div class="besar" id="statusIkon">⏳</div>
-      <h3 id="statusJudul">Pesanan Terkirim</h3>
-      <p class="kecil" id="statusTeks"></p>
-      <div id="statusIsi" style="text-align:left"></div>
-      <div class="totalBaris"><span>Total</span><span id="statusTotal">Rp0</span></div>
-    </div>
-    <button class="btn" onclick="cetakNota()">🖨️ Simpan Nota</button>
-    <button class="btn-batal" id="btnBatalPesanan" onclick="batalkanPesanan()">Batalkan Pesanan</button>
-    <button class="btn-batal" onclick="location.reload()">Tutup</button>
-  </div>
-</div>
-
-<div id="popupKeranjang">✅ Item telah ditambahkan ke keranjang</div>
-
-<div id="modalKonfirmasi">
-  <div class="kotakKonfirmasi">
-    <div class="ikonTanya">🧾</div>
-    <h3>Konfirmasi Pesanan</h3>
-    <p>Pastikan pesananmu sudah benar sebelum dikirim</p>
-    <div id="konfirmasiIsi"></div>
-    <div class="tombolTanya">
-      <button id="konfirmasiBatal" onclick="tutup('modalKonfirmasi')">Periksa Lagi</button>
-      <button id="konfirmasiOke" onclick="prosesKirimPesanan()">Ya, Kirim</button>
-    </div>
-  </div>
-</div>
-
-<div id="modalTanya">
-  <div class="kotakTanya">
-    <div class="ikonTanya" id="tanyaIkon">⚠️</div>
-    <h3 id="tanyaJudul">Yakin?</h3>
-    <p id="tanyaTeks"></p>
-    <div class="tombolTanya">
-      <button id="tanyaBatal">Batal</button>
-      <button id="tanyaOke">Oke</button>
-    </div>
-  </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
-const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303801185002090380118500303UMI51440014ID.CO.QRIS.WWW0215ID10266639061900303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563049F55";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 const el = id => document.getElementById(id);
-const tampil = (id, ya) => el(id).style.display = ya ? "flex" : "none";
-const kirim = data => fetch(API, {method:"POST", body:JSON.stringify(data)});
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
-let katAktif = null, metode = "", menuDipilih = null, pilihanSub = {};
-let pesananTerakhir = null, timerStatus = null, timerPopupKeranjang = null;
+let katAktif = null;
 let sudahSentuh = false;
-let keranjang = [], catatanTerbuka = new Set();
-try { keranjang = JSON.parse(localStorage.getItem("keranjangHK") || "[]"); } catch(e){ keranjang = []; }
-const simpanKeranjang = () => localStorage.setItem("keranjangHK", JSON.stringify(keranjang));
 
 if(new URLSearchParams(location.search).get("dari") === "admin")
   el("btnAdmin").style.display = "inline-block";
@@ -265,43 +106,6 @@ document.addEventListener("visibilitychange", () => {
   if(document.visibilityState === "visible" && sudahSentuh) jagaLayar();
 });
 
-function tanya(teks, opsi = {}){
-  return new Promise(resolve => {
-    el("tanyaIkon").textContent = opsi.ikon || "⚠️";
-    el("tanyaJudul").textContent = opsi.judul || "Yakin?";
-    el("tanyaTeks").textContent = teks;
-    const oke = el("tanyaOke"), batal = el("tanyaBatal");
-    oke.textContent = opsi.oke || "Oke";
-    oke.classList.toggle("aman", !opsi.bahaya);
-    batal.style.display = opsi.satuTombol ? "none" : "block";
-    tampil("modalTanya", true);
-    const selesai = nilai => { tampil("modalTanya"); oke.onclick = batal.onclick = null; resolve(nilai); };
-    oke.onclick = () => selesai(true);
-    batal.onclick = () => selesai(false);
-  });
-}
-const info = teks => tanya(teks, {ikon:"ℹ️", judul:"Perhatian", satuTombol:true});
-
-function crc16(teks){
-  let crc = 0xFFFF;
-  for(let i = 0; i < teks.length; i++){
-    crc ^= teks.charCodeAt(i) << 8;
-    for(let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-    crc &= 0xFFFF;
-  }
-  return crc.toString(16).toUpperCase().padStart(4, "0");
-}
-function qrisDinamis(total){
-  const nominal = String(Math.round(Number(total) || 0));
-  let kode = QRIS_STATIS.replace("010211", "010212").slice(0, -8);
-  const posisi = kode.indexOf("5802ID");
-  kode = kode.slice(0, posisi) + "54" + String(nominal.length).padStart(2, "0") + nominal + kode.slice(posisi) + "6304";
-  return kode + crc16(kode);
-}
-function buatQris(wadah, total, ukuran){
-  wadah.innerHTML = "";
-  new QRCode(wadah, {text:qrisDinamis(total), width:ukuran, height:ukuran, correctLevel:QRCode.CorrectLevel.M});
-}
 const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 const isBestSeller = m => menuBestSeller.some(b =>
   typeof b === "string" ? b === m.nama : b.nama === m.nama && (!b.kategori || b.kategori === m.kategori));
@@ -323,7 +127,7 @@ async function muat(){
   const data = await (await fetch(API)).json();
   semuaMenu = data.menu; semuaKategori = data.kategori;
   semuaVarian = data.varian || []; menuBestSeller = data.bestSeller || [];
-  render(); renderBar();
+  render();
 }
 function render(){
   if(!katAktif){
@@ -335,272 +139,18 @@ function render(){
       </div>`).join("")}</div>`;
     return;
   }
-  const items = semuaMenu.map((m,i) => ({m,i})).filter(x => x.m.kategori === katAktif);
+  const items = semuaMenu.filter(m => m.kategori === katAktif);
   el("daftar").innerHTML = `
     <button class="kembali" onclick="katAktif=null;render()">← Semua Kategori</button>
-    ${items.map(({m,i}) => {
+    ${items.map(m => {
       const aktif = isAktif(m), best = isBestSeller(m);
       return `<div class="item ${aktif ? "" : "habis"}">
         <div class="ikon">${m.ikon}</div>
         <div class="info"><b>${m.nama}</b>${best ? '<span class="badge badge-best">⭐ Best Seller</span>' : ""}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
         ${m.desc ? `<small>${m.desc}</small>` : ""}
         <div class="harga">${teksHarga(m)}</div></div>
-        ${aktif ? `<button class="tambah" onclick="pilihMenu(${i})">+</button>`
-                : `<button class="btn-habis" disabled>Habis</button>`}
       </div>`;
     }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
-}
-function pilihMenu(i){
-  const m = semuaMenu[i];
-  if(!varianMenu(m).length) return tambahKeKeranjang(m.nama, Number(m.harga));
-  menuDipilih = m; pilihanSub = {};
-  el("subJudul").textContent = m.ikon + " " + m.nama;
-  el("subDesc").textContent = m.desc || "";
-  renderSub(); tampil("modalSub", true);
-}
-const grupSub = () => [...new Set(varianMenu(menuDipilih).map(v => v.grup))];
-function renderSub(){
-  const subs = varianMenu(menuDipilih), grups = grupSub();
-  el("subIsi").innerHTML = grups.map(g => `
-    <label>${g}</label>
-    <div class="pilihan">${subs.filter(v => v.grup === g).map(v => `
-      <button class="${pilihanSub[g] === v.pilihan ? "aktif" : ""}" ${isAktif(v) ? "" : "disabled"}
-        onclick="pilihanSub['${g}']='${v.pilihan}';renderSub()">
-        ${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}
-      </button>`).join("")}
-    </div>`).join("");
-  const lengkap = grups.every(g => pilihanSub[g]);
-  el("btnMasukKeranjang").disabled = !lengkap;
-  el("btnMasukKeranjang").textContent = lengkap
-    ? "Masukkan Keranjang · " + rp(hargaSubTerpilih()) : "Pilih varian dulu";
-}
-function hargaSubTerpilih(){
-  const total = varianMenu(menuDipilih)
-    .filter(v => pilihanSub[v.grup] === v.pilihan)
-    .reduce((t,v) => t + (Number(v.harga) || 0), 0);
-  return total || Number(menuDipilih.harga || 0);
-}
-function masukKeranjang(){
-  const grups = grupSub();
-  if(!grups.every(g => pilihanSub[g])) return;
-  tambahKeKeranjang(menuDipilih.nama + " " + grups.map(g => pilihanSub[g]).join(" "), hargaSubTerpilih());
-  tutup("modalSub");
-}
-function tambahKeKeranjang(nama, harga){
-  const ada = keranjang.find(k => k.nama === nama && !k.catatan);
-  if(ada) ada.qty++; else keranjang.push({nama, harga, qty:1, catatan:""});
-  simpanKeranjang(); renderBar();
-  el("popupKeranjang").classList.add("tampil");
-  clearTimeout(timerPopupKeranjang);
-  timerPopupKeranjang = setTimeout(() => el("popupKeranjang").classList.remove("tampil"), 1800);
-}
-const totalKeranjang = () => keranjang.reduce((t,k) => t + k.harga * k.qty, 0);
-function renderBar(){
-  const jml = keranjang.reduce((t,k) => t + k.qty, 0);
-  el("bar").style.display = jml ? "block" : "none";
-  el("barItem").textContent = jml + " item";
-  el("barTotal").textContent = rp(totalKeranjang());
-}
-function bukaKeranjang(){ pilihMetode(""); renderKeranjang(); tampil("modalKeranjang", true); }
-function bukaCatatan(i){
-  catatanTerbuka.add(keranjang[i]); renderKeranjang();
-  el("catatan-" + i).focus();
-}
-function batalCatatan(i){
-  keranjang[i].catatan = "";
-  catatanTerbuka.delete(keranjang[i]);
-  simpanKeranjang(); renderKeranjang();
-}
-function renderKeranjang(){
-  el("isiKeranjang").innerHTML = keranjang.map((k,i) => `
-    <div class="barisKeranjang">
-      <div class="info"><b>${k.nama}</b><br><small>${rp(k.harga)}</small></div>
-      <div class="qty">
-        <button onclick="ubahQty(${i},-1)">−</button><b>${k.qty}</b>
-        <button onclick="ubahQty(${i},1)">+</button>
-      </div>
-      <b style="min-width:74px;text-align:right">${rp(k.harga * k.qty)}</b>
-    </div>
-    ${catatanTerbuka.has(k) || (k.catatan && k.catatan.trim()) ? `
-    <div class="barisCatatan">
-      <input class="catatanItem" id="catatan-${i}" placeholder="catatan"
-        value="${String(k.catatan || "").replace(/"/g, "&quot;")}"
-        oninput="keranjang[${i}].catatan = this.value; simpanKeranjang()">
-      <button type="button" class="btnXCatatan" onclick="batalCatatan(${i})">X</button>
-    </div>` : `<button type="button" class="btnCatatan" onclick="bukaCatatan(${i})">+ catatan</button>`}`).join("")
-    || '<div class="kosong">Keranjang kosong</div>';
-  el("totalKeranjang").textContent = rp(totalKeranjang());
-}
-function ubahQty(i, delta){
-  keranjang[i].qty += delta;
-  if(keranjang[i].qty <= 0){ catatanTerbuka.delete(keranjang[i]); keranjang.splice(i,1); }
-  simpanKeranjang(); renderKeranjang(); renderBar();
-  if(!keranjang.length) tutup("modalKeranjang");
-}
-function pilihMetode(m){
-  metode = m;
-  el("metodeTunai").classList.toggle("aktif", m === "Tunai");
-  el("metodeQris").classList.toggle("aktif", m === "QRIS");
-}
-function tutup(id){
-  tampil(id);
-  if(id === "modalStatus" && timerStatus){ clearInterval(timerStatus); timerStatus = null; }
-}
-function kirimPesanan(){
-  const nama = el("nama").value.trim();
-  if(!keranjang.length) return info("Keranjang masih kosong");
-  if(!nama) return info("Isi nama dulu ya");
-  if(!metode) return info("Pilih metode bayar dulu ya, Tunai atau QRIS");
-  el("konfirmasiIsi").innerHTML = `
-    <div class="konfirmasiInfo"><span>Nama</span><b>${nama}</b></div>
-    <div class="konfirmasiInfo"><span>Metode Bayar</span><b>${metode}</b></div>
-    ${keranjang.map(k => `
-    <div class="konfirmasiInfo">
-      <span><b>${k.nama}</b> x${k.qty}${k.catatan && k.catatan.trim() ? `<br><small>Catatan: ${k.catatan.trim()}</small>` : ""}</span>
-      <b>${rp(k.harga * k.qty)}</b>
-    </div>`).join("")}
-    <div class="konfirmasiTotal"><span>Total</span><span>${rp(totalKeranjang())}</span></div>`;
-  tampil("modalKonfirmasi", true);
-}
-async function prosesKirimPesanan(){
-  tutup("modalKonfirmasi");
-  const nama = el("nama").value.trim();
-  const btn = el("btnKirim");
-  btn.disabled = true; btn.textContent = "Mengirim...";
-  const data = {
-    action: "pesan",
-    nota: "HK-" + Date.now().toString().slice(-6),
-    nama,
-    pesanan: keranjang.map(k => k.nama + " x" + k.qty).join(", "),
-    total: totalKeranjang(),
-    metode,
-    catatan: keranjang.filter(k => k.catatan && k.catatan.trim())
-      .map(k => k.nama + ": " + k.catatan.trim()).join(" | ")
-  };
-  const hasil = await (await kirim(data)).json();
-  let notaBaru = hasil.nota || data.nota;
-  if(!notaBaru){
-    const data2 = await (await fetch(API + "?action=pesanan")).json();
-    const cocok = data2.pesanan.filter(p => p.nama === nama &&
-      Number(p.total) === Number(data.total) && p.pesanan === data.pesanan);
-    if(cocok.length) notaBaru = cocok[cocok.length-1].nota;
-  }
-  btn.disabled = false; btn.textContent = "Kirim Pesanan";
-  pesananTerakhir = {...data, nota:notaBaru, status:"Baru", bayar:"Belum Bayar",
-    items: JSON.parse(JSON.stringify(keranjang))};
-  keranjang = []; catatanTerbuka.clear(); simpanKeranjang(); renderBar();
-  tutup("modalKeranjang");
-  if(metode === "QRIS"){
-    el("qrisTotal").textContent = rp(pesananTerakhir.total);
-    buatQris(el("qrisBox"), pesananTerakhir.total, 320);
-    tampil("modalQris", true);
-  }else bukaStatus();
-}
-async function sudahBayarQris(){
-  await kirim({action:"ubahBayar", nota:pesananTerakhir.nota, bayar:"Menunggu Verifikasi"});
-  pesananTerakhir.bayar = "Menunggu Verifikasi";
-  tutup("modalQris"); bukaStatus();
-}
-function bukaStatus(){
-  tampil("modalStatus", true); renderStatus(); cekStatus();
-  if(timerStatus) clearInterval(timerStatus);
-  timerStatus = setInterval(cekStatus, 3000);
-}
-async function cekStatus(){
-  if(!pesananTerakhir) return;
-  const data = await (await fetch(API + "?action=pesanan")).json();
-  const p = data.pesanan.find(x => x.nota === pesananTerakhir.nota);
-  if(p){ pesananTerakhir.status = p.status; pesananTerakhir.bayar = p.bayar; renderStatus(); }
-}
-const isQris = p => String(p.metode).toUpperCase().includes("QRIS");
-function renderStatus(){
-  const p = pesananTerakhir;
-  if(!p) return;
-  let ikon = "⏳", judul = "Pesanan Terkirim",
-    teks = isQris(p)
-      ? "Pesanan Telah Diterima, Pesanan akan diproses setelah Verifikasi pembayaran"
-      : "Pesanan Telah Diterima, Silahkan Tunjukan Nota dan Melakukan Pembayaran di Kasir";
-  if(p.bayar === "Menunggu Verifikasi"){ ikon = "🧾"; judul = "Menunggu Verifikasi"; }
-  if(p.status === "Selesai"){ ikon = "✅"; judul = "Pesanan Selesai"; teks = "Pesananmu sudah selesai, selamat menikmati!"; }
-  if(p.status === "Ditolak"){ ikon = "🙏"; judul = "Pesanan Ditolak"; teks = "Maaf, pesananmu belum bisa kami buat. Silakan tanya kasir ya."; }
-  el("statusIkon").textContent = ikon;
-  el("statusJudul").textContent = judul;
-  el("statusTeks").textContent = teks + " · " + p.nota + " · " + p.metode + " · " + p.bayar;
-  el("statusIsi").innerHTML = p.items.map(k => `
-    <div class="barisKeranjang">
-      <div class="info"><b>${k.nama}</b><br><small>${k.qty} x ${rp(k.harga)}${k.catatan && k.catatan.trim() ? "<br>Catatan: " + k.catatan.trim() : ""}</small></div>
-      <b>${rp(k.harga * k.qty)}</b>
-    </div>`).join("");
-  el("statusTotal").textContent = rp(p.total);
-  el("btnBatalPesanan").style.display = p.status === "Baru" ? "block" : "none";
-}
-async function batalkanPesanan(){
-  if(!await tanya("Batalkan pesanan ini?",
-    {ikon:"🙏", judul:"Batalkan Pesanan", oke:"Batalkan", bahaya:true})) return;
-  await kirim({action:"ubahStatus", nota:pesananTerakhir.nota, status:"Ditolak"});
-  pesananTerakhir.status = "Ditolak"; renderStatus();
-}
-function cetakNota(){
-  const p = pesananTerakhir;
-  if(!p) return;
-  const tglNota = new Date().toLocaleDateString("id-ID", {day:"2-digit", month:"long", year:"numeric"});
-  const jam = new Date().toLocaleTimeString("id-ID", {hour:"2-digit", minute:"2-digit"}).replace(".", ":");
-  const adaQris = isQris(p) && p.bayar === "Belum Bayar";
-  const jmlCatatanItem = p.items.filter(it => it.catatan && it.catatan.trim()).length;
-  const W = 384, H = 500 + p.items.length * 52 + jmlCatatanItem * 26 + (adaQris ? 420 : 0);
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d");
-  x.fillStyle = "#fff"; x.fillRect(0,0,W,H); x.fillStyle = "#000";
-  let y = 40;
-  const tengah = (teks, font, jarak = 26) => { x.font = font; x.textAlign = "center"; x.fillText(teks, W/2, y); y += jarak; };
-  const kiriKanan = (kiri, kanan, font) => {
-    x.font = font; x.textAlign = "left"; x.fillText(kiri, 16, y);
-    x.textAlign = "right"; x.fillText(kanan, W-16, y); y += 26;
-  };
-  const garis = () => {
-    x.save(); x.setLineDash([5,4]);
-    x.beginPath(); x.moveTo(16,y-16); x.lineTo(W-16,y-16); x.stroke();
-    x.restore(); y += 10;
-  };
-  tengah("HALAMAN KAKEK", "bold 27px monospace", 30);
-  tengah("COFFEE", "bold 27px monospace", 30);
-  tengah("Terima kasih sudah mampir", "15px monospace", 28);
-  garis();
-  [["No Nota",p.nota],["Nama",p.nama],["Tanggal",tglNota],
-   ["Waktu",jam],["Bayar",p.metode],["Status",p.bayar]]
-    .forEach(([k,v]) => kiriKanan(k, v, (k === "Tanggal" || k === "Status" ? "15" : "16") + "px monospace"));
-  garis();
-  p.items.forEach(it => {
-    kiriKanan(it.nama, "", "16px monospace");
-    kiriKanan("  " + it.qty + " x " + rp(it.harga), rp(it.harga * it.qty), "16px monospace");
-    if(it.catatan && it.catatan.trim()){
-      x.font = "15px monospace"; x.textAlign = "left";
-      x.fillText("  Catatan: " + it.catatan.trim(), 16, y); y += 26;
-    }
-  });
-  garis();
-  kiriKanan("TOTAL", rp(p.total), "bold 21px monospace");
-  y += 4; garis();
-  if(adaQris){
-    tengah("Scan QRIS · " + rp(p.total), "bold 16px monospace", 30);
-    const wadah = document.createElement("div");
-    buatQris(wadah, p.total, 260);
-    const qrCanvas = wadah.querySelector("canvas");
-    if(qrCanvas){ x.drawImage(qrCanvas, (W - 260) / 2, y, 260, 260); y += 288; }
-    tengah("Halaman Kakek, Makanan", "bold 15px monospace", 24);
-    tengah("NMID: ID1026663906190", "13px monospace", 30);
-    ["Mohon untuk segera melakukan","pembayaran, agar pesanan anda","bisa kami proses secepatnya"]
-      .forEach(t => tengah(t, "15px monospace"));
-  }else{
-    (isQris(p)
-      ? ["Pesanan anda akan segera","diproses setelah verifikasi","pembayaran selesai, terima kasih"]
-      : ["Silahkan Lakukan Pembayaran","di Kasir","terima kasih"])
-      .forEach(t => tengah(t, "15px monospace"));
-  }
-  const a = document.createElement("a");
-  a.download = "nota-" + p.nota + ".jpg";
-  a.href = c.toDataURL("image/jpeg", 0.95);
-  a.click();
 }
 muat();
 </script>
