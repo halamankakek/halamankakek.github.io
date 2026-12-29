@@ -16,7 +16,7 @@ h1{font-family:'Fraunces',serif;font-size:25px;margin:8px 0 2px;color:#24382b}
 input{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
 input:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
 .btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:14px;box-shadow:0 7px 16px rgba(36,56,43,.2)}
-.btn-admin{display:inline-block;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);transition:transform .15s}
+.btn-admin{display:none;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);transition:transform .15s}
 .btn-admin:hover{transform:scale(1.04)}
 .btn-admin:active{transform:scale(.94)}
 #btnManual{margin-bottom:14px;background:linear-gradient(140deg,#5f7355,#3d5c46)}
@@ -162,7 +162,7 @@ h1{font-size:34px}
 </head>
 <body>
 <div class="wrap" id="panel">
-<a class="btn-admin" href="admin.html">← Admin</a>
+<a class="btn-admin" id="btnAdmin" href="admin.html">← Admin</a>
 <h1>Kasir</h1>
 <p class="sub">Otomatis refresh tiap 3 detik · <span id="info">memuat...</span></p>
 <button class="btn" id="btnManual" onclick="bukaManual()">+ Pesanan Manual</button>
@@ -277,6 +277,10 @@ const simpanNominalBayar=()=>localStorage.setItem("nominalBayarHK",JSON.stringif
 const isQris=p=>String(p.metode).toUpperCase().includes("QRIS");
 const isAktifManual=x=>x.aktif===true||x.aktif==="TRUE"||x.aktif==="true"||x.aktif===undefined;
 const cariNota=nota=>dataTerakhir.find(x=>x.nota===nota);
+
+if(new URLSearchParams(location.search).get("dari")==="admin"||
+   /admin(\.html)?([?#]|$)/.test(document.referrer))
+  el("btnAdmin").style.display="inline-block";
 
 function tanya(teks,opsi={}){
 return new Promise(resolve=>{
