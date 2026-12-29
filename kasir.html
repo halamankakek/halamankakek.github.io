@@ -345,9 +345,6 @@ bukaPanel();
 el("pin").addEventListener("keydown",e=>{
 if(e.key==="Enter")masukLayar();
 });
-if(new URLSearchParams(location.search).get("dari")==="admin"&&
-   sessionStorage.getItem("adminLogin")==="1")
-  bukaPanel();
 function crc16(teks){
 let crc=0xFFFF;
 for(let i=0;i<teks.length;i++){
@@ -1017,6 +1014,9 @@ if(await tanya("Hapus permanen pesanan ini dari Spreadsheet?",
 {ikon:"🗑️",judul:"Hapus Pesanan",oke:"Hapus",bahaya:true}))
 post({action:"hapusPesanan",nota});
 }
+if(new URLSearchParams(location.search).get("dari")==="admin"&&
+   sessionStorage.getItem("adminLogin")==="1")
+  bukaPanel();
 </script>
 </body>
 </html>
