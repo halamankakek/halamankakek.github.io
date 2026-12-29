@@ -164,7 +164,7 @@ tr:hover td{background:#eef2e6}
 <div class="wrap" id="panel" style="display:none">
   <a class="btn-admin no-print" href="admin.html">← Admin</a>
   <h1 class="no-print">Laporan Penjualan</h1>
-  <p class="sub no-print">Hanya pesanan Selesai dan Sudah Bayar yang dihitung · <span id="info">memuat...</span></p>
+  <p class="sub no-print">Hanya pesanan Selesai dan Sudah Bayar yang dihitung · otomatis refresh tiap 3 detik · <span id="info">memuat...</span></p>
 
   <div id="judulCetak">
     <h1>HALAMAN KAKEK COFFEE</h1>
@@ -272,6 +272,7 @@ let pengeluaranTerakhir = [];
 let barisEditPengeluaran = null;
 let grafikHari = 7;
 let sudahSentuh = false;
+let timerMuat = null;
 
 async function jagaLayar(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
 function masukFullscreen(){
@@ -334,6 +335,7 @@ function bukaPanel(){
   document.getElementById("keluarTanggal").value = tglStr(new Date());
   cepat("hari");
   muat();
+  if(!timerMuat) timerMuat = setInterval(muat, 3000);
 }
 async function masuk(){
   const btn = document.getElementById("btnMasuk");
@@ -402,16 +404,18 @@ function cepat(jenis){
   render();
 }
 async function muat(){
-  const [resPesanan, resPengeluaran] = await Promise.all([
-    fetch(API + "?action=pesanan"),
-    fetch(API + "?action=pengeluaran")
-  ]);
-  const data = await resPesanan.json();
-  const dataKeluar = await resPengeluaran.json();
-  dataTerakhir = data.pesanan;
-  pengeluaranTerakhir = dataKeluar.pengeluaran || [];
-  document.getElementById("info").textContent = dataTerakhir.length + " pesanan tercatat";
-  render();
+  try{
+    const [resPesanan, resPengeluaran] = await Promise.all([
+      fetch(API + "?action=pesanan"),
+      fetch(API + "?action=pengeluaran")
+    ]);
+    const data = await resPesanan.json();
+    const dataKeluar = await resPengeluaran.json();
+    dataTerakhir = data.pesanan;
+    pengeluaranTerakhir = dataKeluar.pengeluaran || [];
+    document.getElementById("info").textContent = dataTerakhir.length + " pesanan tercatat";
+    render();
+  }catch(e){}
 }
 function editPengeluaran(baris){
   const p = pengeluaranTerakhir.find(x => x.baris === baris);
