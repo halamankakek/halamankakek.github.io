@@ -15,6 +15,7 @@ h1{font-family:'Fraunces',serif;font-size:25px;margin:8px 0 2px;color:#24382b}
 .sub{color:#8a9682;font-size:12px;margin-bottom:15px}
 input{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
 input:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
+input:disabled{background:#eef2e6;color:#5f7355}
 .btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:14px;box-shadow:0 7px 16px rgba(36,56,43,.2)}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
 .btn-admin{display:none;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);transition:transform .15s}
@@ -35,6 +36,8 @@ input:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
 .order.selesai{border-left-color:#5f7355}.order.ditolak{border-left-color:#c0392b;opacity:.7}
 .order.verifikasi{border-left-color:#e67e22;background:#fffaf2}
 .atas{display:flex;justify-content:flex-end}.waktu{color:#9aa593;font-size:12px}
+.barisTambah{display:flex;justify-content:flex-end;margin-top:6px}
+.btn-tambah-pesanan{border:1.5px solid #5f7355;background:#eef2e6;color:#3d5c46;padding:7px 14px;border-radius:999px;font-size:12px}
 .nama{color:#3d5c46;font-weight:700;font-size:17px;margin:2px 0 8px}
 .isi{line-height:1.55}.isi .barisItem{display:flex;justify-content:space-between;gap:10px}
 .isi .rincian{color:#5f7355;font-weight:700;white-space:nowrap}
@@ -190,7 +193,7 @@ h1{font-size:34px}
 
 <div id="modalManual" class="modalBawah"><div class="kotakManual">
 <div class="kepalaManual">
-<div><h3>+ Pesanan Manual</h3><p class="petunjuk">Untuk pelanggan yang memesan langsung di kasir.</p></div>
+<div><h3 id="judulManual">+ Pesanan Manual</h3><p class="petunjuk" id="petunjukManual">Untuk pelanggan yang memesan langsung di kasir.</p></div>
 <button id="manualBatalAtas" onclick="tutupManual()">Batal</button>
 </div>
 <label class="labelManual">Nama (boleh kosong)</label>
@@ -280,7 +283,7 @@ const pad=n=>String(n).padStart(2,"0"),kutip=s=>s.replace(/'/g,"\\'");
 let notaDikenal=null,audioCtx=null,tabAktif="masuk",dataTerakhir=[],hargaMenu={},semuaVarian=[],tanggalFilter="";
 let semuaMenuManual=[],semuaKategoriManual=[],keranjang={},pilihanVar={},kategoriManualAktif="",diskonPersen=0,cariManual="";
 let catatanTerbuka=new Set(),notaQrisManual=null,sudahSentuh=false,adaVerif=false,timerVerif=null,timerPopupKeranjang=null;
-let nominalBayar={},sudahMulai=false;
+let nominalBayar={},sudahMulai=false,modeEdit=null;
 try{nominalBayar=JSON.parse(localStorage.getItem("nominalBayarHK")||"{}")}catch(e){}
 const simpanNominalBayar=()=>localStorage.setItem("nominalBayarHK",JSON.stringify(nominalBayar));
 const isQris=p=>String(p.metode).toUpperCase().includes("QRIS");
@@ -316,6 +319,7 @@ return (await res.json()).ok===true;
 }catch(e){return false}
 }
 const cekPinKasir=pin=>cekPinJenis("kasir",pin);
+const cekPinAdmin=pin=>cekPinJenis("admin",pin);
 const cekPinLayar=pin=>cekPinJenis("kasirLayar",pin);
 function bukaPanel(){
 el("login").style.display="none";
@@ -400,15 +404,54 @@ const total=grups.map(g=>vars.find(v=>v.grup===g&&v.pilihan===p[g]))
 .reduce((t,v)=>t+(Number(v.harga)||0),0);
 return{nama:m.nama+" "+grups.map(g=>p[g]).join(" "),harga:total||Number(m.harga||0)};
 }
-function bukaManual(){
+function resetManual(){
 keranjang={};pilihanVar={};kategoriManualAktif="";catatanTerbuka.clear();
-diskonPersen=0;cariManual="";
+diskonPersen=0;cariManual="";modeEdit=null;
 ["cariManual","manualNama"].forEach(id=>el(id).value="");
+el("manualNama").disabled=false;
+el("judulManual").textContent="+ Pesanan Manual";
+el("petunjukManual").textContent="Untuk pelanggan yang memesan langsung di kasir.";
+el("manualSimpan").textContent="Simpan Pesanan";
+}
+function bukaManual(){
+resetManual();
+tampil("modalManual",true);renderManual();
+}
+function bukaTambahPesanan(nota){
+const p=cariNota(nota);
+if(!p)return;
+resetManual();
+const diskon=diskonDari(p),catatanPerItem={},catatanSisa=[];
+const namaItemPesanan=p.pesanan.split(", ").map(s=>pisahItem(s).nama);
+String(p.catatan||"").split(" | ").forEach(bagian=>{
+const teks=bagian.trim();
+if(!teks||/^Diskon\s+\d+%:/.test(teks))return;
+const titik=teks.indexOf(": ");
+const namaCatatan=titik>0?teks.slice(0,titik).trim():"";
+const isiCatatan=titik>0?teks.slice(titik+2).trim():"";
+if(namaCatatan&&isiCatatan&&namaItemPesanan.includes(namaCatatan))catatanPerItem[namaCatatan]=isiCatatan;
+else catatanSisa.push(teks);
+});
+const awal={};
+p.pesanan.split(", ").forEach(s=>{
+const{nama,qty}=pisahItem(s);
+awal[nama]=(awal[nama]||0)+qty;
+keranjang[nama]={nama,harga:hargaItem(nama),qty:(keranjang[nama]?.qty||0)+qty,catatan:catatanPerItem[nama]||""};
+if(catatanPerItem[nama])catatanTerbuka.add(nama);
+});
+diskonPersen=diskon?diskon.persen:0;
+modeEdit={nota:p.nota,nama:p.nama,awal,diskonAwal:diskonPersen,catatanSisa};
+el("manualNama").value=p.nama;
+el("manualNama").disabled=true;
+el("judulManual").textContent="+ Tambah Pesanan";
+el("petunjukManual").textContent="Nota "+p.nota+" · nama dan nomor nota tidak berubah.";
+el("manualSimpan").textContent="Simpan Perubahan";
 tampil("modalManual",true);renderManual();
 }
 function tutupManual(){
 tampil("modalManual");el("barManual").style.display="none";
 el("popupKeranjang").classList.remove("tampil");tutupKeranjangManual();
+modeEdit=null;el("manualNama").disabled=false;
 }
 const pilihKategoriManual=kat=>{kategoriManualAktif=kategoriManualAktif===kat?"":kat;renderManual()};
 const cariMenuManual=teks=>{cariManual=teks.trim().toLowerCase();renderManual()};
@@ -422,9 +465,13 @@ keranjang[nama].qty+=delta;
 if(keranjang[nama].qty<=0){delete keranjang[nama];catatanTerbuka.delete(nama)}
 renderManual();
 }
-function ubahQtyManual(i,delta){
+const perluPinKurang=nama=>!!(modeEdit&&modeEdit.awal[nama]&&
+(keranjang[nama]?keranjang[nama].qty:0)<=modeEdit.awal[nama]);
+async function ubahQtyManual(i,delta){
 const k=kombinasiManual(i);
 if(!k)return info("Pilih varian dulu");
+if(delta<0&&perluPinKurang(k.nama)&&
+!(await mintaPinAdmin("Kurangi item lama: "+k.nama)))return;
 tambahQty(k.nama,k.harga,delta);
 if(delta>0){
 el("popupKeranjang").classList.add("tampil");
@@ -432,8 +479,10 @@ clearTimeout(timerPopupKeranjang);
 timerPopupKeranjang=setTimeout(()=>el("popupKeranjang").classList.remove("tampil"),1800);
 }
 }
-function ubahQtyKeranjang(nama,delta){
+async function ubahQtyKeranjang(nama,delta){
 if(!keranjang[nama])return;
+if(delta<0&&perluPinKurang(nama)&&
+!(await mintaPinAdmin("Kurangi item lama: "+nama)))return;
 tambahQty(nama,keranjang[nama].harga,delta);
 if(!Object.keys(keranjang).length)tutupKeranjangManual();
 }
@@ -450,7 +499,12 @@ catatanTerbuka.delete(nama);renderManual();
 const subtotalKeranjang=()=>Object.values(keranjang).reduce((t,x)=>t+x.harga*x.qty,0);
 const nilaiDiskon=()=>Math.round(subtotalKeranjang()*diskonPersen/100);
 const totalKeranjang=()=>subtotalKeranjang()-nilaiDiskon();
-const pilihDiskonPersen=persen=>{diskonPersen=persen;renderManual()};
+async function pilihDiskonPersen(persen){
+if(persen===diskonPersen)return;
+const perluPin=(persen===50)||(modeEdit&&persen>diskonPersen);
+if(perluPin&&!(await mintaPinAdmin("Diskon "+persen+"% memerlukan PIN admin")))return;
+diskonPersen=persen;renderManual();
+}
 const bukaKeranjangManual=()=>{renderManual();tampil("modalKeranjangManual",true)};
 const tutupKeranjangManual=()=>tampil("modalKeranjangManual");
 
@@ -526,30 +580,28 @@ async function simpanManual(){
 const items=Object.values(keranjang);
 if(!items.length)return info("Pilih menu dulu");
 const total=totalKeranjang();
-let catatan=items.filter(x=>x.catatan.trim()).map(x=>x.nama+": "+x.catatan.trim()).join(" | ");
-if(nilaiDiskon()>0){
-const teksDiskon="Diskon "+diskonPersen+"%: −"+rp(nilaiDiskon())+" dari "+rp(subtotalKeranjang());
-catatan=catatan?catatan+" | "+teksDiskon:teksDiskon;
-}
-const nota="HK-"+Date.now().toString().slice(-6),btn=el("manualSimpan");
+let bagianCatatan=items.filter(x=>x.catatan.trim()).map(x=>x.nama+": "+x.catatan.trim());
+if(modeEdit&&modeEdit.catatanSisa.length)bagianCatatan.push(...modeEdit.catatanSisa);
+if(nilaiDiskon()>0)
+bagianCatatan.push("Diskon "+diskonPersen+"%: −"+rp(nilaiDiskon())+" dari "+rp(subtotalKeranjang()));
+const catatan=bagianCatatan.join(" | ");
+const pesanan=items.map(x=>x.nama+" x"+x.qty).join(", ");
+const btn=el("manualSimpan");
 btn.disabled=true;btn.textContent="Menyimpan...";
+if(modeEdit){
+await kirim({action:"ubahPesanan",nota:modeEdit.nota,pesanan,catatan,total});
+btn.disabled=false;btn.textContent="Simpan Perubahan";
+tutupManual();gantiTab("masuk");muat();
+return;
+}
+const nota="HK-"+Date.now().toString().slice(-6);
 const hasil=await (await kirim({action:"pesan",nota,
 nama:el("manualNama").value.trim()||"Kasir",
-pesanan:items.map(x=>x.nama+" x"+x.qty).join(", "),
-catatan,total,metode:"❌"})).json();
+pesanan,catatan,total,metode:"❌"})).json();
 const notaBaru=hasil.nota||nota;
 if(notaDikenal&&!notaDikenal.includes(notaBaru))notaDikenal.push(notaBaru);
 btn.disabled=false;btn.textContent="Simpan Pesanan";
-tutupManual();gantiTab("masuk");
-let ketemu=false;
-for(let coba=0;coba<6&&!ketemu;coba++){
-await new Promise(r=>setTimeout(r,1000));
-dataTerakhir=(await (await fetch(API+"?action=pesanan")).json()).pesanan;
-renderDaftar();
-ketemu=dataTerakhir.some(p=>p.nota===notaBaru);
-}
-if(!ketemu)return info("Pesanan tersimpan, cek di Pesanan Masuk");
-bukaPilihBayar(notaBaru);
+tutupManual();gantiTab("masuk");muat();
 }
 async function tutupQrisManual(){
 const nota=notaQrisManual,p=cariNota(nota);
@@ -724,6 +776,7 @@ return `<div class="barisItem"><span>${nama} x${qty}</span><span class="rincian"
 }).join("");
 return `<div class="order ${p.status.toLowerCase()} ${menunggu?"verifikasi":""}">
 <div class="atas"><div class="waktu">${tanggalTampil(p)} · ${jamDari(p)} · ${p.nota}</div></div>
+${p.status==="Baru"&&p.bayar==="Belum Bayar"?`<div class="barisTambah"><button class="btn-tambah-pesanan" onclick="bukaTambahPesanan('${p.nota}')">+ Tambah Pesanan</button></div>`:""}
 <div class="nama">${p.nama}</div>
 <div class="isi">${isiRincian}</div>
 ${diskon?`<div class="barisDiskonOrder"><span>Diskon ${diskon.persen}% <small style="font-weight:400">dari ${rp(diskon.subtotal)}</small></span><span>− ${rp(diskon.potongan)}</span></div>`:""}
@@ -903,6 +956,12 @@ async function mintaPinKasir(judul){
 const pin=await mintaPassword(judul);
 if(pin===null)return false;
 if(!(await cekPinKasir(pin))){info("Password salah");return false}
+return true;
+}
+async function mintaPinAdmin(judul){
+const pin=await mintaPassword(judul);
+if(pin===null)return false;
+if(!(await cekPinAdmin(pin))){info("PIN admin salah");return false}
 return true;
 }
 const post=async data=>{await kirim(data);muat()};
