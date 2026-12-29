@@ -7,52 +7,54 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fbfaf5;margin:0;color:#24382b}
-.wrap{max-width:480px;margin:auto;padding:28px 16px 40px}
-h1{font-family:'Fraunces',serif;font-size:28px;margin:0 0 4px}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(170deg,#fbfaf5 0%,#f4f7ee 60%,#fbf6e9 100%);min-height:100vh;margin:0;color:#24382b}
+.wrap{max-width:480px;margin:auto;padding:30px 16px 42px}
+h1{font-family:'Fraunces',serif;font-size:28px;margin:0 0 4px;color:#24382b}
 .sub{color:#8a9682;font-size:13px;margin-bottom:22px}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kartu{display:block;background:#fff;border:1px solid #eef0e6;border-radius:18px;padding:22px 16px;text-decoration:none;color:#24382b;box-shadow:0 2px 8px rgba(36,56,43,.06);cursor:pointer;font-family:inherit;text-align:left;width:100%}
-.kartu .ikon{font-size:32px;display:block;margin-bottom:10px}
+.kartu{display:block;background:#fffef9;border:1.5px solid #e9eee0;border-radius:20px;padding:20px 16px;text-decoration:none;color:#24382b;box-shadow:0 5px 15px rgba(36,56,43,.06);cursor:pointer;font-family:inherit;text-align:left;width:100%}
+.kartu .ikon{font-size:28px;display:flex;align-items:center;justify-content:center;width:56px;height:56px;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;border-radius:16px;margin-bottom:12px}
 .kartu b{display:block;font-size:15px;margin-bottom:3px}
-.kartu small{color:#8a9682;font-size:12px;line-height:1.4;display:block}
+.kartu small{color:#8a9682;font-size:12px;line-height:1.45;display:block}
 .kartu.lebar{grid-column:1 / -1}
-input{width:100%;padding:11px 12px;margin:5px 0 12px;border:1px solid #dfe5d4;border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
+input{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
 label{font-size:12px;font-weight:700;color:#5f7355;display:block;text-align:left}
-.btn{width:100%;padding:13px;border:0;border-radius:12px;background:#24382b;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 7px 16px rgba(36,56,43,.2)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .atasAdmin{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.btn-keluar{border:0;background:#fdecec;color:#c0392b;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px}
+.btn-keluar{border:1.5px solid #f3d2d2;background:#fdecec;color:#c0392b;font-weight:700;padding:9px 17px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px}
 .kartu,.btn,.btn-keluar{
-  transition:transform .1s ease,box-shadow .1s ease;
+  transition:transform .12s ease,box-shadow .12s ease;
   -webkit-tap-highlight-color:transparent;
 }
 .kartu:active{transform:scale(.96)}
 .btn:active{transform:scale(.96)}
 .btn-keluar:active{transform:scale(.94)}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
-#panelPin{display:none;margin-top:14px;background:#fff;border:1px solid #eef0e6;border-radius:18px;padding:18px 16px;box-shadow:0 2px 8px rgba(36,56,43,.06)}
+#panelPin{display:none;margin-top:14px;background:#fffef9;border:1px solid #e9eee0;border-radius:20px;padding:19px 17px;box-shadow:0 5px 15px rgba(36,56,43,.06)}
 #panelPin h2{font-size:15px;margin:0 0 4px}
 #panelPin p{color:#8a9682;font-size:12px;margin:0 0 14px;line-height:1.5}
-.btn-pin{width:100%;padding:14px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fbfaf5;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;margin-bottom:9px;text-align:left;transition:transform .1s ease;-webkit-tap-highlight-color:transparent}
+.btn-pin{width:100%;padding:14px;border:1.5px solid #dfe5d4;border-radius:13px;background:#fff;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;margin-bottom:9px;text-align:left;color:#24382b;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
+.btn-pin:hover{transform:scale(1.02)}
 .btn-pin:active{transform:scale(.96)}
 #modalPw{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;align-items:center;justify-content:center;padding:20px}
-.kotakPw{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
+.kotakPw{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
 @keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .ikonPw{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
 .kotakPw h3{margin:0 0 4px;font-size:18px;font-family:'Fraunces',serif}
 .kotakPw p{margin:0 0 14px;color:#8a9682;font-size:12px;line-height:1.5}
 .kotakPw input{text-align:center;font-size:20px;letter-spacing:6px;padding:12px;border:1.5px solid #dfe5d4;border-radius:14px;background:#fbfaf5;margin:5px 0 12px;outline:none}
-.kotakPw input:focus{border-color:#5f7355;background:#fff}
+.kotakPw input:focus{border-color:#5f7355;background:#fff;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
 .tombolPw{display:flex;gap:8px}
 .tombolPw button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
 .tombolPw button:active{transform:scale(.94)}
 #pwBatal{background:#eef2e6;color:#5f7355}
-#pwOke{background:#24382b;color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
+#pwOke{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 #pwOke:disabled{opacity:.35;cursor:not-allowed}
 #modalTanya{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
-.kotakTanya{background:#fff;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
-.ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#fdf0d5;display:flex;align-items:center;justify-content:center;font-size:28px}
+.kotakTanya{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
+.ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
 .kotakTanya h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
 .kotakTanya p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55}
 .tombolTanya{display:flex;gap:8px}
@@ -60,7 +62,24 @@ label{font-size:12px;font-weight:700;color:#5f7355;display:block;text-align:left
 .tombolTanya button:active{transform:scale(.94)}
 #tanyaBatal{background:#eef2e6;color:#5f7355}
 #tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
-#tanyaOke.aman{background:#24382b;box-shadow:0 6px 14px rgba(36,56,43,.25)}
+#tanyaOke.aman{background:linear-gradient(140deg,#24382b,#3d5c46);box-shadow:0 6px 14px rgba(36,56,43,.25)}
+@media(min-width:900px){
+.wrap{max-width:1080px;padding:42px 30px 60px}
+h1{font-size:36px}
+.sub{font-size:13px;margin-bottom:26px}
+.menu{grid-template-columns:repeat(4,1fr);gap:16px}
+.kartu{border-radius:22px;padding:26px 21px;box-shadow:0 8px 22px rgba(36,56,43,.07)}
+.kartu:hover{transform:translateY(-4px);box-shadow:0 15px 30px rgba(36,56,43,.13)}
+.kartu:active{transform:scale(.97)}
+.kartu .ikon{width:66px;height:66px;font-size:32px;border-radius:18px;margin-bottom:15px}
+.kartu b{font-size:16px}
+.kartu.lebar{grid-column:1 / -1;display:flex;align-items:center;gap:17px}
+.kartu.lebar .ikon{margin-bottom:0;flex:none}
+#panelPin{border-radius:22px;padding:24px;max-width:640px}
+#panelPin h2{font-size:17px}
+.btn-pin{padding:15px 17px;border-radius:14px}
+.btn-keluar{padding:10px 19px}
+}
 </style>
 </head>
 <body>
@@ -101,8 +120,8 @@ label{font-size:12px;font-weight:700;color:#5f7355;display:block;text-align:left
     </a>
     <button class="kartu lebar" onclick="togglePanelPin()">
       <span class="ikon">🔐</span>
-      <b>Pengaturan PIN</b>
-      <small>Ubah PIN Admin, Backend Menu, Kasir, dan Laporan</small>
+      <span><b>Pengaturan PIN</b>
+      <small>Ubah PIN Admin, Backend Menu, Kasir, dan Laporan</small></span>
     </button>
   </div>
   <div id="panelPin">
