@@ -87,16 +87,20 @@ label{font-size:12px;font-weight:700;color:#5f7355}
 .kotakSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
 .kotakSentuh b{display:block;font-size:16px;margin-bottom:5px}
 .kotakSentuh p{margin:0;color:#8a9682;font-size:12px;line-height:1.55}
-#modalTanya{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
+#modalTanya,#modalKonfirmasi{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
 .kotakTanya{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
+.kotakKonfirmasi{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:360px;max-height:88vh;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.28);animation:popPw .22s ease}
 .ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
-.kotakTanya h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
-.kotakTanya p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55}
-.tombolTanya{display:flex;gap:8px}
+.kotakTanya h3,.kotakKonfirmasi h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif;text-align:center}
+.kotakTanya p,.kotakKonfirmasi p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55;text-align:center}
+.konfirmasiInfo{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #e3e9d8;font-size:13px}
+.konfirmasiInfo small{color:#9aa593}
+.konfirmasiTotal{display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding:13px 0 4px}
+.tombolTanya{display:flex;gap:8px;margin-top:16px}
 .tombolTanya button{flex:1;padding:13px;border:0;border-radius:12px;font-size:14px}
-#tanyaBatal{background:#eef2e6;color:#5f7355}
+#tanyaBatal,#konfirmasiBatal{background:#eef2e6;color:#5f7355}
 #tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
-#tanyaOke.aman{background:linear-gradient(140deg,#24382b,#3d5c46);box-shadow:0 6px 14px rgba(36,56,43,.25)}
+#tanyaOke.aman,#konfirmasiOke{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
 @media(min-width:900px){
 .wrap{max-width:1080px;padding:38px 30px 124px}
 .wrap>div img{width:215px!important}
@@ -198,6 +202,19 @@ h1{font-size:36px}
 </div>
 
 <div id="popupKeranjang">✅ Item telah ditambahkan ke keranjang</div>
+
+<div id="modalKonfirmasi">
+  <div class="kotakKonfirmasi">
+    <div class="ikonTanya">🧾</div>
+    <h3>Konfirmasi Pesanan</h3>
+    <p>Pastikan pesananmu sudah benar sebelum dikirim</p>
+    <div id="konfirmasiIsi"></div>
+    <div class="tombolTanya">
+      <button id="konfirmasiBatal" onclick="tutup('modalKonfirmasi')">Periksa Lagi</button>
+      <button id="konfirmasiOke" onclick="prosesKirimPesanan()">Ya, Kirim</button>
+    </div>
+  </div>
+</div>
 
 <div id="modalTanya">
   <div class="kotakTanya">
@@ -429,11 +446,25 @@ function tutup(id){
   tampil(id);
   if(id === "modalStatus" && timerStatus){ clearInterval(timerStatus); timerStatus = null; }
 }
-async function kirimPesanan(){
+function kirimPesanan(){
   const nama = el("nama").value.trim();
   if(!keranjang.length) return info("Keranjang masih kosong");
   if(!nama) return info("Isi nama dulu ya");
   if(!metode) return info("Pilih metode bayar dulu ya, Tunai atau QRIS");
+  el("konfirmasiIsi").innerHTML = `
+    <div class="konfirmasiInfo"><span>Nama</span><b>${nama}</b></div>
+    <div class="konfirmasiInfo"><span>Metode Bayar</span><b>${metode}</b></div>
+    ${keranjang.map(k => `
+    <div class="konfirmasiInfo">
+      <span><b>${k.nama}</b> x${k.qty}${k.catatan && k.catatan.trim() ? `<br><small>Catatan: ${k.catatan.trim()}</small>` : ""}</span>
+      <b>${rp(k.harga * k.qty)}</b>
+    </div>`).join("")}
+    <div class="konfirmasiTotal"><span>Total</span><span>${rp(totalKeranjang())}</span></div>`;
+  tampil("modalKonfirmasi", true);
+}
+async function prosesKirimPesanan(){
+  tutup("modalKonfirmasi");
+  const nama = el("nama").value.trim();
   const btn = el("btnKirim");
   btn.disabled = true; btn.textContent = "Mengirim...";
   const data = {
