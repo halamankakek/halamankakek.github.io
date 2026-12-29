@@ -551,12 +551,17 @@ ketemu=dataTerakhir.some(p=>p.nota===notaBaru);
 if(!ketemu)return info("Pesanan tersimpan, cek di Pesanan Masuk");
 bukaPilihBayar(notaBaru);
 }
-const tutupQrisManual=()=>{tampil("modalQrisManual");notaQrisManual=null;muat()};
-async function verifManual(){
+async function tutupQrisManual(){
 const nota=notaQrisManual,p=cariNota(nota);
-tutupQrisManual();
+tampil("modalQrisManual");notaQrisManual=null;
+if(nota&&p&&isQris(p)&&p.bayar!=="Sudah Bayar")
+await kirim({action:"ubahMetode",nota,metode:"❌"});
+muat();
+}
+async function verifManual(){
+const nota=notaQrisManual;
+tampil("modalQrisManual");notaQrisManual=null;
 if(!nota)return;
-if(p&&!isQris(p))await kirim({action:"ubahMetode",nota,metode:"QRIS"});
 bayar(nota,"Sudah Bayar");
 }
 let pilihBayarNota=null;
@@ -568,15 +573,25 @@ el("pilihBayarTotal").textContent=rp(p.total);
 tampil("modalPilihBayar",true);
 }
 const tutupPilihBayar=()=>{tampil("modalPilihBayar");pilihBayarNota=null};
-function pilihBayarTunai(){
+async function pilihBayarTunai(){
 const nota=pilihBayarNota,p=cariNota(nota);
 tutupPilihBayar();
-if(nota)bukaPembayaran(nota,!p||p.metode!=="Tunai");
+if(!nota)return;
+if(!p||p.metode!=="Tunai"){
+await kirim({action:"ubahMetode",nota,metode:"Tunai"});
+if(p)p.metode="Tunai";
 }
-function pilihBayarQris(){
+bukaPembayaran(nota,false);
+}
+async function pilihBayarQris(){
 const p=cariNota(pilihBayarNota);
 tutupPilihBayar();
-if(p)tampilkanQris(p.nota,p.total);
+if(!p)return;
+if(!isQris(p)){
+await kirim({action:"ubahMetode",nota:p.nota,metode:"QRIS"});
+p.metode="QRIS";
+}
+tampilkanQris(p.nota,p.total);
 }
 function gantiTab(tab){
 tabAktif=tab;
