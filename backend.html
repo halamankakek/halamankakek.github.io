@@ -427,7 +427,7 @@ function panelSub(m,i,subs){
           : (v.harga > 0 ? `<br><small>${rp(v.harga)}</small>` : "")}</div>
         <button class="switch ${aktif ? "on" : "off"}" onclick="ubahAktifVarian(${vi})" title="${aktif ? "Tersedia" : "Habis"}"></button>
         <button class="btn-sub" onclick="mulaiEdit(${vi})">Edit</button>
-        <button class="hapus" onclick="hapusVarian(${vi})">Hapus</button>
+        <button class="hapus-kat" onclick="hapusVarian(${vi})">🗑️ Hapus</button>
       </div>`;
     }).join("") || '<p class="petunjuk">Belum ada sub. Menu ini tampil sebagai tombol + di web pelanggan.</p>'}
     ${formSubTerbuka === i ? `
