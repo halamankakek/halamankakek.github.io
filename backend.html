@@ -383,7 +383,7 @@ function render(){
           <button class="switch ${aktif ? "on" : "off"}" onclick="ubahAktif(${i})" title="${aktif ? "Tersedia" : "Habis"}"></button>
           <button class="btn-sub" onclick="toggleSub(${i})">Sub (${subs.length}) ${terbuka ? "▴" : "▾"}</button>
           <button class="btn-sub" onclick="toggleEditMenu(${i})">Edit ${editTerbuka ? "▴" : "▾"}</button>
-          <button class="hapus" onclick="hapusMenu(${i})">Hapus</button>
+          <button class="hapus-kat" onclick="hapusMenu(${i})">🗑️ Hapus</button>
         </div>
       </div>
       ${editTerbuka ? panelEditMenu(m,i) : ""}
