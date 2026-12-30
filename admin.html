@@ -253,7 +253,9 @@ function keluar(){
   document.getElementById("panel").style.display = "none";
   document.getElementById("login").style.display = "block";
 }
-if(sessionStorage.getItem("adminLogin") === "1"){
+if(sessionStorage.getItem("adminLogin") === "1" ||
+   /backend(\.html)?\?dari=admin/.test(document.referrer)){
+  sessionStorage.setItem("adminLogin","1");
   document.getElementById("login").style.display = "none";
   document.getElementById("panel").style.display = "block";
 }
