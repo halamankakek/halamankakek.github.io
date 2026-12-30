@@ -95,7 +95,7 @@ h1{font-size:36px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
-const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303801185002090380118500303UMI51440014ID.CO.QRIS.WWW0215ID10266639061900303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563049F55";
+const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303853634902090385363490303UMI51440014ID.CO.QRIS.WWW0215ID10266777679430303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563048BCC";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 const el = id => document.getElementById(id);
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
@@ -156,7 +156,7 @@ function tampilQris(p){
     <div class="qrisInfo">${p.nama} · ${p.nota}</div>
     <div id="qrIndex"></div>
     <div class="qrisNama">Halaman Kakek, Makanan</div>
-    <div class="qrisKecil">NMID: ID1026663906190</div>`;
+    <div class="qrisKecil">NMID: ID1026677767943</div>`;
   new QRCode(el("qrIndex"), {text:qrisDinamis(p.total), width:300, height:300, correctLevel:QRCode.CorrectLevel.M});
   el("popupQris").style.display = "flex";
 }
