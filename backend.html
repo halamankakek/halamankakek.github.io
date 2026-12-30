@@ -48,6 +48,9 @@ input:focus,select:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,8
 .switch.off::after{content:"OFF";right:6px;color:#7a8474}
 .btn-sub{border:1.5px solid #dfe5d4;background:#fff;color:#3d5c46;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px;white-space:nowrap}
 .hapus{border:0;background:none;color:#c0392b;font-weight:700;padding:4px 11px;cursor:pointer;font-family:inherit;font-size:12px}
+.hapus-kat{border:1.5px solid #f3d2d2;background:#fdecec;color:#c0392b;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px;white-space:nowrap;box-shadow:0 3px 9px rgba(192,57,43,.1);transition:transform .12s ease,background .12s ease;-webkit-tap-highlight-color:transparent}
+.hapus-kat:hover{background:#fbdede;transform:scale(1.05)}
+.hapus-kat:active{transform:scale(.94)}
 .panel-sub{background:#f7f9f2;border:1px solid #e9eee0;border-radius:14px;padding:12px 13px;margin:2px 0 12px 50px}
 .sub-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e3e9d8}
 .sub-item.habis{opacity:.45}
@@ -357,7 +360,7 @@ function render(){
           <div class="ikon">${k.ikon}</div>
           <div class="teks"><b>${k.nama}</b>
           <small>${items.length} menu${habis ? " · " + habis + " habis" : ""}</small></div>
-          <button class="hapus" onclick="event.stopPropagation();hapusKategori('${k.nama}')">Hapus</button>
+          <button class="hapus-kat" onclick="event.stopPropagation();hapusKategori('${k.nama}')">🗑️ Hapus</button>
           <div class="panah">›</div></div>`;
       }).join("")}
       </div>`;
