@@ -52,13 +52,30 @@ h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px;color:#24382b}
 .qrisNama{text-align:center;font-weight:700;margin-top:10px}
 .qrisKecil{text-align:center;color:#8a9682;font-size:11px;margin-top:2px}
 .ikonTerima{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:#e6f4ea;display:flex;align-items:center;justify-content:center;font-size:34px}
-@keyframes gerakDiam{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.06) translateY(-6px)}}
-body.diam .kat,body.diam .item,body.diam .kotakSentuh{animation:gerakDiam 1.8s ease-in-out infinite}
-body.diam .grid .kat:nth-child(2),body.diam #daftar .item:nth-of-type(2){animation-delay:.2s}
-body.diam .grid .kat:nth-child(3),body.diam #daftar .item:nth-of-type(3){animation-delay:.4s}
-body.diam .grid .kat:nth-child(4),body.diam #daftar .item:nth-of-type(4){animation-delay:.6s}
-body.diam .grid .kat:nth-child(5),body.diam #daftar .item:nth-of-type(5){animation-delay:.8s}
-body.diam .grid .kat:nth-child(6),body.diam #daftar .item:nth-of-type(6){animation-delay:1s}
+body.diam{overflow-x:hidden}
+.kepala{position:relative;z-index:5}
+#popupSentuh{transition:background .6s ease}
+.kotakSentuh{transition:opacity .6s ease}
+body.diam #popupSentuh{background:transparent}
+body.diam .kotakSentuh{opacity:0}
+@keyframes menuKeluarKiri{
+  0%{transform:translateX(0);opacity:1}
+  12%,78%{transform:translateX(-120vw);opacity:0}
+  92%,100%{transform:translateX(0);opacity:1}
+}
+@keyframes menuKeluarKanan{
+  0%{transform:translateX(0);opacity:1}
+  12%,78%{transform:translateX(120vw);opacity:0}
+  92%,100%{transform:translateX(0);opacity:1}
+}
+@keyframes logoBesar{
+  0%,14%{transform:scale(1) translateY(0)}
+  34%,58%{transform:scale(2.6) translateY(14vh)}
+  78%,100%{transform:scale(1) translateY(0)}
+}
+body.diam .kepala{animation:logoBesar 7s ease-in-out infinite;transform-origin:center 30%}
+body.diam .grid .kat:nth-child(odd),body.diam #daftar .item:nth-of-type(odd){animation:menuKeluarKiri 7s ease-in-out infinite}
+body.diam .grid .kat:nth-child(even),body.diam #daftar .item:nth-of-type(even){animation:menuKeluarKanan 7s ease-in-out infinite}
 @media(min-width:900px){
 .wrap{max-width:1080px;padding:38px 30px 60px}
 .wrap>div img{width:215px!important}
@@ -92,7 +109,7 @@ h1{font-size:36px}
 
 <div class="wrap">
   <a id="btnAdmin" class="kembali" href="admin.html" style="display:none">← Admin</a>
-  <div style="text-align:center;margin:10px 0 18px">
+  <div class="kepala" style="text-align:center;margin:10px 0 18px">
     <img src="logo.jpg" alt="Logo Halaman Kakek Coffee" style="width:180px;height:auto;display:block;margin:0 auto 10px">
     <h1 style="margin:0;letter-spacing:1px">HALAMAN KAKEK COFFEE</h1>
     <p class="sub" style="margin:4px 0 0">Lihat menu kami</p>
