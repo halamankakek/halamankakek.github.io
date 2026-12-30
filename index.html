@@ -52,6 +52,13 @@ h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px;color:#24382b}
 .qrisNama{text-align:center;font-weight:700;margin-top:10px}
 .qrisKecil{text-align:center;color:#8a9682;font-size:11px;margin-top:2px}
 .ikonTerima{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:#e6f4ea;display:flex;align-items:center;justify-content:center;font-size:34px}
+@keyframes gerakDiam{0%,100%{transform:scale(1)}50%{transform:scale(1.035) translateY(-3px)}}
+body.diam .kat,body.diam .item{animation:gerakDiam 2.6s ease-in-out infinite}
+body.diam .grid .kat:nth-child(2),body.diam #daftar .item:nth-of-type(2){animation-delay:.25s}
+body.diam .grid .kat:nth-child(3),body.diam #daftar .item:nth-of-type(3){animation-delay:.5s}
+body.diam .grid .kat:nth-child(4),body.diam #daftar .item:nth-of-type(4){animation-delay:.75s}
+body.diam .grid .kat:nth-child(5),body.diam #daftar .item:nth-of-type(5){animation-delay:1s}
+body.diam .grid .kat:nth-child(6),body.diam #daftar .item:nth-of-type(6){animation-delay:1.25s}
 @media(min-width:900px){
 .wrap{max-width:1080px;padding:38px 30px 60px}
 .wrap>div img{width:215px!important}
@@ -241,6 +248,19 @@ function render(){
 muat();
 cekQris();
 setInterval(cekQris, 3000);
+</script>
+<script>
+(function(){
+  let timer;
+  function reset(){
+    document.body.classList.remove("diam");
+    clearTimeout(timer);
+    timer = setTimeout(() => document.body.classList.add("diam"), 30000);
+  }
+  ["pointerdown","touchstart","keydown","wheel"].forEach(e =>
+    document.addEventListener(e, reset, {passive:true}));
+  reset();
+})();
 </script>
 </body>
 </html>
