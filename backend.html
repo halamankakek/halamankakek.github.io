@@ -356,6 +356,7 @@ function render(){
           <div class="ikon">${k.ikon}</div>
           <div class="teks"><b>${k.nama}</b>
           <small>${items.length} menu${habis ? " · " + habis + " habis" : ""}</small></div>
+          <button class="hapus" onclick="event.stopPropagation();hapusKategori('${k.nama}')">Hapus</button>
           <div class="panah">›</div></div>`;
       }).join("")}
       </div>`;
@@ -473,6 +474,16 @@ function tambahKategori(){
   document.getElementById("katNama").value="";
   document.getElementById("katIkon").value="";
   tutupSemuaForm();
+}
+async function hapusKategori(nama){
+  const items = semuaMenu.filter(m=>m.kategori===nama);
+  if(items.length)
+    return info("Kategori "+nama+" masih berisi "+items.length+" menu. Hapus atau pindahkan menunya dulu.");
+  if(!(await mintaPinBackend("Hapus kategori " + nama))) return;
+  if(await tanya("Hapus kategori "+nama+"?",
+    {ikon:"🗑️", judul:"Hapus Kategori", oke:"Hapus", bahaya:true})){
+    kirim({action:"hapusKategori",nama});
+  }
 }
 function tambahMenu(){
   const nama=document.getElementById("menuNama").value.trim();
