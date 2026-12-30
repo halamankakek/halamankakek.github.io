@@ -59,29 +59,46 @@ body.diam{overflow-x:hidden}
 body.diam #popupSentuh{background:transparent}
 body.diam .kotakSentuh{opacity:0}
 @keyframes menuKeluarKiri{
-  0%{transform:translateX(0);opacity:1}
-  12%,78%{transform:translateX(-120vw);opacity:0}
-  92%,100%{transform:translateX(0);opacity:1}
+  0%{transform:translate(0,0);opacity:1}
+  4%,80%{transform:translate(-120vw,0);opacity:0}
+  81%{transform:translate(0,-120vh);opacity:0}
+  87%{transform:translate(0,14px);opacity:1}
+  89%{transform:translate(0,-6px);opacity:1}
+  91%,100%{transform:translate(0,0);opacity:1}
 }
 @keyframes menuKeluarKanan{
-  0%{transform:translateX(0);opacity:1}
-  12%,78%{transform:translateX(120vw);opacity:0}
-  92%,100%{transform:translateX(0);opacity:1}
+  0%{transform:translate(0,0);opacity:1}
+  4%,80%{transform:translate(120vw,0);opacity:0}
+  81%{transform:translate(0,-120vh);opacity:0}
+  87%{transform:translate(0,14px);opacity:1}
+  89%{transform:translate(0,-6px);opacity:1}
+  91%,100%{transform:translate(0,0);opacity:1}
 }
 @keyframes logoBesar{
-  0%,14%{transform:scale(1) translateY(0)}
-  34%,58%{transform:scale(1.05) translateY(16vh)}
-  78%,100%{transform:scale(1) translateY(0)}
+  0%,16%{transform:scale(1) translateY(0)}
+  26%,71%{transform:scale(1.05) translateY(16vh)}
+  81%,100%{transform:scale(1) translateY(0)}
 }
 @keyframes gambarLogoBesar{
-  0%,14%{transform:scale(1)}
-  34%,58%{transform:scale(2)}
-  78%,100%{transform:scale(1)}
+  0%,16%{transform:scale(1)}
+  26%,71%{transform:scale(2)}
+  81%,100%{transform:scale(1)}
 }
-body.diam .kepala{animation:logoBesar 7s ease-in-out infinite;transform-origin:center 30%}
-body.diam .kepala img{animation:gambarLogoBesar 7s ease-in-out infinite;transform-origin:center bottom}
-body.diam .grid .kat:nth-child(odd),body.diam #daftar .item:nth-of-type(odd){animation:menuKeluarKiri 7s ease-in-out infinite}
-body.diam .grid .kat:nth-child(even),body.diam #daftar .item:nth-of-type(even){animation:menuKeluarKanan 7s ease-in-out infinite}
+body.diam .kepala{animation:logoBesar 22s ease-in-out infinite;transform-origin:center 30%}
+body.diam .kepala img{animation:gambarLogoBesar 22s ease-in-out infinite;transform-origin:center bottom}
+body.diam .grid .kat:nth-child(odd),body.diam #daftar .item:nth-of-type(odd){animation:menuKeluarKiri 22s ease-in-out infinite}
+body.diam .grid .kat:nth-child(even),body.diam #daftar .item:nth-of-type(even){animation:menuKeluarKanan 22s ease-in-out infinite}
+body.diam .grid .kat:nth-child(2),body.diam #daftar .item:nth-of-type(2){animation-delay:-21.78s}
+body.diam .grid .kat:nth-child(3),body.diam #daftar .item:nth-of-type(3){animation-delay:-21.56s}
+body.diam .grid .kat:nth-child(4),body.diam #daftar .item:nth-of-type(4){animation-delay:-21.34s}
+body.diam .grid .kat:nth-child(5),body.diam #daftar .item:nth-of-type(5){animation-delay:-21.12s}
+body.diam .grid .kat:nth-child(6),body.diam #daftar .item:nth-of-type(6){animation-delay:-20.9s}
+body.diam .grid .kat:nth-child(7),body.diam #daftar .item:nth-of-type(7){animation-delay:-20.68s}
+body.diam .grid .kat:nth-child(8),body.diam #daftar .item:nth-of-type(8){animation-delay:-20.46s}
+body.diam .grid .kat:nth-child(9),body.diam #daftar .item:nth-of-type(9){animation-delay:-20.24s}
+body.diam .grid .kat:nth-child(10),body.diam #daftar .item:nth-of-type(10){animation-delay:-20.02s}
+body.diam .grid .kat:nth-child(11),body.diam #daftar .item:nth-of-type(11){animation-delay:-19.8s}
+body.diam .grid .kat:nth-child(12),body.diam #daftar .item:nth-of-type(12){animation-delay:-19.58s}
 @media(min-width:900px){
 .wrap{max-width:1080px;padding:38px 30px 60px}
 .wrap>div img{width:215px!important}
@@ -100,14 +117,14 @@ h1{font-size:36px}
 .item:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(36,56,43,.11)}
 .item .ikon{width:56px;height:56px;min-width:56px;font-size:27px}
 @keyframes logoBesar{
-  0%,14%{transform:scale(1) translateY(0)}
-  34%,58%{transform:scale(2.3) translateY(8vh)}
-  78%,100%{transform:scale(1) translateY(0)}
+  0%,16%{transform:scale(1) translateY(0)}
+  26%,71%{transform:scale(2.3) translateY(8vh)}
+  81%,100%{transform:scale(1) translateY(0)}
 }
 @keyframes gambarLogoBesar{
-  0%,14%{transform:scale(1)}
-  34%,58%{transform:scale(1.15)}
-  78%,100%{transform:scale(1)}
+  0%,16%{transform:scale(1)}
+  26%,71%{transform:scale(1.15)}
+  81%,100%{transform:scale(1)}
 }
 }
 </style>
