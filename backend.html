@@ -67,7 +67,7 @@ input:focus,select:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,8
 }
 .switch:active{transform:scale(.92)}
 #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
-.btn-admin{display:inline-block;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);
+.btn-admin{display:none;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);
   transition:transform .15s ease;
   -webkit-tap-highlight-color:transparent;
 }
@@ -137,7 +137,7 @@ h1{font-size:34px}
 </div>
 
 <div class="wrap" id="panel" style="display:none">
-  <a class="btn-admin" href="admin.html">← Admin</a>
+  <a class="btn-admin" id="btnAdmin" href="admin.html">← Admin</a>
   <h1>Backend Menu</h1>
   <p class="sub">Tambah menu, hapus menu, atur tersedia atau habis, dan kelola sub pilihan dari sini.</p>
 
@@ -282,6 +282,7 @@ document.getElementById("pin").addEventListener("keydown", e => {
 });
 if(new URLSearchParams(location.search).get("dari") === "admin" &&
    sessionStorage.getItem("adminLogin") === "1"){
+  document.getElementById("btnAdmin").style.display = "inline-block";
   bukaPanel();
 }
 function mintaPassword(judul){
