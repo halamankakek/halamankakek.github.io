@@ -231,7 +231,7 @@ h1{font-size:34px}
 <div class="qrisNominal" id="qrisManualNominal"></div>
 <div class="qrisNota" id="qrisManualNota"></div>
 <div id="qrManual"></div>
-<p>Halaman Kakek, Makanan<br>NMID: ID1026663906190</p>
+<p>Halaman Kakek, Makanan<br>NMID: ID1026677767943</p>
 <div class="tombolBayar">
 <button onclick="tutupQrisManual()" style="background:#eef2e6;color:#5f7355">Tutup</button>
 <button onclick="verifManual()" style="background:#e67e22;color:#fff">✔️ Verifikasi</button>
@@ -275,7 +275,7 @@ h1{font-size:34px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const API="https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
-const QRIS_STATIS="00020101021126570011ID.DANA.WWW011893600915303801185002090380118500303UMI51440014ID.CO.QRIS.WWW0215ID10266639061900303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563049F55";
+const QRIS_STATIS="00020101021126570011ID.DANA.WWW011893600915303853634902090385363490303UMI51440014ID.CO.QRIS.WWW0215ID10266777679430303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563048BCC";
 const rp=n=>"Rp"+Number(n).toLocaleString("id-ID"),el=id=>document.getElementById(id);
 const tampil=(id,ya)=>el(id).style.display=ya?"flex":"none";
 const kirim=data=>fetch(API,{method:"POST",body:JSON.stringify(data)});
@@ -914,7 +914,7 @@ new QRCode(wadah,{text:qrisDinamis(p.total),width:260,height:260,correctLevel:QR
 const qrCanvas=wadah.querySelector("canvas");
 if(qrCanvas){x.drawImage(qrCanvas,(W-260)/2,y,260,260);y+=288}
 tengah("Halaman Kakek, Makanan","bold 15px monospace",24);
-tengah("NMID: ID1026663906190","13px monospace",30);
+tengah("NMID: ID1026677767943","13px monospace",30);
 ["Mohon untuk segera melakukan","pembayaran, agar pesanan anda","bisa kami proses secepatnya"]
 .forEach(t=>tengah(t,"15px monospace"));
 }else{
