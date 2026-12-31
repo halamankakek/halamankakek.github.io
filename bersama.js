@@ -189,13 +189,13 @@ function qrisDinamis(total){
   return kode + crc16(kode);
 }
 function diskonDari(p){
-  const m = String(p.catatan || "").match(
+  const pr = String(p.catatan || "").match(
     /Diskon\s+(\d+)%:\s*[−-]\s*Rp([\d.]+)\s+dari\s+Rp([\d.]+)/);
-  if(!m) return null;
+  if(!pr) return null;
   return {
-    persen: Number(m[1]),
-    potongan: Number(m[2].replace(/\./g, "")),
-    subtotal: Number(m[3].replace(/\./g, ""))
+    persen: Number(pr[1]),
+    potongan: Number(pr[2].replace(/\./g, "")),
+    subtotal: Number(pr[3].replace(/\./g, ""))
   };
 }
 
@@ -235,10 +235,10 @@ function pasangKredit(){
     if(wadah.querySelector(".kreditAthena")) return;
     const kredit = document.createElement("div");
     kredit.className = "kreditAthena no-print";
-    kredit.style.cssText = "text-align:center;margin:36px auto 0";
+    kredit.style.cssText = "text-align:right;margin:36px 0 0";
     kredit.innerHTML = `
       <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">CRAFTED BY</span>
-      <img src="athena.png" alt="Athena" style="width:56px!important;height:auto;display:block;margin:0 auto;mix-blend-mode:multiply">`;
+      <img src="athena.png" alt="Athena" style="width:56px!important;height:auto;display:block;margin:0 0 0 auto;mix-blend-mode:multiply">`;
     wadah.appendChild(kredit);
   });
 }
