@@ -79,13 +79,10 @@ let jenisPinAktif = null;
 let timerDiam = null;
 let timerKedaluwarsa = null;
 
-// Popup sentuh dari bersama.js, timer diam tetap khas Admin
+// Admin selalu tanpa popup sentuh dan tanpa layar penuh
 window.saatPointerDown = () => aturTimerDiam();
 document.addEventListener("keydown", aturTimerDiam);
-// Datang dari halaman lain atau tiket masih ada: tanpa popup
-siapkanSentuh({
-  tanpaPopup: !!new URLSearchParams(location.search).get("dari") || !!tiketAdmin()
-});
+siapkanSentuh({ tanpaPopup: true });
 
 // Login tiket Admin
 function tampilPanel(kedaluwarsa) {
