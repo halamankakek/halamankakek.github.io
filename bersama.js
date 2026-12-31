@@ -238,7 +238,7 @@ function pasangKredit(){
     kredit.style.cssText = "text-align:center;margin:36px auto 0";
     kredit.innerHTML = `
       <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">CRAFTED BY</span>
-      <img src="athena.png" alt="Athena" style="width:72px;height:auto;display:block;margin:0 auto;mix-blend-mode:multiply">`;
+      <img src="athena.png" alt="Athena" style="width:56px!important;height:auto;display:block;margin:0 auto;mix-blend-mode:multiply">`;
     wadah.appendChild(kredit);
   });
 }
