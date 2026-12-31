@@ -12,7 +12,7 @@
 <div id="login">
 <h1>🧾 Kasir</h1>
 <p class="sub">Halaman Kakek Coffee</p>
-<input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+<input id="pin" type="text" inputmode="numeric" placeholder="Masukkan PIN">
 <button class="btn" id="btnMasuk" onclick="masukLayar()">Masuk</button>
 </div>
 
@@ -134,6 +134,8 @@ siapkanSentuh({
 teks:"Sentuh layar untuk layar penuh, layar tetap menyala, dan suara pesanan",
 tanpaPopup:new URLSearchParams(location.search).get("dari")==="admin"||!!tiketAktif()
 });
+// Penyamaran PIN dari bersama.js, tampil titik-titik di semua browser
+pasangSamaran(el("pin"));
 
 function bukaPanel(){
 el("login").style.display="none";
@@ -146,13 +148,13 @@ const btn=el("btnMasuk");
 btn.disabled=true;btn.textContent="Memeriksa...";
 let hasil=null;
 try{
-hasil=await kirimServer({action:"login",jenis:"kasirLayar",pin:el("pin").value});
+hasil=await kirimServer({action:"login",jenis:"kasirLayar",pin:nilaiSamaran(el("pin"))});
 }catch(e){info("Gagal terhubung, coba lagi")}
 btn.disabled=false;btn.textContent="Masuk";
 if(!hasil)return;
 if(!hasil.ok)return info(hasil.pesan||"PIN salah");
 sessionStorage.setItem("tiketKasir",hasil.tiket);
-el("pin").value="";
+kosongkanSamaran(el("pin"));
 bukaPanel();
 }
 el("pin").addEventListener("keydown",e=>{
