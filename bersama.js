@@ -42,6 +42,82 @@ async function ambilJson(url){
   }finally{ clearTimeout(timer); }
 }
 
+// ===== Penyamaran PIN: tampil titik-titik di semua browser =====
+// Kolomnya teks biasa, bukan password, supaya Chrome tidak menganggapnya
+// sandi dan tidak memunculkan peringatan sandi bocor. Nilai asli disimpan
+// di belakang layar, kolom hanya menampilkan titik-titik.
+const samaranPin = new WeakMap();
+function tampilSamaran(input){
+  const data = samaranPin.get(input);
+  if(data) input.value = "•".repeat(data.nilai.length);
+}
+function pasangSamaran(input){
+  if(!input || samaranPin.has(input)) return;
+  const data = { nilai: "" };
+  samaranPin.set(input, data);
+  input.type = "text";
+  input.autocomplete = "off";
+  input.setAttribute("autocapitalize", "off");
+  input.setAttribute("autocorrect", "off");
+  input.spellcheck = false;
+  const sisip = teks => {
+    const awal = input.selectionStart ?? data.nilai.length;
+    const akhir = input.selectionEnd ?? awal;
+    data.nilai = data.nilai.slice(0, awal) + teks + data.nilai.slice(akhir);
+    tampilSamaran(input);
+    const posisi = awal + teks.length;
+    input.setSelectionRange(posisi, posisi);
+  };
+  const hapus = maju => {
+    let awal = input.selectionStart ?? data.nilai.length;
+    let akhir = input.selectionEnd ?? awal;
+    if(awal === akhir){
+      if(maju) akhir = Math.min(data.nilai.length, akhir + 1);
+      else awal = Math.max(0, awal - 1);
+    }
+    data.nilai = data.nilai.slice(0, awal) + data.nilai.slice(akhir);
+    tampilSamaran(input);
+    input.setSelectionRange(awal, awal);
+  };
+  input.addEventListener("beforeinput", e => {
+    if(e.inputType.startsWith("insert")){
+      const teks = e.data ??
+        (e.dataTransfer ? e.dataTransfer.getData("text") : null);
+      if(teks === null) return;
+      e.preventDefault();
+      sisip(teks);
+    }else if(e.inputType === "deleteContentBackward" ||
+             e.inputType === "deleteByCut"){
+      e.preventDefault();
+      hapus(false);
+    }else if(e.inputType === "deleteContentForward"){
+      e.preventDefault();
+      hapus(true);
+    }
+  });
+  input.addEventListener("paste", e => {
+    e.preventDefault();
+    sisip((e.clipboardData || window.clipboardData).getData("text"));
+  });
+  input.addEventListener("input", () => {
+    // Cadangan kalau browser tidak mengirim beforeinput:
+    // tampilan yang bukan titik-titik dianggap ketikan asli
+    if(/[^•]/.test(input.value)){
+      data.nilai = input.value.replace(/•/g, "");
+      tampilSamaran(input);
+    }
+  });
+}
+function nilaiSamaran(input){
+  const data = samaranPin.get(input);
+  return data ? data.nilai : input.value;
+}
+function kosongkanSamaran(input){
+  const data = samaranPin.get(input);
+  if(data) data.nilai = "";
+  input.value = "";
+}
+
 // ===== Cek PIN dan modal password =====
 let pesanPinTerakhir = "";
 async function cekPinJenis(jenis, pin){
@@ -59,14 +135,15 @@ function mintaPassword(judul){
     document.body.insertAdjacentHTML("beforeend", `
     <div id="modalPw" class="modalTengah no-print"><div class="kotakPw">
       <div class="ikonPw">🔒</div><h3>Password</h3><p id="pwJudul"></p>
-      <input id="pwInput" type="password" inputmode="numeric" placeholder="••••••">
+      <input id="pwInput" type="text" inputmode="numeric" placeholder="••••••">
       <div class="tombolPw"><button id="pwBatal">Batal</button><button id="pwOke">Oke</button></div>
     </div></div>`);
   }
   return new Promise(resolve => {
     const modal = el("modalPw"), input = el("pwInput");
+    pasangSamaran(input);
     el("pwJudul").textContent = judul;
-    input.value = "";
+    kosongkanSamaran(input);
     modal.style.display = "flex";
     setTimeout(() => input.focus(), 50);
     const selesai = nilai => {
@@ -74,9 +151,9 @@ function mintaPassword(judul){
       el("pwOke").onclick = el("pwBatal").onclick = input.onkeydown = null;
       resolve(nilai);
     };
-    el("pwOke").onclick = () => selesai(input.value);
+    el("pwOke").onclick = () => selesai(nilaiSamaran(input));
     el("pwBatal").onclick = () => selesai(null);
-    input.onkeydown = e => { if(e.key === "Enter") selesai(input.value); };
+    input.onkeydown = e => { if(e.key === "Enter") selesai(nilaiSamaran(input)); };
   });
 }
 async function mintaPinKasir(judul){
