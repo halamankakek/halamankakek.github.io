@@ -100,6 +100,8 @@ input:focus,select:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,8
 .ikon-pilih.terpilih{border-color:#3d5c46;background:#eef2e6;box-shadow:0 0 0 2px rgba(61,92,70,.25)}
 .panel-edit-kat{background:#f7f9f2;border:1px solid #e9eee0;border-radius:14px;padding:13px;grid-column:1/-1}
 .badge-best{display:inline-block;background:#f5b301;color:#3d2c00;font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:5px;vertical-align:middle}
+.aksi-kat{display:flex;flex-direction:column;gap:6px}
+.aksi-kat button{text-align:center}
 @media(min-width:900px){
 .wrap{max-width:1080px;padding:38px 30px 56px}
 h1{font-size:34px}
@@ -349,8 +351,10 @@ function render(){
           <div class="ikon">${k.ikon}</div>
           <div class="teks"><b>${k.nama}</b>
           <small>${items.length} menu${habis ? " · " + habis + " habis" : ""}</small></div>
-          <button class="btn-sub" onclick="event.stopPropagation();bukaEditKategori('${k.nama}')">✏️ Edit</button>
-          <button class="hapus-kat" onclick="event.stopPropagation();hapusKategori('${k.nama}')">🗑️ Hapus</button>
+          <div class="aksi-kat">
+            <button class="btn-sub" onclick="event.stopPropagation();bukaEditKategori('${k.nama}')">✏️ Edit</button>
+            <button class="hapus-kat" onclick="event.stopPropagation();hapusKategori('${k.nama}')">🗑️ Hapus</button>
+          </div>
           <div class="panah">›</div></div>
           ${editKategori === k.nama ? `<div class="panel-edit-kat">
             <label>Nama kategori</label>
