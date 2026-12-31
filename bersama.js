@@ -210,3 +210,21 @@ function badgeBestSeller(menuBestSeller, m, kelas){
   if(peringkat < 0 || peringkat > 2) return "";
   return `<span class="${kelas}">${"⭐".repeat(3 - peringkat)} Best Seller ${peringkat + 1}</span>`;
 }
+
+// ===== Logo di semua halaman =====
+function pasangLogo(){
+  document.querySelectorAll("#login, .wrap").forEach(wadah => {
+    if(wadah.querySelector(".logoHK")) return;
+    const img = document.createElement("img");
+    img.src = "logo.png";
+    img.alt = "Logo Halaman Kakek Coffee";
+    img.className = "logoHK";
+    img.style.cssText = "width:180px;height:auto;display:block;margin:0 auto 10px;mix-blend-mode:multiply;clip-path:inset(0 3% 0 3%)";
+    const kepala = wadah.querySelector(".kepala");
+    if(kepala) wadah.insertBefore(img, kepala);
+    else wadah.insertBefore(img, wadah.firstChild);
+  });
+}
+if(document.readyState === "loading")
+  document.addEventListener("DOMContentLoaded", pasangLogo);
+else pasangLogo();
