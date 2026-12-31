@@ -17,7 +17,7 @@
 </div>
 
 <div class="wrap" id="panel" style="display:none">
-<a class="btn-admin" id="btnAdmin" href="admin.html?dari=kasir">← Admin</a>
+<a class="btn-admin" id="btnAdmin" href="admin.html?dari=kasir"><span class="ikon-tombol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Admin</a>
 <h1>Kasir</h1>
 <p class="sub">Otomatis refresh tiap 3 detik · <span id="info">memuat...</span></p>
 <button class="btn" id="btnManual" onclick="bukaManual()">+ Pesanan Manual</button>
@@ -60,7 +60,7 @@
 <div class="rincianDiskon" id="rincianDiskon"></div>
 </div>
 <div class="totalManual"><span>Total</span><b id="totalManual">Rp0</b></div>
-<div class="tombolBayar"><button id="manualSimpan" onclick="simpanManual()" style="background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff">Simpan Pesanan</button></div>
+<div class="tombolBayar"><button id="manualSimpan" onclick="simpanManual()">Simpan Pesanan</button></div>
 <button class="btn-kembali-keranjang" onclick="tutupKeranjangManual()">Kembali</button>
 </div></div>
 
@@ -71,8 +71,8 @@
 <div id="qrManual"></div>
 <p>Halaman Kakek, Makanan<br>NMID: ID1026677767943</p>
 <div class="tombolBayar">
-<button onclick="tutupQrisManual()" style="background:#eef2e6;color:#5f7355">Tutup</button>
-<button onclick="verifManual()" style="background:#e67e22;color:#fff">✔️ Verifikasi</button>
+<button class="btn-batal-qris" onclick="tutupQrisManual()">Tutup</button>
+<button class="btn-verif" onclick="verifManual()">✔️ Verifikasi</button>
 </div>
 </div></div>
 
@@ -83,7 +83,7 @@
 <button onclick="pilihBayarTunai()">💵 Tunai</button>
 <button onclick="pilihBayarQris()">📱 QRIS</button>
 </div>
-<div class="tombolBayar"><button onclick="tutupPilihBayar()" style="background:#eef2e6;color:#5f7355">Batal</button></div>
+<div class="tombolBayar"><button class="btn-batal-pilih" onclick="tutupPilihBayar()">Batal</button></div>
 </div></div>
 
 <div id="modalBayar" class="modalTengah"><div class="kotakBayar">
@@ -127,7 +127,7 @@ const cariNota=nota=>dataTerakhir.find(x=>x.nota===nota);
 
 if(new URLSearchParams(location.search).get("dari")==="admin"||
    /admin(\.html)?([?#]|$)/.test(document.referrer)||tiketAdmin())
-  el("btnAdmin").style.display="inline-block";
+  el("btnAdmin").style.display="inline-flex";
 // Popup sentuh dari bersama.js, suara dan reload tetap khas Kasir
 window.saatSentuh=()=>{pancingSuara();aturReloadBesar()};
 siapkanSentuh({
