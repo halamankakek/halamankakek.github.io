@@ -60,11 +60,13 @@ body.halaman-kasir .chipVar button.aktif{--atas:#7d9270;--bawah:#5f7355}
 button:disabled{background-image:none;background-color:#bec6b6;color:#eef2e6;box-shadow:none;cursor:not-allowed}
 button:disabled:active{transform:none;background-position:0 0}
 
-.btn-admin{border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);-webkit-tap-highlight-color:transparent}
+.btn-admin{border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 44px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:190px}
 .btn-admin:hover{transform:scale(1.03)}
 .btn-admin:active{transform:scale(.96)}
 body.halaman-backend .btn-admin,body.halaman-kasir .btn-admin{display:none}
-body.halaman-laporan .btn-admin{display:inline-block}
+body.halaman-laporan .btn-admin{display:inline-flex}
+.ikon-tombol{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+.ikon-tombol svg{width:18px;height:18px;display:block}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
 body.halaman-laporan .kosong{padding:26px 0}
 @media(hover:none){
@@ -121,7 +123,7 @@ body.halaman-laporan .kotak.piutang{background:#fdf0d5}
 body.halaman-laporan .kotak.piutang small,body.halaman-laporan .kotak.piutang b{color:#92600a}
 
 /* ===== Index ===== */
-body.halaman-index .kembali{border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;margin-bottom:13px;text-decoration:none;display:inline-block;box-shadow:0 3px 9px rgba(36,56,43,.07);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.halaman-index .kembali{border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 44px;border-radius:999px;margin-bottom:13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:190px;box-shadow:0 3px 9px rgba(36,56,43,.07);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 body.halaman-index .kembali:hover{transform:scale(1.03)}
 body.halaman-index .kembali:active{transform:scale(.96)}
 body.halaman-index .grid{display:flex;flex-direction:column;gap:11px}
@@ -201,7 +203,7 @@ body.halaman-backend .kat b{font-size:15px;letter-spacing:.5px}
 body.halaman-backend .kat small{display:block;color:#9aa593;margin-top:2px;font-size:11px}
 body.halaman-backend .kat .panah{width:36px;height:36px;min-width:36px;border-radius:50%;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;padding-bottom:3px;box-shadow:0 5px 12px rgba(36,56,43,.25);transition:transform .12s ease}
 body.halaman-backend .kat:hover .panah{transform:translateX(3px)}
-body.halaman-backend .kembali{border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;margin-bottom:13px;box-shadow:0 3px 9px rgba(36,56,43,.07)}
+body.halaman-backend .kembali{border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 44px;border-radius:999px;margin-bottom:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:190px}
 body.halaman-backend .item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f2e8}
 body.halaman-backend .item.habis{opacity:.45}
 body.halaman-backend .item .ikon{font-size:20px;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;width:40px;height:40px;min-width:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
@@ -244,7 +246,7 @@ body.halaman-backend .aksi-kat button{text-align:center}
 body.halaman-admin #login,body.halaman-kasir #login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
 body.halaman-admin #panel{display:none}
 body.halaman-admin .atasAdmin{display:flex;justify-content:space-between;align-items:center;gap:12px}
-body.halaman-admin .btn-keluar{border:1.5px solid #f3d2d2;color:#c0392b;font-weight:700;padding:9px 17px;border-radius:999px;font-size:13px;box-shadow:0 3px 9px rgba(192,57,43,.1)}
+body.halaman-admin .btn-keluar{border:1.5px solid #f3d2d2;color:#c0392b;font-weight:700;padding:9px 44px;border-radius:999px;font-size:13px;box-shadow:0 3px 9px rgba(192,57,43,.1);display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:190px}
 body.halaman-admin .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 body.halaman-admin .kartu{display:block;background:#fffef9;border:1.5px solid #e9eee0;border-radius:20px;padding:20px 16px;text-decoration:none;color:#24382b;box-shadow:0 5px 15px rgba(36,56,43,.06);text-align:left;width:100%;transition:transform .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent}
 body.halaman-admin .kartu:active{transform:scale(.96)}
@@ -465,7 +467,7 @@ body.halaman-admin .kartu.lebar .ikon{margin-bottom:0;flex:none}
 body.halaman-admin #panelPin{border-radius:22px;padding:24px;max-width:640px}
 body.halaman-admin #panelPin h2{font-size:17px}
 body.halaman-admin .btn-pin{padding:15px 24px}
-body.halaman-admin .btn-keluar{padding:10px 19px}
+body.halaman-admin .btn-keluar{padding:10px 44px}
 body.halaman-kasir .sub{font-size:13px}
 body.halaman-kasir #btnManual{width:auto;padding:14px 26px}
 body.halaman-kasir .tabs{max-width:560px}
