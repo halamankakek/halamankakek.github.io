@@ -213,7 +213,7 @@ function badgeBestSeller(menuBestSeller, m, kelas){
 
 // ===== Logo di semua halaman =====
 function pasangLogo(){
-  const lebar = document.body.classList.contains("halaman-index") ? 230 : 200;
+  const lebar = document.body.classList.contains("halaman-index") ? 280 : 200;
   document.querySelectorAll("#login, .wrap").forEach(wadah => {
     if(wadah.querySelector(".logoHK")) return;
     const img = document.createElement("img");
