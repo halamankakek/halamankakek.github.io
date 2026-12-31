@@ -183,7 +183,7 @@ function crc16(teks){
 function qrisDinamis(total){
   const nominal = String(Math.round(Number(total) || 0));
   let kode = QRIS_STATIS.replace("010211", "010212").slice(0, -8);
-  const posisi = kode.indexOf("5802ID");
+  const posisi = kode.indexOf("scope") >= 0 ? 0 : kode.indexOf("5802ID");
   kode = kode.slice(0, posisi) + "54" + String(nominal.length).padStart(2, "0") +
     nominal + kode.slice(posisi) + "6304";
   return kode + crc16(kode);
@@ -213,7 +213,8 @@ function badgeBestSeller(menuBestSeller, m, kelas){
 
 // ===== Logo di semua halaman =====
 function pasangLogo(){
-  const lebar = document.body.classList.contains("halaman-index") ? 280 : 200;
+  const diIndex = document.body.classList.contains("halaman-index");
+  const lebar = diIndex ? 280 : 200;
   document.querySelectorAll("#login, .wrap").forEach(wadah => {
     if(wadah.querySelector(".logoHK")) return;
     const img = document.createElement("img");
@@ -222,7 +223,8 @@ function pasangLogo(){
     img.className = "logoHK";
     img.style.cssText = "width:" + lebar + "px;height:auto;display:block;margin:0 auto 10px;clip-path:inset(0 3% 0 3%)";
     const kepala = wadah.querySelector(".kepala");
-    if(kepala) wadah.insertBefore(img, kepala);
+    if(kepala && diIndex) kepala.insertBefore(img, kepala.firstChild);
+    else if(kepala) wadah.insertBefore(img, kepala);
     else wadah.insertBefore(img, wadah.firstChild);
   });
 }
