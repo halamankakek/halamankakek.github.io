@@ -388,9 +388,11 @@ el("qrManual").innerHTML="";
 new QRCode(el("qrManual"),{text:qrisDinamis(total),width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
 tampil("modalQrisManual",true);
 }
+const popupPesanan=(judul,nota,total)=>tanya("Nota "+nota+" · "+rp(total),
+{ikon:"✅",judul,oke:"OK",satuTombol:true});
 async function simpanManual(){
 const items=Object.values(keranjang);
-if(!items.length)return info("Pilih menu dulu");
+if(!items.length)return popupGagal("Pilih menu dulu");
 const total=totalKeranjang();
 let bagianCatatan=items.filter(x=>x.catatan.trim()).map(x=>x.nama+": "+x.catatan.trim());
 if(modeEdit&&modeEdit.catatanSisa.length)bagianCatatan.push(...modeEdit.catatanSisa);
@@ -400,20 +402,32 @@ const catatan=bagianCatatan.join(" | ");
 const pesanan=items.map(x=>x.nama+" x"+x.qty).join(", ");
 const btn=el("manualSimpan");
 btn.disabled=true;btn.textContent="Menyimpan...";
+let hasil;
+try{
 if(modeEdit){
-await kirim({action:"ubahPesanan",nota:modeEdit.nota,pesanan,catatan,total});
+const notaEdit=modeEdit.nota;
+hasil=await kirim({action:"ubahPesanan",nota:notaEdit,pesanan,catatan,total});
 btn.disabled=false;btn.textContent="Simpan Perubahan";
+if(!hasil.ok)return popupGagal(hasil.pesan||"Gagal menyimpan, coba lagi");
 tutupManual();gantiTab("masuk");muat();
+await popupPesanan("Pesanan Berhasil Diperbarui",notaEdit,total);
 return;
 }
 const nota="HK-"+Date.now().toString().slice(-6);
-const hasil=await kirim({action:"pesan",nota,
+hasil=await kirim({action:"pesan",nota,
 nama:el("manualNama").value.trim()||"Kasir",
 pesanan,catatan,total,metode:"❌"});
+btn.disabled=false;btn.textContent="Simpan Pesanan";
+if(!hasil.ok)return popupGagal(hasil.pesan||"Gagal menyimpan, coba lagi");
 const notaBaru=hasil.nota||nota;
 if(notaDikenal&&!notaDikenal.includes(notaBaru))notaDikenal.push(notaBaru);
-btn.disabled=false;btn.textContent="Simpan Pesanan";
 tutupManual();gantiTab("masuk");muat();
+await popupPesanan("Pesanan Berhasil Dibuat",notaBaru,total);
+}catch(e){
+btn.disabled=false;
+btn.textContent=modeEdit?"Simpan Perubahan":"Simpan Pesanan";
+await popupGagal("Gagal terhubung, coba lagi");
+}
 }
 async function tutupQrisManual(){
 const nota=notaQrisManual,p=cariNota(nota);
