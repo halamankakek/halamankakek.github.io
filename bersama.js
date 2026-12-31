@@ -132,8 +132,10 @@ function info(teks){
 
 // ===== Popup sentuh, layar penuh, layar tetap menyala =====
 let sudahSentuh = false;
+let tanpaFullscreen = false;
 async function jagaLayar(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
 function masukFullscreen(){
+  if(tanpaFullscreen) return;
   if(!document.fullscreenElement && document.documentElement.requestFullscreen)
     document.documentElement.requestFullscreen().catch(() => {});
 }
@@ -160,6 +162,7 @@ function siapkanSentuh(opsi){
   </div></div>`);
   if(opsi.tanpaPopup){
     sudahSentuh = true;
+    tanpaFullscreen = true;
     el("popupSentuh").style.display = "none";
     jagaLayar();
   }
