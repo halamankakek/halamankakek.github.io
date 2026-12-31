@@ -61,10 +61,6 @@ th:last-child,td:last-child{text-align:right}
 #judulCetak{display:none}
 .kepalaGrafik{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .kepalaGrafik h2{margin:0}
-.pilihGrafik{display:flex;gap:5px;padding:4px;background:#eef2e6;border:1px solid #e3e9d8;border-radius:999px}
-.pilihGrafik button{border:0;border-radius:999px;padding:8px 14px;background:transparent;color:#5f7355;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
-.pilihGrafik button:active{transform:scale(.94)}
-.pilihGrafik button.aktif{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 4px 10px rgba(36,56,43,.2)}
 #grafik{margin-top:8px}
 #grafik svg{width:100%;height:auto;display:block}
 .infoGrafik{color:#8a9682;font-size:12px;margin-top:4px}
@@ -119,7 +115,6 @@ th{padding:10px 8px;position:sticky;top:0}
 td{padding:9px 8px}
 tbody tr:nth-child(even) td{background:#fbfaf5}
 tr:hover td{background:#eef2e6}
-.pilihGrafik button{padding:9px 18px;font-size:13px}
 #btnCetak{padding:15px;border-radius:14px;font-size:15px}
 .kolom{gap:18px}
 }
@@ -178,10 +173,6 @@ tr:hover td{background:#eef2e6}
   <div class="kartu no-print" style="margin-bottom:14px">
     <div class="kepalaGrafik">
       <h2>📈 Grafik Penjualan</h2>
-      <div class="pilihGrafik">
-        <button id="grafik7" class="aktif" onclick="gantiGrafik(7)">1 Minggu</button>
-        <button id="grafik30" onclick="gantiGrafik(30)">1 Bulan</button>
-      </div>
     </div>
     <div id="grafik"></div>
     <div class="infoGrafik" id="infoGrafik"></div>
@@ -264,7 +255,6 @@ const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 let dataTerakhir = [];
 let pengeluaranTerakhir = [];
 let barisEditPengeluaran = null;
-let grafikHari = 7;
 let sudahSentuh = false;
 let timerMuat = null;
 let pesanPinTerakhir = "";
@@ -522,25 +512,89 @@ function diskonDari(p){
     subtotal: Number(m[3].replace(/\./g, ""))
   };
 }
-function gantiGrafik(hari){
-  grafikHari = hari;
-  document.getElementById("grafik7").classList.toggle("aktif", hari === 7);
-  document.getElementById("grafik30").classList.toggle("aktif", hari === 30);
-  renderGrafik();
-}
-function renderGrafik(){
-  const perTanggal = {};
-  dataTerakhir.forEach(p => {
-    if(p.status !== "Selesai" || p.bayar !== "Sudah Bayar") return;
-    const tgl = tanggalDari(p);
-    perTanggal[tgl] = (perTanggal[tgl] || 0) + Number(p.total || 0);
-  });
+function renderGrafik(lunas){
+  const dari = document.getElementById("dari").value;
+  const sampai = document.getElementById("sampai").value;
   const titik = [];
-  const kini = new Date();
-  for(let i = grafikHari - 1; i >= 0; i--){
-    const d = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate() - i);
-    const tgl = tglStr(d);
-    titik.push({tgl:tgl, tanggal:d, total:perTanggal[tgl] || 0});
+  let keterangan = "";
+  let langkahLabel = 1;
+  if(dari && sampai && dari === sampai){
+    // Satu hari: per jam
+    const perJam = {};
+    lunas.forEach(p => {
+      const jam = Number(String(p.waktu || "").slice(0, 2));
+      if(isNaN(jam)) return;
+      perJam[jam] = (perJam[jam] || 0) + Number(p.total || 0);
+    });
+    for(let jam = 0; jam < 24; jam++){
+      const labelJam = String(jam).padStart(2, "0") + ".00";
+      titik.push({
+        label: labelJam,
+        labelInfo: labelTanggal(dari) + " pukul " + labelJam,
+        total: perJam[jam] || 0
+      });
+    }
+    keterangan = labelTanggal(dari) + " per jam";
+    langkahLabel = 3;
+  }else if(!dari && !sampai || dari && sampai &&
+      (new Date(sampai) - new Date(dari)) / 86400000 > 62){
+    // Semua atau rentang panjang: per bulan
+    const perBulan = {};
+    lunas.forEach(p => {
+      const kunci = tanggalDari(p).slice(0, 7);
+      if(!kunci) return;
+      perBulan[kunci] = (perBulan[kunci] || 0) + Number(p.total || 0);
+    });
+    const kini = new Date();
+    let awal = dari ? new Date(dari + "T00:00:00") : null;
+    if(!awal){
+      const kunciAwal = Object.keys(perBulan).sort()[0];
+      awal = kunciAwal ? new Date(kunciAwal + "-01T00:00:00")
+        : new Date(kini.getFullYear(), kini.getMonth(), 1);
+    }
+    let akhir = sampai ? new Date(sampai + "T00:00:00")
+      : new Date(kini.getFullYear(), kini.getMonth(), 1);
+    const kunciAkhirData = Object.keys(perBulan).sort().pop();
+    if(kunciAkhirData){
+      const akhirData = new Date(kunciAkhirData + "-01T00:00:00");
+      if(akhirData > akhir) akhir = akhirData;
+    }
+    for(let d = new Date(awal.getFullYear(), awal.getMonth(), 1);
+        d <= akhir;
+        d = new Date(d.getFullYear(), d.getMonth() + 1, 1)){
+      const kunci = tglStr(d).slice(0, 7);
+      titik.push({
+        label: d.toLocaleDateString("id-ID", {month:"short"}) + " " +
+          String(d.getFullYear()).slice(2),
+        labelInfo: d.toLocaleDateString("id-ID", {month:"long", year:"numeric"}),
+        total: perBulan[kunci] || 0
+      });
+    }
+    keterangan = dari && sampai
+      ? labelTanggal(dari) + " - " + labelTanggal(sampai) + " per bulan"
+      : "Semua periode per bulan";
+    langkahLabel = Math.max(1, Math.ceil(titik.length / 12));
+  }else{
+    // Rentang sampai 62 hari: per hari
+    const perTanggal = {};
+    lunas.forEach(p => {
+      const tgl = tanggalDari(p);
+      perTanggal[tgl] = (perTanggal[tgl] || 0) + Number(p.total || 0);
+    });
+    const awal = new Date((dari || sampai) + "T00:00:00");
+    const akhir = new Date((sampai || dari) + "T00:00:00");
+    for(let d = new Date(awal); d <= akhir; d.setDate(d.getDate() + 1)){
+      const tgl = tglStr(d);
+      titik.push({
+        label: titik.length < 7 || (akhir - awal) / 86400000 < 7
+          ? d.toLocaleDateString("id-ID", {weekday:"short"}) + " " + d.getDate()
+          : d.getDate() + "/" + (d.getMonth() + 1),
+        labelInfo: labelTanggal(tgl),
+        total: perTanggal[tgl] || 0
+      });
+    }
+    keterangan = labelTanggal(tglStr(awal)) + " - " + labelTanggal(tglStr(akhir)) + " per hari";
+    langkahLabel = titik.length <= 7 ? 1 : 5;
   }
   const maks = Math.max(...titik.map(t => t.total), 1);
   const totalGrafik = titik.reduce((t,x) => t + x.total, 0);
@@ -550,7 +604,6 @@ function renderGrafik(){
   const yDari = nilai => atas + tinggi - nilai / maks * tinggi;
   const garis = titik.map((t,i) => xDari(i).toFixed(1) + "," + yDari(t.total).toFixed(1)).join(" ");
   const area = kiri + "," + (atas + tinggi) + " " + garis + " " + (kiri + lebar) + "," + (atas + tinggi);
-  const langkahLabel = grafikHari === 7 ? 1 : 5;
   document.getElementById("grafik").innerHTML = `
   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik penjualan">
     <defs>
@@ -565,19 +618,17 @@ function renderGrafik(){
     <polygon points="${area}" fill="url(#gradGrafik)"/>
     <polyline points="${garis}" fill="none" stroke="#3d5c46" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
     ${titik.map((t,i) => `
-      <circle cx="${xDari(i)}" cy="${yDari(t.total)}" r="${grafikHari === 7 ? 5 : 3.5}"
+      <circle cx="${xDari(i)}" cy="${yDari(t.total)}" r="${titik.length <= 7 ? 5 : 3.5}"
         fill="${t.total === maks && maks > 1 ? "#e67e22" : "#fff"}" stroke="#3d5c46" stroke-width="2.5"
-        style="cursor:pointer" onclick="info('${labelTanggal(t.tgl)}: ${rp(t.total)}')">
-        <title>${labelTanggal(t.tgl)}: ${rp(t.total)}</title>
+        style="cursor:pointer" onclick="info('${t.labelInfo}: ${rp(t.total)}')">
+        <title>${t.labelInfo}: ${rp(t.total)}</title>
       </circle>
       ${i % langkahLabel === 0 || i === titik.length - 1 ? `
-      <text x="${xDari(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#8a9682">${grafikHari === 7
-        ? t.tanggal.toLocaleDateString("id-ID",{weekday:"short"}) + " " + t.tanggal.getDate()
-        : t.tanggal.getDate() + "/" + (t.tanggal.getMonth() + 1)}</text>` : ""}`).join("")}
+      <text x="${xDari(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#8a9682">${t.label}</text>` : ""}`).join("")}
   </svg>`;
   document.getElementById("infoGrafik").textContent =
-    (grafikHari === 7 ? "7 hari terakhir" : "30 hari terakhir") +
-    " · Total " + rp(totalGrafik) + " · Sentuh titik untuk melihat nominal per hari";
+    keterangan + " · Total " + rp(totalGrafik) +
+    " · Sentuh titik untuk melihat nominalnya";
 }
 function render(){
   const dari = document.getElementById("dari").value;
@@ -633,7 +684,7 @@ function render(){
     <div class="kotak"><small>TOTAL PENGELUARAN</small><b>${rp(totalKeluarBiasa)}</b></div>
     <div class="kotak utama"><small>LABA BERSIH</small><b>${rp(laba)}</b></div>
     <div class="kotak piutang"><small>PIUTANG</small><b>${rp(piutang)}</b></div>`;
-  renderGrafik();
+  renderGrafik(lunas);
   const menu = {};
   lunas.forEach(p => {
     p.pesanan.split(", ").forEach(s => {
