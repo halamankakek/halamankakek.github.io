@@ -198,8 +198,13 @@ async function simpanPengeluaran(){
   const kategori = document.getElementById("keluarKategori").value;
   const keterangan = document.getElementById("keluarKeterangan").value.trim();
   const jumlahInput = Number(document.getElementById("keluarJumlah").value || 0);
-  if(!tanggal || jumlahInput <= 0){ info("Tanggal dan jumlah wajib diisi"); return; }
+  if(!tanggal || jumlahInput <= 0){
+    await tanya("Tanggal dan jumlah wajib diisi",
+      {ikon:"❌", judul:"Gagal Menyimpan", oke:"OK", bahaya:true});
+    return;
+  }
   const jumlah = jumlahInput;
+  const sedangEdit = !!barisEditPengeluaran;
   const btn = document.getElementById("btnSimpanKeluar");
   btn.disabled = true;
   btn.textContent = "Menyimpan...";
@@ -214,7 +219,8 @@ async function simpanPengeluaran(){
   btn.disabled = false;
   if(!hasil.ok){
     btn.textContent = barisEditPengeluaran ? "Simpan Perubahan" : "Simpan";
-    info(hasil.pesan || "Gagal menyimpan, coba lagi");
+    await tanya(hasil.pesan || "Gagal menyimpan, coba lagi",
+      {ikon:"❌", judul:"Gagal Menyimpan", oke:"OK", bahaya:true});
     return;
   }
   barisEditPengeluaran = null;
@@ -222,7 +228,10 @@ async function simpanPengeluaran(){
   document.getElementById("keluarKeterangan").value = "";
   document.getElementById("keluarJumlah").value = "";
   btn.textContent = "Simpan";
+  document.getElementById("menuCatatPengeluaran").style.display = "none";
   muat();
+  await tanya(sedangEdit ? "Perubahan berhasil disimpan." : "Catatan berhasil disimpan.",
+    {ikon:"✅", judul:"Data Tersimpan", oke:"OK"});
 }
 function tanggalDari(p){
   if(p.tanggal) return p.tanggal;
