@@ -7,565 +7,479 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(170deg,#fbfaf5 0%,#f4f7ee 60%,#fbf6e9 100%);min-height:100vh;margin:0;color:#24382b;font-size:14px}
-.wrap{max-width:560px;margin:auto;padding:20px 15px 42px}
-h1{font-family:'Fraunces',serif;font-size:25px;margin:8px 0 2px;color:#24382b}
-.sub{color:#8a9682;font-size:12px;margin-bottom:18px;line-height:1.55}
-.kartu{background:#fffef9;border:1px solid #e9eee0;border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 5px 15px rgba(36,56,43,.06)}
-.kartu h2{font-size:15px;margin:0 0 12px}
-.judul-lipat{margin:0 !important;cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent;user-select:none}
-.judul-lipat .panah-lipat{color:#b7c2a8;font-size:16px}
-.form-lipat{display:none;margin-top:12px}
-label{font-size:12px;font-weight:700;color:#5f7355}
-input,select{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(170deg,#fbfaf5 0%,#f4f7ee 60%,#fbf6e9 100%);min-height:100vh;margin:0;color:#24382b}
+.wrap{max-width:560px;margin:auto;padding:24px 16px 42px}
+h1{font-family:'Fraunces',serif;font-size:26px;margin:0 0 4px}
+.sub{color:#8a9682;font-size:13px;margin-bottom:18px}
+.atas{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.btn-kembali{border:1.5px solid #dfe5d4;background:#fff;color:#5f7355;font-weight:700;padding:9px 16px;border-radius:999px;font-size:13px;text-decoration:none;white-space:nowrap}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.35;cursor:not-allowed}
+input,select{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none}
 input:focus,select:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
-.baris{display:flex;gap:10px}
-.baris>div{flex:1}
-.btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 7px 16px rgba(36,56,43,.2)}
-.grid{display:flex;flex-direction:column;gap:11px}
-.kat{background:#fff;border:1.5px solid #e3e9d8;border-radius:18px;padding:15px;box-shadow:0 4px 0 #dfe5d4,0 8px 18px rgba(36,56,43,.05);cursor:pointer;display:flex;align-items:center;gap:13px;text-align:left;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .12s ease,box-shadow .12s ease}
-.kat:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 #dfe5d4}
-.kat .ikon{font-size:26px;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;width:54px;height:54px;min-width:54px;border-radius:15px;display:flex;align-items:center;justify-content:center}
-.kat .teks{flex:1}
-.kat b{font-size:15px;letter-spacing:.5px}
-.kat small{display:block;color:#9aa593;margin-top:2px;font-size:11px}
-.kat .panah{width:36px;height:36px;min-width:36px;border-radius:50%;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;padding-bottom:3px;box-shadow:0 5px 12px rgba(36,56,43,.25);transition:transform .15s ease}
-.kat:hover .panah{transform:translateX(3px)}
-.kembali{border:1.5px solid #dfe5d4;background:#fff;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;cursor:pointer;font-family:inherit;margin-bottom:13px;box-shadow:0 3px 9px rgba(36,56,43,.07)}
-.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f2e8}
-.item.habis{opacity:.45}
-.item .ikon{font-size:20px;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;width:40px;height:40px;min-width:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+label{font-size:12px;font-weight:700;color:#5f7355;display:block}
+.btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-weight:700;font-size:14px;box-shadow:0 7px 16px rgba(36,56,43,.2)}
+.kartu{background:#fffef9;border:1px solid #e9eee0;border-radius:20px;padding:19px 17px;margin-bottom:14px;box-shadow:0 5px 15px rgba(36,56,43,.06)}
+.kartu h2{font-size:15px;margin:0 0 14px}
+.baris2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.katJudul{font-family:'Fraunces',serif;font-size:18px;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.btn-hapusKat{border:1.5px solid #f3d2d2;background:#fdecec;color:#c0392b;font-weight:700;padding:7px 13px;border-radius:999px;font-size:12px;font-family:'Plus Jakarta Sans',sans-serif}
+.item{display:flex;align-items:center;gap:12px;background:#fffef9;border:1px solid #e9eee0;border-radius:16px;padding:13px 14px;margin-bottom:9px;box-shadow:0 3px 10px rgba(36,56,43,.05)}
+.item .ikon{font-size:24px;width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;border-radius:13px}
 .item .info{flex:1;min-width:0}
-.item small{color:#9aa593}
-.label-habis{display:inline-block;background:#fdecec;color:#c0392b;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:5px;vertical-align:middle}
-.aksi{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.switch{width:54px;height:28px;border:0;border-radius:999px;cursor:pointer;position:relative;transition:background .2s ease;-webkit-tap-highlight-color:transparent;flex:none}
-.switch::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s ease}
-.switch::after{position:absolute;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;font-family:inherit}
-.switch.on{background:linear-gradient(140deg,#2e7d32,#3d5c46)}
-.switch.on::before{left:29px}
-.switch.on::after{content:"ON";left:8px;color:#fff}
-.switch.off{background:#d8dcd2}
-.switch.off::after{content:"OFF";right:6px;color:#7a8474}
-.btn-sub{border:1.5px solid #dfe5d4;background:#fff;color:#3d5c46;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px;white-space:nowrap}
-.hapus{border:0;background:none;color:#c0392b;font-weight:700;padding:4px 11px;cursor:pointer;font-family:inherit;font-size:12px}
-.hapus-kat{border:1.5px solid #f3d2d2;background:#fdecec;color:#c0392b;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px;white-space:nowrap;box-shadow:0 3px 9px rgba(192,57,43,.1);transition:transform .12s ease,background .12s ease;-webkit-tap-highlight-color:transparent}
-.hapus-kat:hover{background:#fbdede;transform:scale(1.05)}
-.hapus-kat:active{transform:scale(.94)}
-.panel-sub{background:#f7f9f2;border:1px solid #e9eee0;border-radius:14px;padding:12px 13px;margin:2px 0 12px 50px}
-.sub-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e3e9d8}
-.sub-item.habis{opacity:.45}
-.sub-item .info{flex:1;min-width:0}
-.sub-item small{color:#9aa593}
-.grup{display:inline-block;background:#eef2e6;color:#5f7355;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;margin-right:5px;vertical-align:middle}
-.form-sub{margin-top:10px}
-.form-sub input,.form-sub select{padding:10px 11px;margin:4px 0 8px;font-size:13px}
-.form-sub .btn{padding:11px;font-size:13px}
-.petunjuk{font-size:11px;color:#9aa593;margin:0 0 8px;line-height:1.5}
-.btn,.kembali,.btn-sub,.hapus,.switch{
-  transition:transform .1s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-.btn:active,.kembali:active,.btn-sub:active,.hapus:active{
-  transform:scale(.94);
-}
-.switch:active{transform:scale(.92)}
-#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
-.btn-admin{display:none;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);
-  transition:transform .15s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-.btn-admin:hover{transform:scale(1.04)}
-.btn-admin:active{transform:scale(.94)}
-@keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
-#popupSentuh{position:fixed;inset:0;background:rgba(20,30,22,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-.kotakSentuh{background:#fffef9;border-radius:22px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s ease}
-.kotakSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
-.kotakSentuh b{display:block;font-size:16px;margin-bottom:5px}
-.kotakSentuh p{margin:0;color:#8a9682;font-size:12px;line-height:1.55}
-#modalPw{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;align-items:center;justify-content:center;padding:20px}
-.kotakPw{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
-.ikonPw{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
-.kotakPw h3{margin:0 0 4px;font-size:18px;font-family:'Fraunces',serif}
-.kotakPw p{margin:0 0 14px;color:#8a9682;font-size:12px;line-height:1.5}
-#pwInput{text-align:center;font-size:22px;letter-spacing:8px;padding:13px 12px 13px 20px;border:1.5px solid #dfe5d4;border-radius:14px;background:#fbfaf5;margin:0 0 14px;outline:none}
-#pwInput:focus{border-color:#5f7355;background:#fff;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
-.tombolPw{display:flex;gap:8px}
-.tombolPw button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
-.tombolPw button:active{transform:scale(.94)}
-#pwBatal{background:#eef2e6;color:#5f7355}
-#pwOke{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
-#modalTanya{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
-.kotakTanya{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
-.ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
-.kotakTanya h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
-.kotakTanya p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55}
-.tombolTanya{display:flex;gap:8px}
-.tombolTanya button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
-.tombolTanya button:active{transform:scale(.94)}
-#tanyaBatal{background:#eef2e6;color:#5f7355}
-#tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
-#tanyaOke.aman{background:linear-gradient(140deg,#24382b,#3d5c46);box-shadow:0 6px 14px rgba(36,56,43,.25)}
+.item b{display:block;font-size:14px}
+.item small{color:#8a9682;font-size:12px}
+.item.nonaktif{opacity:.45}
+.badge{display:inline-block;background:#f6e8c8;color:#8a6d1f;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:5px;vertical-align:middle}
+.saklar{position:relative;width:48px;height:28px;flex:none}
+.saklar input{opacity:0;width:0;height:0;margin:0}
+.saklar span{position:absolute;inset:0;background:#d8dfca;border-radius:999px;transition:.2s;cursor:pointer}
+.saklar span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.saklar input:checked + span{background:#3d5c46}
+.saklar input:checked + span:before{transform:translateX(20px)}
+.aksiItem{display:flex;flex-direction:column;gap:6px;flex:none}
+.btn-aksi{border:1.5px solid #dfe5d4;background:#fff;font-weight:700;padding:7px 12px;border-radius:999px;font-size:12px;color:#5f7355}
+.btn-aksi.hapus{border-color:#f3d2d2;background:#fdecec;color:#c0392b}
+#formEdit{display:none;border:2px solid #5f7355}
+.varianGrup{margin:8px 0 4px 60px}
+.varianGrup .namaGrup{font-size:11px;font-weight:700;color:#5f7355;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 6px}
+.varianItem{display:flex;align-items:center;gap:9px;background:#f7f9f1;border:1px solid #e9eee0;border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:13px}
+.varianItem .info{flex:1;min-width:0}
+.varianItem small{color:#8a9682}
+.varianItem.nonaktif{opacity:.45}
+.saklar.kecil{width:40px;height:24px}
+.saklar.kecil span:before{width:18px;height:18px}
+.saklar.kecil input:checked + span:before{transform:translateX(16px)}
+.btn-aksi.kecil{padding:5px 10px;font-size:11px}
+.latar{position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;display:none;align-items:center;justify-content:center;padding:20px}
+.kotak{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.kotak .ikonBulat{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
+.kotak h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
+.kotak p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55}
+.tombol{display:flex;gap:8px}
+.tombol button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:14px}
+.tombol .batal{background:#eef2e6;color:#5f7355}
+.tombol .oke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
+.tombol .oke.aman{background:linear-gradient(140deg,#24382b,#3d5c46);box-shadow:0 6px 14px rgba(36,56,43,.25)}
+#popupSentuh{display:flex;background:rgba(20,30,22,.45);z-index:100}
+#popupSentuh .kotak{max-width:280px}
+#popupSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
+#popupSentuh b{display:block;font-size:16px;margin-bottom:5px}
+#popupSentuh p{margin:0;font-size:12px}
 @media(min-width:900px){
-.wrap{max-width:1080px;padding:38px 30px 56px}
+.wrap{max-width:1080px;padding:38px 30px 60px}
 h1{font-size:34px}
-.sub{font-size:13px;margin-bottom:22px}
-.kartu{border-radius:20px;padding:23px;margin-bottom:17px;box-shadow:0 8px 22px rgba(36,56,43,.07)}
+.sub{margin-bottom:24px}
+.kartu{border-radius:22px;padding:24px;box-shadow:0 8px 22px rgba(36,56,43,.07)}
 .kartu h2{font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.kat{padding:21px 19px;border-radius:20px}
-.kat:hover{transform:translateY(-3px);box-shadow:0 6px 0 #dfe5d4,0 14px 26px rgba(36,56,43,.11)}
-.kat:active{transform:translateY(2px) scale(.99);box-shadow:0 2px 0 #dfe5d4}
-.kat .ikon{width:64px;height:64px;min-width:64px;font-size:30px;border-radius:17px}
-.kat b{font-size:16px}
-.item{padding:13px 2px}
-.item .ikon{width:46px;height:46px;min-width:46px;font-size:22px}
-.aksi{flex-direction:row;align-items:center;gap:8px}
-.panel-sub{margin-left:56px;padding:15px 17px;border-radius:16px}
-.btn:hover,.kembali:hover,.btn-sub:hover{transform:scale(1.03)}
+.duaKolom{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.duaKolom .kartu{margin-bottom:0}
+.katJudul{font-size:21px;margin:28px 0 12px}
+.daftarMenu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{margin-bottom:0;border-radius:18px;padding:15px 16px}
+.item .ikon{width:54px;height:54px;font-size:27px;border-radius:15px}
+.item b{font-size:15px}
+.varianGrup{margin-left:0}
+.btn-kembali{padding:10px 18px}
 }
 </style>
 </head>
 <body>
 
-<div id="popupSentuh" onclick="aktifkanSentuh()"><div class="kotakSentuh">
-<span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
-<p>Sentuh layar untuk layar penuh dan layar tetap menyala</p>
-</div></div>
-
-<div id="login">
-  <h1>🍽️ Backend Menu</h1>
-  <p class="sub">Halaman Kakek Coffee</p>
-  <input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
-  <button class="btn" id="btnMasuk" onclick="masuk()">Masuk</button>
+<div id="popupSentuh" class="latar" onclick="aktifkanSentuh()">
+  <div class="kotak">
+    <span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
+    <p>Sentuh layar untuk layar penuh dan layar tetap menyala</p>
+  </div>
 </div>
 
-<div class="wrap" id="panel" style="display:none">
-  <a class="btn-admin" id="btnAdmin" href="admin.html">← Admin</a>
-  <h1>Backend Menu</h1>
-  <p class="sub">Tambah menu, hapus menu, atur tersedia atau habis, dan kelola sub pilihan dari sini.</p>
-
-  <div class="kartu">
-    <h2 class="judul-lipat" onclick="toggleForm('formKategori','panahKategori')">➕ Tambah Kategori <span class="panah-lipat" id="panahKategori">▾</span></h2>
-    <div class="form-lipat" id="formKategori">
-      <div class="baris">
-        <div><label>Nama kategori</label><input id="katNama" placeholder="Contoh: Snack"></div>
-        <div style="flex:0 0 84px"><label>Ikon</label><input id="katIkon" placeholder="🍟"></div>
-      </div>
-      <button class="btn" onclick="tambahKategori()">Simpan Kategori</button>
+<div class="wrap">
+  <div class="atas">
+    <div>
+      <h1>🍽️ Backend Menu</h1>
+      <p class="sub">Atur kategori, menu, harga, dan varian</p>
     </div>
+    <a class="btn-kembali" href="admin.html?dari=backend">← Admin</a>
   </div>
 
-  <div class="kartu">
-    <h2 class="judul-lipat" onclick="toggleForm('formMenu','panahMenu')">➕ Tambah Menu <span class="panah-lipat" id="panahMenu">▾</span></h2>
-    <div class="form-lipat" id="formMenu">
-      <label>Nama menu</label>
-      <input id="menuNama" placeholder="Contoh: Kentang Goreng">
-      <div class="baris">
-        <div><label>Harga (kalau tanpa sub)</label><input id="menuHarga" type="number" placeholder="Kosongkan kalau pakai sub"></div>
-        <div style="flex:0 0 84px"><label>Ikon</label><input id="menuIkon" placeholder="🍟"></div>
-      </div>
+  <div class="duaKolom">
+    <div class="kartu">
+      <h2>➕ Tambah Kategori</h2>
+      <label>Nama Kategori</label>
+      <input id="katNama" placeholder="cth: Makanan">
+      <label>Ikon</label>
+      <input id="katIkon" placeholder="🍽️" maxlength="4">
+      <button class="btn" id="btnKat" onclick="tambahKategori()">Tambah Kategori</button>
+    </div>
+
+    <div class="kartu">
+      <h2>➕ Tambah Menu</h2>
       <label>Kategori</label>
       <select id="menuKategori"></select>
+      <label>Nama Menu</label>
+      <input id="menuNama" placeholder="cth: Kopi Susu Kakek">
+      <div class="baris2">
+        <div><label>Harga</label><input id="menuHarga" type="number" inputmode="numeric" placeholder="15000"></div>
+        <div><label>Ikon</label><input id="menuIkon" placeholder="☕" maxlength="4"></div>
+      </div>
       <label>Deskripsi</label>
-      <input id="menuDesc" placeholder="Contoh: Kentang crispy saus sambal">
-      <label>Badge (boleh kosong)</label>
-      <input id="menuBadge" placeholder="⭐ Best Seller">
-      <button class="btn" onclick="tambahMenu()">Simpan Menu</button>
-      <p class="petunjuk" style="margin-top:10px">Menu bersub seperti Hot/Ice: harga di atas kosongkan, lalu tambahkan subnya lewat tombol Sub di daftar menu bawah. Menu tanpa sub: isi harga di atas, tampil sebagai tombol + di web pelanggan.</p>
+      <input id="menuDesc" placeholder="cth: Kopi susu gula aren">
+      <label>Badge</label>
+      <input id="menuBadge" placeholder="cth: Best Seller (boleh kosong)">
+      <button class="btn" id="btnMenu" onclick="tambahMenu()">Tambah Menu</button>
+    </div>
+  </div>
+
+  <div class="kartu" id="formEdit">
+    <h2>✏️ Edit Menu</h2>
+    <label>Kategori</label>
+    <select id="editKategori"></select>
+    <label>Nama Menu</label>
+    <input id="editNama">
+    <div class="baris2">
+      <div><label>Harga</label><input id="editHarga" type="number" inputmode="numeric"></div>
+      <div><label>Ikon</label><input id="editIkon" maxlength="4"></div>
+    </div>
+    <label>Deskripsi</label>
+    <input id="editDesc">
+    <label>Badge</label>
+    <input id="editBadge">
+    <div class="baris2">
+      <button class="btn" style="background:#eef2e6;color:#5f7355;box-shadow:none" onclick="batalEdit()">Batal</button>
+      <button class="btn" id="btnEdit" onclick="simpanEdit()">Simpan Perubahan</button>
     </div>
   </div>
 
   <div class="kartu">
-    <h2>📋 Menu Saat Ini</h2>
-    <div id="daftar">Memuat dari Spreadsheet...</div>
-  </div>
-</div>
-
-<div id="modalPw">
-  <div class="kotakPw">
-    <div class="ikonPw">🔒</div>
-    <h3>Password</h3>
-    <p id="pwJudul"></p>
-    <input id="pwInput" type="password" inputmode="numeric" placeholder="••••••">
-    <div class="tombolPw">
-      <button id="pwBatal">Batal</button>
-      <button id="pwOke">Oke</button>
+    <h2>➕ Tambah Varian</h2>
+    <label>Menu</label>
+    <select id="varMenu"></select>
+    <div class="baris2">
+      <div><label>Grup</label><input id="varGrup" placeholder="cth: Suhu"></div>
+      <div><label>Pilihan</label><input id="varPilihan" placeholder="cth: Es"></div>
     </div>
+    <label>Harga Tambahan (kosongkan kalau ikut harga menu)</label>
+    <input id="varHarga" type="number" inputmode="numeric" placeholder="cth: 3000">
+    <button class="btn" id="btnVar" onclick="tambahVarian()">Tambah Varian</button>
   </div>
+
+  <div id="daftar"><p class="sub">Memuat menu...</p></div>
 </div>
 
-<div id="modalTanya">
-  <div class="kotakTanya">
-    <div class="ikonTanya" id="tanyaIkon">⚠️</div>
+<div id="modalTanya" class="latar" style="z-index:200">
+  <div class="kotak">
+    <div class="ikonBulat" id="tanyaIkon">⚠️</div>
     <h3 id="tanyaJudul">Yakin?</h3>
     <p id="tanyaTeks"></p>
-    <div class="tombolTanya">
-      <button id="tanyaBatal">Batal</button>
-      <button id="tanyaOke">Oke</button>
+    <div class="tombol">
+      <button class="batal" id="tanyaBatal">Batal</button>
+      <button class="oke" id="tanyaOke">Oke</button>
     </div>
   </div>
 </div>
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
-let semuaMenu = [], semuaKategori = [], semuaVarian = [], katAktif = null;
-let subTerbuka = null, editSub = null, editMenu = null, formSubTerbuka = null;
+let dataMenu = [], dataKategori = [], dataVarian = [];
+let editKategoriLama = "", editNamaLama = "";
 let sudahSentuh = false;
 
-async function jagaLayar(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
-function masukFullscreen(){
-  if(!document.fullscreenElement && document.documentElement.requestFullscreen)
-    document.documentElement.requestFullscreen().catch(()=>{});
+const el = id => document.getElementById(id);
+const tiketAdmin = () => sessionStorage.getItem("tiketAdmin") || "";
+const rupiah = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const aman = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+async function kirimServer(data) {
+  const res = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ ...data, tiket: tiketAdmin() })
+  });
+  const hasil = await res.json();
+  if (!hasil.ok && hasil.pesan === "Tidak berhak") kembaliKeAdmin();
+  return hasil;
 }
-function aktifkanSentuh(){
+function kembaliKeAdmin() {
+  sessionStorage.removeItem("tiketAdmin");
+  sessionStorage.removeItem("adminLogin");
+  location.replace("admin.html");
+}
+
+// Layar penuh dan layar tetap menyala
+async function jagaLayar() {
+  try { await navigator.wakeLock.request("screen"); } catch (e) {}
+}
+function masukFullscreen() {
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen)
+    document.documentElement.requestFullscreen().catch(() => {});
+}
+function aktifkanSentuh() {
   sudahSentuh = true;
-  document.getElementById("popupSentuh").style.display = "none";
+  el("popupSentuh").style.display = "none";
   masukFullscreen();
   jagaLayar();
 }
 document.addEventListener("pointerdown", () => {
-  if(sudahSentuh) masukFullscreen();
+  if (sudahSentuh) masukFullscreen();
 });
 document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible" && sudahSentuh) jagaLayar();
+  if (document.visibilityState === "visible" && sudahSentuh) jagaLayar();
 });
+if (new URLSearchParams(location.search).get("dari") || tiketAdmin()) {
+  sudahSentuh = true;
+  el("popupSentuh").style.display = "none";
+  jagaLayar();
+}
 
-function tanya(teks, opsi){
+// Modal tanya dan info
+function tanya(teks, opsi) {
   opsi = opsi || {};
   return new Promise(resolve => {
-    const modal = document.getElementById("modalTanya");
-    document.getElementById("tanyaIkon").textContent = opsi.ikon || "⚠️";
-    document.getElementById("tanyaJudul").textContent = opsi.judul || "Yakin?";
-    document.getElementById("tanyaTeks").textContent = teks;
-    const oke = document.getElementById("tanyaOke");
-    const batal = document.getElementById("tanyaBatal");
+    el("tanyaIkon").textContent = opsi.ikon || "⚠️";
+    el("tanyaJudul").textContent = opsi.judul || "Yakin?";
+    el("tanyaTeks").textContent = teks;
+    const oke = el("tanyaOke"), batal = el("tanyaBatal");
     oke.textContent = opsi.oke || "Oke";
     oke.classList.toggle("aman", !opsi.bahaya);
     batal.style.display = opsi.satuTombol ? "none" : "block";
-    modal.style.display = "flex";
+    el("modalTanya").style.display = "flex";
     const selesai = nilai => {
-      modal.style.display = "none";
-      oke.onclick = null; batal.onclick = null;
+      el("modalTanya").style.display = "none";
+      oke.onclick = batal.onclick = null;
       resolve(nilai);
     };
     oke.onclick = () => selesai(true);
     batal.onclick = () => selesai(false);
   });
 }
-function info(teks){
-  return tanya(teks, {ikon:"ℹ️", judul:"Perhatian", satuTombol:true});
-}
+const info = teks => tanya(teks, { ikon: "ℹ️", judul: "Perhatian", satuTombol: true });
 
-async function cekPin(pin){
-  try{
-    const res = await fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ action:"cekPin", jenis:"backend", pin:String(pin || "") })
-    });
-    const hasil = await res.json();
-    return hasil.ok === true;
-  }catch(e){ return false; }
-}
-function bukaPanel(){
-  document.getElementById("login").style.display="none";
-  document.getElementById("panel").style.display="block";
-  muat();
-}
-async function masuk(){
-  const btn = document.getElementById("btnMasuk");
-  btn.disabled = true; btn.textContent = "Memeriksa...";
-  const benar = await cekPin(document.getElementById("pin").value);
-  btn.disabled = false; btn.textContent = "Masuk";
-  if(!benar){ info("PIN salah"); return; }
-  bukaPanel();
-}
-document.getElementById("pin").addEventListener("keydown", e => {
-  if(e.key === "Enter") masuk();
-});
-if(new URLSearchParams(location.search).get("dari") === "admin" &&
-   sessionStorage.getItem("adminLogin") === "1"){
-  document.getElementById("btnAdmin").style.display = "inline-block";
-  bukaPanel();
-}
-function mintaPassword(judul){
-  return new Promise(resolve => {
-    const modal = document.getElementById("modalPw");
-    const input = document.getElementById("pwInput");
-    document.getElementById("pwJudul").textContent = judul;
-    input.value = "";
-    modal.style.display = "flex";
-    setTimeout(() => input.focus(), 50);
-    const selesai = nilai => {
-      modal.style.display = "none";
-      document.getElementById("pwOke").onclick = null;
-      document.getElementById("pwBatal").onclick = null;
-      input.onkeydown = null;
-      resolve(nilai);
-    };
-    document.getElementById("pwOke").onclick = () => selesai(input.value);
-    document.getElementById("pwBatal").onclick = () => selesai(null);
-    input.onkeydown = e => { if(e.key === "Enter") selesai(input.value); };
-  });
-}
-async function mintaPinBackend(judul){
-  const pin = await mintaPassword(judul);
-  if(pin === null) return false;
-  if(!(await cekPin(pin))){ info("Password salah, tidak dihapus"); return false; }
-  return true;
-}
-function toggleForm(idForm,idPanah){
-  const form = document.getElementById(idForm);
-  const terbuka = form.style.display === "block";
-  form.style.display = terbuka ? "none" : "block";
-  document.getElementById(idPanah).textContent = terbuka ? "▾" : "▴";
-}
-function tutupSemuaForm(){
-  document.getElementById("formKategori").style.display = "none";
-  document.getElementById("panahKategori").textContent = "▾";
-  document.getElementById("formMenu").style.display = "none";
-  document.getElementById("panahMenu").textContent = "▾";
-}
-function isAktif(x){
-  return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
-}
-function rp(n){ return "Rp" + Number(n).toLocaleString("id-ID"); }
-function teksHarga(m,subs){
-  const harga = subs.map(x=>x.v.harga).filter(h=>h>0);
-  if(!harga.length) return rp(m.harga);
-  const min = Math.min(...harga), max = Math.max(...harga);
-  return min === max ? rp(min) : rp(min) + " - " + rp(max);
-}
-async function muat(){
-  const res = await fetch(API + "?admin=1");
-  const data = await res.json();
-  semuaMenu = data.menu; semuaKategori = data.kategori; semuaVarian = data.varian || [];
-  document.getElementById("menuKategori").innerHTML =
-    semuaKategori.map(k=>`<option>${k.nama}</option>`).join("");
-  render();
-}
-function varianMenu(m){
-  return semuaVarian
-    .map((v,i)=>({v,i}))
-    .filter(x => x.v.kategori === m.kategori && x.v.menu === m.nama);
-}
-function render(){
-  const el = document.getElementById("daftar");
-  if(!katAktif){
-    el.innerHTML = `<div class="grid">
-      ${semuaKategori.map(k=>{
-        const items = semuaMenu.filter(m=>m.kategori===k.nama);
-        const habis = items.filter(m=>!isAktif(m)).length;
-        return `<div class="kat" onclick="katAktif='${k.nama}';subTerbuka=null;editSub=null;editMenu=null;formSubTerbuka=null;render()">
-          <div class="ikon">${k.ikon}</div>
-          <div class="teks"><b>${k.nama}</b>
-          <small>${items.length} menu${habis ? " · " + habis + " habis" : ""}</small></div>
-          <button class="hapus-kat" onclick="event.stopPropagation();hapusKategori('${k.nama}')">🗑️ Hapus</button>
-          <div class="panah">›</div></div>`;
-      }).join("")}
-      </div>`;
+// Hanya tiket Admin yang boleh membuka halaman ini
+(async function () {
+  const tiket = tiketAdmin();
+  if (!tiket) { kembaliKeAdmin(); return; }
+  try {
+    const hasil = await kirimServer({ action: "cekSesi" });
+    if (!hasil.ok || hasil.jenis !== "admin") { kembaliKeAdmin(); return; }
+  } catch (e) {
+    info("Gagal terhubung, coba muat ulang halaman");
     return;
   }
-  const items = semuaMenu.map((m,i)=>({m,i})).filter(x=>x.m.kategori===katAktif);
-  el.innerHTML = `
-    <button class="kembali" onclick="katAktif=null;subTerbuka=null;editSub=null;editMenu=null;formSubTerbuka=null;render()">← Semua Kategori</button>
-    ${items.map(({m,i})=>{
-      const aktif = isAktif(m);
-      const subs = varianMenu(m);
-      const terbuka = subTerbuka === i;
-      const editTerbuka = editMenu === i;
-      return `<div class="item ${aktif ? "" : "habis"}">
-        <div class="ikon">${m.ikon}</div>
-        <div class="info"><b>${m.nama}</b>${aktif ? "" : '<span class="label-habis">HABIS</span>'}<br>
-        <small>${m.kategori} · ${teksHarga(m,subs)}</small></div>
-        <div class="aksi">
-          <button class="switch ${aktif ? "on" : "off"}" onclick="ubahAktif(${i})" title="${aktif ? "Tersedia" : "Habis"}"></button>
-          <button class="btn-sub" onclick="toggleSub(${i})">Sub (${subs.length}) ${terbuka ? "▴" : "▾"}</button>
-          <button class="btn-sub" onclick="toggleEditMenu(${i})">Edit ${editTerbuka ? "▴" : "▾"}</button>
-          <button class="hapus-kat" onclick="hapusMenu(${i})">🗑️ Hapus</button>
-        </div>
-      </div>
-      ${editTerbuka ? panelEditMenu(m,i) : ""}
-      ${terbuka ? panelSub(m,i,subs) : ""}`;
-    }).join("") || "Belum ada menu di kategori ini."}`;
+  muatData();
+})();
+
+async function muatData() {
+  try {
+    const res = await fetch(API + "?admin=1&tiket=" + encodeURIComponent(tiketAdmin()));
+    const data = await res.json();
+    dataMenu = data.menu || [];
+    dataKategori = data.kategori || [];
+    dataVarian = data.varian || [];
+    render();
+  } catch (e) {
+    el("daftar").innerHTML = '<p class="sub">Gagal memuat, coba muat ulang halaman</p>';
+  }
 }
-function panelEditMenu(m,i){
-  return `<div class="panel-sub">
-    <div class="form-sub" style="margin-top:0">
-      <label>Nama menu</label>
-      <input id="editMenuNama${i}" value="${m.nama}">
-      <div class="baris">
-        <div><label>Harga (kalau tanpa sub)</label>
-          <input id="editMenuHarga${i}" type="number" value="${m.harga || ""}" placeholder="Kosongkan kalau pakai sub"></div>
-        <div style="flex:0 0 84px"><label>Ikon</label>
-          <input id="editMenuIkon${i}" value="${m.ikon}"></div>
-      </div>
-      <label>Kategori</label>
-      <select id="editMenuKategori${i}">
-        ${semuaKategori.map(k=>`<option ${k.nama===m.kategori ? "selected" : ""}>${k.nama}</option>`).join("")}
-      </select>
-      <label>Deskripsi</label>
-      <input id="editMenuDesc${i}" value="${m.desc || ""}">
-      <label>Badge (boleh kosong)</label>
-      <input id="editMenuBadge${i}" value="${m.badge || ""}">
-      <button class="btn" onclick="simpanEditMenu(${i})">Simpan Edit</button>
-      <button class="hapus" onclick="editMenu=null;render()" style="width:100%;margin-top:6px">Batal</button>
-    </div>
-  </div>`;
+
+function render() {
+  const opsiKat = dataKategori.map(k =>
+    `<option value="${aman(k.nama)}">${aman(k.ikon)} ${aman(k.nama)}</option>`).join("");
+  el("menuKategori").innerHTML = opsiKat;
+  el("editKategori").innerHTML = opsiKat;
+  el("varMenu").innerHTML = dataMenu.map(m =>
+    `<option value="${aman(m.kategori)}|${aman(m.nama)}">${aman(m.kategori)} - ${aman(m.nama)}</option>`).join("");
+
+  let html = "";
+  dataKategori.forEach(kat => {
+    const menuKat = dataMenu.filter(m => m.kategori === kat.nama);
+    html += `<div class="katJudul"><span>${aman(kat.ikon)} ${aman(kat.nama)}</span>` +
+      (menuKat.length === 0
+        ? `<button class="btn-hapusKat" onclick="hapusKategori('${aman(kat.nama)}')">Hapus Kategori</button>`
+        : "") + `</div>`;
+    if (menuKat.length === 0) {
+      html += '<p class="sub">Belum ada menu di kategori ini</p>';
+      return;
+    }
+    html += '<div class="daftarMenu">';
+    menuKat.forEach(m => {
+      html += `<div>
+        <div class="item ${m.aktif ? "" : "nonaktif"}">
+          <span class="ikon">${aman(m.ikon)}</span>
+          <div class="info">
+            <b>${aman(m.nama)}${m.badge ? `<span class="badge">${aman(m.badge)}</span>` : ""}</b>
+            <small>${rupiah(m.harga)}${m.desc ? " · " + aman(m.desc) : ""}</small>
+          </div>
+          <label class="saklar"><input type="checkbox" ${m.aktif ? "checked" : ""}
+            onchange="ubahAktif('${aman(m.kategori)}','${aman(m.nama)}',this.checked)"><span></span></label>
+          <div class="aksiItem">
+            <button class="btn-aksi" onclick="bukaEdit('${aman(m.kategori)}','${aman(m.nama)}')">Edit</button>
+            <button class="btn-aksi hapus" onclick="hapusMenu('${aman(m.kategori)}','${aman(m.nama)}')">Hapus</button>
+          </div>
+        </div>${renderVarian(m)}</div>`;
+    });
+    html += "</div>";
+  });
+  const tanpaKat = dataMenu.filter(m =>
+    !dataKategori.some(k => k.nama === m.kategori));
+  if (tanpaKat.length) {
+    html += '<div class="katJudul"><span>⚠️ Tanpa Kategori</span></div><div class="daftarMenu">';
+    tanpaKat.forEach(m => {
+      html += `<div><div class="item ${m.aktif ? "" : "nonaktif"}">
+        <span class="ikon">${aman(m.ikon)}</span>
+        <div class="info"><b>${aman(m.nama)}</b>
+        <small>${rupiah(m.harga)} · kategori: ${aman(m.kategori)}</small></div>
+        <div class="aksiItem">
+          <button class="btn-aksi" onclick="bukaEdit('${aman(m.kategori)}','${aman(m.nama)}')">Edit</button>
+          <button class="btn-aksi hapus" onclick="hapusMenu('${aman(m.kategori)}','${aman(m.nama)}')">Hapus</button>
+        </div></div>${renderVarian(m)}</div>`;
+    });
+    html += "</div>";
+  }
+  el("daftar").innerHTML = html || '<p class="sub">Belum ada kategori</p>';
 }
-function panelSub(m,i,subs){
-  return `<div class="panel-sub">
-    ${subs.map(({v,i:vi})=>{
-      const aktif = isAktif(v);
-      return `<div class="sub-item ${aktif ? "" : "habis"}">
-        <div class="info"><span class="grup">${v.grup.toUpperCase()}</span><b>${v.pilihan}</b>
-        ${editSub === vi
-          ? `<br><input id="editHarga${vi}" type="number" value="${v.harga}" style="width:110px;padding:7px 9px;margin:6px 0 2px">
-             <button class="btn-sub" onclick="simpanHargaVarian(${vi})">Simpan</button>
-             <button class="hapus" onclick="editSub=null;render()">Batal</button>`
-          : (v.harga > 0 ? `<br><small>${rp(v.harga)}</small>` : "")}</div>
-        <button class="switch ${aktif ? "on" : "off"}" onclick="ubahAktifVarian(${vi})" title="${aktif ? "Tersedia" : "Habis"}"></button>
-        <button class="btn-sub" onclick="mulaiEdit(${vi})">Edit</button>
-        <button class="hapus-kat" onclick="hapusVarian(${vi})">🗑️ Hapus</button>
+
+function renderVarian(menu) {
+  const varianMenu = dataVarian.filter(v =>
+    v.kategori === menu.kategori && v.menu === menu.nama);
+  if (!varianMenu.length) return "";
+  const grup = [...new Set(varianMenu.map(v => v.grup))];
+  let html = '<div class="varianGrup">';
+  grup.forEach(g => {
+    html += `<div class="namaGrup">${aman(g)}</div>`;
+    varianMenu.filter(v => v.grup === g).forEach(v => {
+      html += `<div class="varianItem ${v.aktif ? "" : "nonaktif"}">
+        <div class="info"><b>${aman(v.pilihan)}</b>
+        <small>${v.harga ? "+ " + rupiah(v.harga) : "ikut harga menu"}</small></div>
+        <label class="saklar kecil"><input type="checkbox" ${v.aktif ? "checked" : ""}
+          onchange="ubahAktifVarian('${aman(v.kategori)}','${aman(v.menu)}','${aman(v.grup)}','${aman(v.pilihan)}',this.checked)"><span></span></label>
+        <button class="btn-aksi kecil" onclick="ubahHargaVarian('${aman(v.kategori)}','${aman(v.menu)}','${aman(v.grup)}','${aman(v.pilihan)}',${v.harga || 0})">Harga</button>
+        <button class="btn-aksi kecil hapus" onclick="hapusVarian('${aman(v.kategori)}','${aman(v.menu)}','${aman(v.grup)}','${aman(v.pilihan)}')">Hapus</button>
       </div>`;
-    }).join("") || '<p class="petunjuk">Belum ada sub. Menu ini tampil sebagai tombol + di web pelanggan.</p>'}
-    ${formSubTerbuka === i ? `
-    <div class="form-sub">
-      <p class="petunjuk">Tambah sub per grup, pelanggan memilih satu dari tiap grup. Contoh Mie Instan: <b>Jenis</b> Goreng/Rebus harga 0, <b>Merek</b> Indomie/Sedap harga 0, <b>Varian</b> Telor 13000 / Tanpa Telor 8000, <b>Ukuran</b> Biasa 0 / Jumbo 8000. Minuman: harga dari grup <b>Suhu</b> atau <b>Ukuran</b>, grup <b>Jenis</b> harga 0. Pilihan gratis isi harga 0.</p>
-      <div class="baris">
-        <div><label>Grup</label>
-          <select id="subGrup${i}">
-            <option>Jenis</option>
-            <option>Merek</option>
-            <option>Varian</option>
-            <option>Suhu</option>
-            <option>Ukuran</option>
-          </select></div>
-        <div><label>Pilihan</label><input id="subPilihan${i}" placeholder="Contoh: Ice"></div>
-        <div><label>Harga</label><input id="subHarga${i}" type="number" placeholder="0 kalau gratis"></div>
-      </div>
-      <button class="btn" onclick="tambahVarian(${i})">Simpan</button>
-      <button class="hapus" onclick="formSubTerbuka=null;render()" style="width:100%;margin-top:6px">Batal</button>
-    </div>` : `
-    <button class="btn" style="margin-top:10px" onclick="bukaFormSub(${i})">+ Sub</button>`}
-  </div>`;
+    });
+  });
+  return html + "</div>";
 }
-function bukaFormSub(i){
-  formSubTerbuka = i;
-  render();
-  const el = document.getElementById("subPilihan"+i);
-  if(el) el.focus();
-}
-function toggleSub(i){
-  subTerbuka = subTerbuka === i ? null : i;
-  editSub = null;
-  formSubTerbuka = null;
-  render();
-}
-function toggleEditMenu(i){
-  editMenu = editMenu === i ? null : i;
-  render();
-}
-async function kirim(data){
-  await fetch(API,{method:"POST",body:JSON.stringify(data)});
-  muat();
-}
-function tambahKategori(){
-  const nama=document.getElementById("katNama").value.trim().toUpperCase();
-  const ikon=document.getElementById("katIkon").value.trim()||"🍽️";
-  if(!nama) return info("Isi nama kategori dulu");
-  kirim({action:"tambahKategori",nama,ikon});
-  document.getElementById("katNama").value="";
-  document.getElementById("katIkon").value="";
-  tutupSemuaForm();
-}
-async function hapusKategori(nama){
-  const items = semuaMenu.filter(m=>m.kategori===nama);
-  if(items.length)
-    return info("Kategori "+nama+" masih berisi "+items.length+" menu. Hapus atau pindahkan menunya dulu.");
-  if(!(await mintaPinBackend("Hapus kategori " + nama))) return;
-  if(await tanya("Hapus kategori "+nama+"?",
-    {ikon:"🗑️", judul:"Hapus Kategori", oke:"Hapus", bahaya:true})){
-    kirim({action:"hapusKategori",nama});
+
+async function jalankan(btnId, data, setelah) {
+  const btn = btnId ? el(btnId) : null;
+  if (btn) btn.disabled = true;
+  try {
+    const hasil = await kirimServer(data);
+    if (hasil.ok) { if (setelah) setelah(); await muatData(); }
+    else info(hasil.pesan || "Gagal, coba lagi");
+  } catch (e) {
+    info("Gagal terhubung, coba lagi");
   }
+  if (btn) btn.disabled = false;
 }
-function tambahMenu(){
-  const nama=document.getElementById("menuNama").value.trim();
-  const harga=document.getElementById("menuHarga").value || 0;
-  if(!nama) return info("Isi nama menu dulu");
-  kirim({action:"tambahMenu",nama,harga,
-    kategori:document.getElementById("menuKategori").value,
-    ikon:document.getElementById("menuIkon").value.trim()||"🍽️",
-    desc:document.getElementById("menuDesc").value.trim(),
-    badge:document.getElementById("menuBadge").value.trim()});
-  ["menuNama","menuHarga","menuIkon","menuDesc","menuBadge"].forEach(id=>document.getElementById(id).value="");
-  tutupSemuaForm();
+
+function tambahKategori() {
+  const nama = el("katNama").value.trim();
+  if (!nama) { info("Nama kategori belum diisi"); return; }
+  jalankan("btnKat",
+    { action: "tambahKategori", nama, ikon: el("katIkon").value.trim() || "🍽️" },
+    () => { el("katNama").value = ""; el("katIkon").value = ""; });
 }
-function simpanEditMenu(i){
-  const m = semuaMenu[i];
-  const nama = document.getElementById("editMenuNama"+i).value.trim();
-  if(!nama) return info("Isi nama menu dulu");
-  editMenu = null;
-  kirim({action:"ubahMenu",kategoriLama:m.kategori,namaLama:m.nama,
-    nama:nama,
-    harga:document.getElementById("editMenuHarga"+i).value || 0,
-    kategori:document.getElementById("editMenuKategori"+i).value,
-    ikon:document.getElementById("editMenuIkon"+i).value.trim()||"🍽️",
-    desc:document.getElementById("editMenuDesc"+i).value.trim(),
-    badge:document.getElementById("editMenuBadge"+i).value.trim()});
+async function hapusKategori(nama) {
+  if (!await tanya(`Hapus kategori "${nama}"?`,
+      { judul: "Hapus Kategori", oke: "Hapus", bahaya: true })) return;
+  jalankan(null, { action: "hapusKategori", nama });
 }
-function ubahAktif(i){
-  const m = semuaMenu[i];
-  kirim({action:"ubahAktif",kategori:m.kategori,nama:m.nama,aktif:!isAktif(m)});
+function tambahMenu() {
+  const nama = el("menuNama").value.trim();
+  const harga = Number(el("menuHarga").value);
+  if (!el("menuKategori").value) { info("Buat kategori dulu"); return; }
+  if (!nama || !(harga > 0)) { info("Nama dan harga menu belum lengkap"); return; }
+  jalankan("btnMenu", {
+    action: "tambahMenu",
+    kategori: el("menuKategori").value,
+    nama, harga,
+    desc: el("menuDesc").value.trim(),
+    ikon: el("menuIkon").value.trim() || "🍽️",
+    badge: el("menuBadge").value.trim()
+  }, () => {
+    el("menuNama").value = el("menuHarga").value = el("menuDesc").value =
+      el("menuIkon").value = el("menuBadge").value = "";
+  });
 }
-async function hapusMenu(i){
-  const m = semuaMenu[i];
-  if(!(await mintaPinBackend("Hapus menu " + m.nama))) return;
-  if(await tanya("Hapus menu "+m.nama+" dari "+m.kategori+"? Subnya ikut terhapus.",
-    {ikon:"🗑️", judul:"Hapus Menu", oke:"Hapus", bahaya:true})){
-    subTerbuka = null;
-    editMenu = null;
-    formSubTerbuka = null;
-    kirim({action:"hapusMenu",kategori:m.kategori,nama:m.nama});
-  }
+function ubahAktif(kategori, nama, aktif) {
+  jalankan(null, { action: "ubahAktif", kategori, nama, aktif });
 }
-function tambahVarian(i){
-  const m = semuaMenu[i];
-  const grup = document.getElementById("subGrup"+i).value;
-  const pilihan = document.getElementById("subPilihan"+i).value.trim();
-  const harga = document.getElementById("subHarga"+i).value;
-  if(!pilihan) return info("Isi nama pilihan dulu, contoh Ice");
-  formSubTerbuka = null;
-  kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,
-    harga: harga === "" ? 0 : harga});
+function bukaEdit(kategori, nama) {
+  const m = dataMenu.find(x => x.kategori === kategori && x.nama === nama);
+  if (!m) return;
+  editKategoriLama = kategori;
+  editNamaLama = nama;
+  el("editKategori").value = kategori;
+  el("editNama").value = m.nama;
+  el("editHarga").value = m.harga;
+  el("editIkon").value = m.ikon;
+  el("editDesc").value = m.desc || "";
+  el("editBadge").value = m.badge || "";
+  el("formEdit").style.display = "block";
+  el("formEdit").scrollIntoView({ behavior: "smooth" });
 }
-function ubahAktifVarian(vi){
-  const v = semuaVarian[vi];
-  kirim({action:"ubahAktifVarian",kategori:v.kategori,menu:v.menu,
-    grup:v.grup,pilihan:v.pilihan,aktif:!isAktif(v)});
+function batalEdit() {
+  el("formEdit").style.display = "none";
+  editKategoriLama = editNamaLama = "";
 }
-async function hapusVarian(vi){
-  const v = semuaVarian[vi];
-  if(!(await mintaPinBackend("Hapus sub " + v.grup + " " + v.pilihan))) return;
-  if(await tanya("Hapus sub "+v.grup+" "+v.pilihan+" dari "+v.menu+"?",
-    {ikon:"🗑️", judul:"Hapus Sub", oke:"Hapus", bahaya:true})){
-    kirim({action:"hapusVarian",kategori:v.kategori,menu:v.menu,
-      grup:v.grup,pilihan:v.pilihan});
-  }
+function simpanEdit() {
+  const nama = el("editNama").value.trim();
+  const harga = Number(el("editHarga").value);
+  if (!nama || !(harga > 0)) { info("Nama dan harga menu belum lengkap"); return; }
+  jalankan("btnEdit", {
+    action: "ubahMenu",
+    kategoriLama: editKategoriLama,
+    namaLama: editNamaLama,
+    kategori: el("editKategori").value,
+    nama, harga,
+    desc: el("editDesc").value.trim(),
+    ikon: el("editIkon").value.trim() || "🍽️",
+    badge: el("editBadge").value.trim()
+  }, batalEdit);
 }
-function mulaiEdit(vi){
-  editSub = vi;
-  render();
-  const el = document.getElementById("editHarga"+vi);
-  if(el){ el.focus(); el.select(); }
+async function hapusMenu(kategori, nama) {
+  if (!await tanya(`Hapus menu "${nama}" beserta semua variannya?`,
+      { judul: "Hapus Menu", oke: "Hapus", bahaya: true })) return;
+  jalankan(null, { action: "hapusMenu", kategori, nama });
 }
-function simpanHargaVarian(vi){
-  const v = semuaVarian[vi];
-  const harga = document.getElementById("editHarga"+vi).value;
-  editSub = null;
-  kirim({action:"ubahHargaVarian",kategori:v.kategori,menu:v.menu,
-    grup:v.grup,pilihan:v.pilihan,harga: harga === "" ? 0 : harga});
+function tambahVarian() {
+  const pilihanMenu = el("varMenu").value;
+  const grup = el("varGrup").value.trim();
+  const pilihan = el("varPilihan").value.trim();
+  if (!pilihanMenu) { info("Buat menu dulu"); return; }
+  if (!grup || !pilihan) { info("Grup dan pilihan varian belum lengkap"); return; }
+  const pisah = pilihanMenu.indexOf("|");
+  jalankan("btnVar", {
+    action: "tambahVarian",
+    kategori: pilihanMenu.slice(0, pisah),
+    menu: pilihanMenu.slice(pisah + 1),
+    grup, pilihan,
+    harga: el("varHarga").value === "" ? "" : Number(el("varHarga").value)
+  }, () => {
+    el("varGrup").value = el("varPilihan").value = el("varHarga").value = "";
+  });
+}
+function ubahAktifVarian(kategori, menu, grup, pilihan, aktif) {
+  jalankan(null, { action: "ubahAktifVarian", kategori, menu, grup, pilihan, aktif });
+}
+async function ubahHargaVarian(kategori, menu, grup, pilihan, hargaSekarang) {
+  const masukan = prompt(
+    `Harga tambahan "${pilihan}" (kosongkan kalau ikut harga menu):`,
+    hargaSekarang || "");
+  if (masukan === null) return;
+  jalankan(null, {
+    action: "ubahHargaVarian", kategori, menu, grup, pilihan,
+    harga: masukan.trim() === "" ? "" : Number(masukan)
+  });
+}
+async function hapusVarian(kategori, menu, grup, pilihan) {
+  if (!await tanya(`Hapus varian "${grup}: ${pilihan}"?`,
+      { judul: "Hapus Varian", oke: "Hapus", bahaya: true })) return;
+  jalankan(null, { action: "hapusVarian", kategori, menu, grup, pilihan });
 }
 </script>
 </body>
