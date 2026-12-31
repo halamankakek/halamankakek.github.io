@@ -762,22 +762,22 @@ if(await tanya("Apakah anda akan menyelesaikan pesanan ini?",
 ubah(nota,"Selesai");
 }
 async function batalSelesai(nota){
-if(!(await mintaPinKasir("Batalkan selesai, pesanan kembali ke Pesanan Masuk")))return;
+if(!(await mintaPinAdmin("Batalkan selesai, pesanan kembali ke Pesanan Masuk")))return;
 await post({action:"ubahStatus",nota,status:"Baru"});
 gantiTab("masuk");
 }
 async function bayar(nota,bayar){
-if(bayar==="Belum Bayar"&&!(await mintaPinKasir("Ubah jadi Belum Bayar")))return;
+if(bayar==="Belum Bayar"&&!(await mintaPinAdmin("Ubah jadi Belum Bayar")))return;
 if(bayar==="Belum Bayar"){delete nominalBayar[nota];simpanNominalBayar()}
 post({action:"ubahBayar",nota,bayar});
 }
 async function tolak(nota){
-if(!(await mintaPinKasir("Tolak pesanan ini")))return;
+if(!(await mintaPinAdmin("Tolak pesanan ini")))return;
 if(await tanya("Tolak pesanan ini?",{ikon:"🚫",judul:"Tolak Pesanan",oke:"Tolak",bahaya:true}))
 ubah(nota,"Ditolak");
 }
 async function hapus(nota){
-if(!(await mintaPinKasir("Hapus pesanan ini")))return;
+if(!(await mintaPinAdmin("Hapus pesanan ini")))return;
 if(await tanya("Hapus permanen pesanan ini dari Spreadsheet?",
 {ikon:"🗑️",judul:"Hapus Pesanan",oke:"Hapus",bahaya:true}))
 post({action:"hapusPesanan",nota});
