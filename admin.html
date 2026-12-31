@@ -12,7 +12,7 @@
 <div id="login">
   <h1>⚙️ Admin</h1>
   <p class="sub">Halaman Kakek Coffee</p>
-  <input id="pin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+  <input id="pin" type="text" inputmode="numeric" placeholder="Masukkan PIN">
   <button class="btn" id="btnMasuk" onclick="masuk()">Masuk</button>
 </div>
 
@@ -60,11 +60,11 @@
     <h3 id="pwJudul">Ubah PIN</h3>
     <p id="pwPetunjuk">PIN baru minimal 8 digit angka</p>
     <label>PIN Lama</label>
-    <input id="pinLama" type="password" inputmode="numeric" placeholder="••••••••">
+    <input id="pinLama" type="text" inputmode="numeric" placeholder="••••••••">
     <label>PIN Baru</label>
-    <input id="pinBaru" type="password" inputmode="numeric" placeholder="••••••••">
+    <input id="pinBaru" type="text" inputmode="numeric" placeholder="••••••••">
     <label>Ulangi PIN Baru</label>
-    <input id="pinUlang" type="password" inputmode="numeric" placeholder="••••••••">
+    <input id="pinUlang" type="text" inputmode="numeric" placeholder="••••••••">
     <div class="tombol">
       <button class="batal" onclick="tutupUbahPin()">Batal</button>
       <button class="oke" id="pwOke" onclick="simpanUbahPin()">Simpan</button>
@@ -84,6 +84,9 @@ window.saatPointerDown = () => aturTimerDiam();
 document.addEventListener("keydown", aturTimerDiam);
 siapkanSentuh({ tanpaPopup: true });
 
+// Penyamaran PIN dari bersama.js, tampil titik-titik di semua browser
+["pin", "pinLama", "pinBaru", "pinUlang"].forEach(id => pasangSamaran(el(id)));
+
 // Login tiket Admin
 function tampilPanel(kedaluwarsa) {
   el("login").style.display = "none";
@@ -99,7 +102,7 @@ function aturTimerDiam() {
   timerDiam = setTimeout(keluar, 10 * 60 * 1000);
 }
 async function masuk() {
-  const pin = el("pin").value.trim();
+  const pin = nilaiSamaran(el("pin")).trim();
   if (!pin) { info("Masukkan PIN dulu"); return; }
   const btn = el("btnMasuk");
   btn.disabled = true; btn.textContent = "Memeriksa...";
@@ -114,7 +117,7 @@ async function masuk() {
   if (!hasil.ok) { info(hasil.pesan || "PIN salah"); return; }
   sessionStorage.setItem("tiketAdmin", hasil.tiket);
   sessionStorage.setItem("adminLogin", "1"); // jembatan peralihan halaman lama
-  el("pin").value = "";
+  kosongkanSamaran(el("pin"));
   tampilPanel(hasil.kedaluwarsa);
 }
 function keluar() {
@@ -123,7 +126,7 @@ function keluar() {
   sessionStorage.removeItem("adminLogin");
   clearTimeout(timerDiam);
   clearTimeout(timerKedaluwarsa);
-  el("pin").value = "";
+  kosongkanSamaran(el("pin"));
   el("panel").style.display = "none";
   el("login").style.display = "block";
   if (tiket) kirimServer({ action: "keluar", tiket }).catch(() => {});
@@ -158,7 +161,7 @@ function bukaUbahPin(jenis, judul) {
   el("pwJudul").textContent = judul;
   el("pwPetunjuk").textContent =
     "PIN baru minimal " + PANJANG_PIN[jenis] + " digit angka";
-  el("pinLama").value = el("pinBaru").value = el("pinUlang").value = "";
+  ["pinLama", "pinBaru", "pinUlang"].forEach(id => kosongkanSamaran(el(id)));
   el("modalPw").style.display = "flex";
   setTimeout(() => el("pinLama").focus(), 50);
 }
@@ -168,9 +171,9 @@ function tutupUbahPin() {
 }
 async function simpanUbahPin() {
   if (!jenisPinAktif) return;
-  const pinLama = el("pinLama").value.trim();
-  const pinBaru = el("pinBaru").value.trim();
-  const pinUlang = el("pinUlang").value.trim();
+  const pinLama = nilaiSamaran(el("pinLama")).trim();
+  const pinBaru = nilaiSamaran(el("pinBaru")).trim();
+  const pinUlang = nilaiSamaran(el("pinUlang")).trim();
   const panjang = PANJANG_PIN[jenisPinAktif];
   if (!new RegExp("^\\d{" + panjang + ",}$").test(pinBaru)) {
     info("PIN baru minimal " + panjang + " digit angka"); return;
