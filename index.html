@@ -24,7 +24,8 @@ h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px;color:#24382b}
 .kat small{display:block;color:#9aa593;margin-top:2px;font-size:11px}
 .kat .panah{width:36px;height:36px;min-width:36px;border-radius:50%;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;padding-bottom:3px;box-shadow:0 5px 12px rgba(36,56,43,.25);transition:transform .15s ease}
 .kat:hover .panah{transform:translateX(3px)}
-.item{display:flex;align-items:center;gap:11px;background:#fffef9;border:1px solid #e9eee0;border-radius:18px;padding:14px;margin-bottom:11px;box-shadow:0 5px 14px rgba(36,56,43,.06)}
+.item{display:flex;flex-direction:column;gap:11px;background:#fffef9;border:1px solid #e9eee0;border-radius:18px;padding:14px;margin-bottom:11px;box-shadow:0 5px 14px rgba(36,56,43,.06)}
+.item-atas{display:flex;align-items:center;gap:11px}
 .item.habis{opacity:.5}
 .item .ikon{font-size:24px;width:50px;height:50px;min-width:50px;border-radius:14px}
 .item .info{flex:1;min-width:0}
@@ -36,6 +37,9 @@ h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px;color:#24382b}
 .badge-best{background:#f5b301;color:#3d2c00}
 .label-habis{background:#fdecec;color:#c0392b}
 .kosong{text-align:center;color:#8a9682;padding:40px 0}
+.sub-info{color:#9aa593;font-size:12px;margin-top:2px}
+.baris-chip{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #dfe5d4;background:#fff;color:#24382b;font-weight:600;font-size:13px;padding:8px 16px;border-radius:999px}
 @keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 #popupSentuh{position:fixed;inset:0;background:rgba(20,30,22,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .kotakSentuh{background:#fffef9;border-radius:22px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s ease}
@@ -260,22 +264,26 @@ const badgeBestSeller = m => {
   return `<span class="badge badge-best">${"⭐".repeat(3 - peringkat)} Best Seller ${peringkat + 1}</span>`;
 };
 const varianMenu = m => semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
-function daftarHarga(m){
-  const subs = varianMenu(m).filter(v => Number(v.harga) > 0);
+function hargaRingkas(m){
+  const subs = varianMenu(m);
   if(!subs.length) return rp(m.harga);
   const grups = [...new Set(subs.map(v => v.grup))];
-  if(grups.length > 1){
-    let min = 0, max = 0;
-    grups.forEach(g => {
-      const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
-      min += Math.min(...harga);
-      max += Math.max(...harga);
-    });
-    return min === max ? rp(min) : rp(min) + " - " + rp(max);
-  }
-  return subs.map(v =>
-    `<span>${v.pilihan || v.nama || v.opsi || v.varian || v.label || v.grup} ${rp(v.harga)}</span>`
-  ).join("");
+  let min = 0, max = 0;
+  grups.forEach(g => {
+    const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
+    min += Math.min(...harga);
+    max += Math.max(...harga);
+  });
+  return min === max ? rp(min) : rp(min) + " - " + rp(max);
+}
+function chipsVarian(m){
+  const subs = varianMenu(m);
+  if(!subs.length) return "";
+  const grups = [...new Set(subs.map(v => v.grup))];
+  return grups.map(g => `<div class="baris-chip">${subs
+    .filter(v => v.grup === g)
+    .map(v => `<span class="chip">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</span>`)
+    .join("")}</div>`).join("");
 }
 async function muat(){
   const data = await (await fetch(API)).json();
@@ -299,10 +307,13 @@ function render(){
     ${items.map(m => {
       const aktif = isAktif(m);
       return `<div class="item ${aktif ? "" : "habis"}">
-        <div class="ikon">${m.ikon}</div>
-        <div class="info"><b>${m.nama}</b>${badgeBestSeller(m)}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
-        ${m.desc ? `<small>${m.desc}</small>` : ""}
-        <div class="harga">${daftarHarga(m)}</div></div>
+        <div class="item-atas">
+          <div class="ikon">${m.ikon}</div>
+          <div class="info"><b>${m.nama}</b>${badgeBestSeller(m)}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
+          <div class="sub-info">${m.kategori} · ${hargaRingkas(m)}</div>
+          ${m.desc ? `<small>${m.desc}</small>` : ""}</div>
+        </div>
+        ${chipsVarian(m)}
       </div>`;
     }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
 }
