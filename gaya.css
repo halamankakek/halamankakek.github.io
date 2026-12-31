@@ -1,6 +1,6 @@
 /* ===== Bersama: dipakai Index, Backend, Admin, Kasir, Laporan ===== */
 *{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(170deg,#fbfaf5 0%,#f4f7ee 60%,#fbf6e9 100%);min-height:100vh;margin:0;color:#24382b}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#fafbf6;min-height:100vh;margin:0;color:#24382b}
 body.halaman-index,body.halaman-backend,body.halaman-kasir,body.halaman-laporan{font-size:14px}
 h1{font-family:'Fraunces',serif;color:#24382b}
 body.halaman-index h1{font-size:27px;margin:6px 0 2px}
