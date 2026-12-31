@@ -228,6 +228,24 @@ function pasangLogo(){
     else wadah.insertBefore(img, wadah.firstChild);
   });
 }
+
+// ===== Kredit di semua halaman =====
+function pasangKredit(){
+  document.querySelectorAll("#login, .wrap").forEach(wadah => {
+    if(wadah.querySelector(".kreditAthena")) return;
+    const kredit = document.createElement("div");
+    kredit.className = "kreditAthena no-print";
+    kredit.style.cssText = "text-align:center;margin:36px auto 0";
+    kredit.innerHTML = `
+      <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">CRAFTED BY</span>
+      <img src="athena.png" alt="Athena" style="width:72px;height:auto;display:block;margin:0 auto;mix-blend-mode:multiply">`;
+    wadah.appendChild(kredit);
+  });
+}
+function pasangLogoKredit(){
+  pasangLogo();
+  pasangKredit();
+}
 if(document.readyState === "loading")
-  document.addEventListener("DOMContentLoaded", pasangLogo);
-else pasangLogo();
+  document.addEventListener("DOMContentLoaded", pasangLogoKredit);
+else pasangLogoKredit();
