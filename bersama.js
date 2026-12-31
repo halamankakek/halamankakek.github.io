@@ -130,6 +130,20 @@ function info(teks){
   return tanya(teks, { ikon: "ℹ️", judul: "Perhatian", satuTombol: true });
 }
 
+// ===== Popup hasil simpan dan hapus =====
+function popupTersimpan(teks){
+  return tanya(teks || "Data berhasil disimpan.",
+    { ikon: "✅", judul: "Data Tersimpan", oke: "OK", satuTombol: true });
+}
+function popupTerhapus(teks){
+  return tanya(teks || "Data berhasil dihapus.",
+    { ikon: "✅", judul: "Berhasil Dihapus", oke: "OK", satuTombol: true });
+}
+function popupGagal(teks, judul){
+  return tanya(teks || "Gagal menyimpan, coba lagi",
+    { ikon: "❌", judul: judul || "Gagal Menyimpan", oke: "OK", bahaya: true, satuTombol: true });
+}
+
 // ===== Popup sentuh, layar penuh, layar tetap menyala =====
 let sudahSentuh = false;
 let tanpaFullscreen = false;
