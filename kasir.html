@@ -646,7 +646,7 @@ const sub=semuaVarian.find(v=>Number(v.harga)>0&&
 namaLengkap.startsWith(v.menu+" ")&&namaLengkap.endsWith(" "+v.pilihan));
 return sub?Number(sub.harga):0;
 }
-function cetakNota(nota){
+async function cetakNota(nota){
 const p=cariNota(nota);
 if(!p)return;
 const items=p.pesanan.split(", ").map(s=>{
@@ -670,12 +670,21 @@ const tglNota=new Date((tanggalDari(p)||tanggalHariIni())+"T00:00:00")
 const nominal=Number(nominalBayar[p.nota]||0),diskon=diskonDari(p);
 const adaQris=isQris(p)&&p.bayar==="Belum Bayar";
 const adaRincianTunai=!isQris(p)&&nominal>0;
-const W=384,H=500+items.length*52+Object.keys(catatanPerItem).length*28+
+const logo=await new Promise(resolve=>{
+const img=new Image();
+img.onload=()=>resolve(img);
+img.onerror=()=>resolve(null);
+img.src="logo.png";
+});
+const lebarLogo=200;
+const tinggiLogo=logo?Math.round(lebarLogo*logo.naturalHeight/(logo.naturalWidth*0.94)):60;
+const W=384,H=440+tinggiLogo+items.length*52+Object.keys(catatanPerItem).length*28+
 (catatanSisaTeks?30:0)+(diskon?52:0)+(adaRincianTunai?52:0)+(adaQris?420:0);
-const c=document.createElement("canvas");c.width=W;c.height=H;
+const c=document.createElement("canvas");c.width=576;c.height=H*1.5;
 const x=c.getContext("2d");
+x.scale(1.5,1.5);
 x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#000";
-let y=40;
+let y=14;
 const tengah=(teks,font,jarak=26)=>{x.font=font;x.textAlign="center";x.fillText(teks,W/2,y);y+=jarak};
 const kiriKanan=(kiri,kanan,font)=>{
 x.font=font;x.textAlign="left";x.fillText(kiri,16,y);
@@ -686,8 +695,19 @@ x.save();x.setLineDash([5,4]);
 x.beginPath();x.moveTo(16,y-16);x.lineTo(W-16,y-16);x.stroke();
 x.restore();y+=10;
 };
+if(logo){
+x.save();
+x.filter="grayscale(1) contrast(1.15)";
+x.globalCompositeOperation="multiply";
+x.drawImage(logo,logo.naturalWidth*0.03,0,logo.naturalWidth*0.94,logo.naturalHeight,
+(W-lebarLogo)/2,y,lebarLogo,tinggiLogo);
+x.restore();
+y+=tinggiLogo+22;
+}else{
+y=40;
 tengah("HALAMAN KAKEK","bold 27px monospace",30);
 tengah("COFFEE","bold 27px monospace",30);
+}
 tengah("Terima kasih sudah mampir","15px monospace",28);
 garis();
 [["No Nota",p.nota],["Nama",p.nama],["Tanggal",tglNota],
