@@ -37,7 +37,8 @@
       <label>Deskripsi</label>
       <input id="menuDesc" placeholder="Contoh: Kentang crispy saus sambal">
       <label>Badge (boleh kosong)</label>
-      <input id="menuBadge" placeholder="Contoh: 🔥 Promo">
+      <input id="menuBadge" placeholder="Contoh: 🔥 Promo" oninput="segarkanIkonBadge('menuBadge',this)">
+      <div id="menuBadgeIkonPilih"></div>
       <button class="btn" onclick="tambahMenu()">Simpan Menu</button>
       <p class="petunjuk" style="margin-top:10px">Menu bersub seperti Hot/Ice: harga di atas kosongkan, lalu tambahkan subnya lewat tombol Sub di daftar menu bawah. Menu tanpa sub: isi harga di atas, tampil sebagai tombol + di web pelanggan.</p>
     </div>
@@ -65,6 +66,7 @@ function bukaPanel(){
   document.getElementById("panel").style.display="block";
   document.getElementById("katIkonPilih").innerHTML = htmlPilihIkon("katIkon", "🍽️");
   document.getElementById("menuIkonPilih").innerHTML = htmlPilihIkon("menuIkon", "🍽️");
+  document.getElementById("menuBadgeIkonPilih").innerHTML = htmlPilihIkonBadge("menuBadge");
   muat();
 }
 // Hanya tiket Admin yang boleh membuka halaman ini
@@ -107,6 +109,39 @@ function pilihIkon(id, ikon, btn){
   document.getElementById(id).value = ikon;
   btn.parentElement.querySelectorAll(".ikon-pilih")
     .forEach(b => b.classList.toggle("terpilih", b === btn));
+}
+const DAFTAR_IKON_BADGE = ["🔥","⭐","✨","❤️","👑","🎉","🌿","🏠","🍽️","☕","🧋","🍔"];
+function htmlPilihIkonBadge(idInput){
+  return `<div class="pilih-ikon" data-badge-untuk="${idInput}">${DAFTAR_IKON_BADGE.map(ikon =>
+    `<button type="button" class="ikon-pilih" data-ikon="${ikon}"
+      onclick="pilihIkonBadge('${idInput}','${ikon}',this)">${ikon}</button>`).join("")}
+    <button type="button" class="ikon-pilih" title="Tanpa ikon"
+      onclick="hapusIkonBadge('${idInput}',this)">✕</button></div>`;
+}
+function teksBadgeTanpaIkon(teks){
+  return teks.replace(/^(\p{Extended_Pictographic}️?\s*)+/u, "");
+}
+function tandaiIkonBadge(idInput){
+  const nilai = document.getElementById(idInput).value.trim();
+  document.querySelectorAll(`[data-badge-untuk="${idInput}"] .ikon-pilih`)
+    .forEach(b => b.classList.toggle("terpilih",
+      !!b.dataset.ikon && nilai.startsWith(b.dataset.ikon)));
+}
+function pilihIkonBadge(idInput, ikon, btn){
+  const input = document.getElementById(idInput);
+  const teks = teksBadgeTanpaIkon(input.value.trim());
+  input.value = teks ? ikon + " " + teks : ikon;
+  tandaiIkonBadge(idInput);
+  input.focus();
+}
+function hapusIkonBadge(idInput, btn){
+  const input = document.getElementById(idInput);
+  input.value = teksBadgeTanpaIkon(input.value.trim());
+  tandaiIkonBadge(idInput);
+  input.focus();
+}
+function segarkanIkonBadge(idInput){
+  tandaiIkonBadge(idInput);
 }
 function bukaEditKategori(nama){
   editKategori = editKategori === nama ? null : nama;
@@ -190,6 +225,7 @@ function render(){
       ${editTerbuka ? panelEditMenu(m,i) : ""}
       ${terbuka ? panelSub(m,i,subs) : ""}`;
     }).join("") || "Belum ada menu di kategori ini."}`;
+  if(editMenu !== null) tandaiIkonBadge("editMenuBadge" + editMenu);
 }
 function panelEditMenu(m,i){
   return `<div class="panel-sub">
@@ -207,7 +243,8 @@ function panelEditMenu(m,i){
       <label>Deskripsi</label>
       <input id="editMenuDesc${i}" value="${m.desc || ""}">
       <label>Badge (boleh kosong)</label>
-      <input id="editMenuBadge${i}" value="${m.badge || ""}">
+      <input id="editMenuBadge${i}" value="${m.badge || ""}" oninput="segarkanIkonBadge('editMenuBadge${i}')">
+      ${htmlPilihIkonBadge("editMenuBadge" + i)}
       <button class="btn" onclick="simpanEditMenu(${i})">Simpan Edit</button>
       <button class="hapus" onclick="editMenu=null;render()" style="width:100%;margin-top:6px">Batal</button>
     </div>
@@ -305,6 +342,7 @@ function tambahMenu(){
     badge:document.getElementById("menuBadge").value.trim()});
   ["menuNama","menuHarga","menuDesc","menuBadge"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("menuIkonPilih").innerHTML = htmlPilihIkon("menuIkon", "🍽️");
+  tandaiIkonBadge("menuBadge");
   tutupSemuaForm();
 }
 function simpanEditMenu(i){
