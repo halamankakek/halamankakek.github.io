@@ -5,79 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Halaman Kakek</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(170deg,#fbfaf5 0%,#f4f7ee 60%,#fbf6e9 100%);min-height:100vh;margin:0;color:#24382b}
-.wrap{max-width:480px;margin:auto;padding:30px 16px 42px}
-h1{font-family:'Fraunces',serif;font-size:28px;margin:0 0 4px}
-.sub{color:#8a9682;font-size:13px;margin-bottom:22px}
-input{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none}
-input:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
-label{font-size:12px;font-weight:700;color:#5f7355;display:block;text-align:left}
-button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
-button:active{transform:scale(.96)}
-button:disabled{opacity:.35;cursor:not-allowed}
-.btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-weight:700;font-size:14px;box-shadow:0 7px 16px rgba(36,56,43,.2)}
-#login{max-width:340px;margin:18vh auto;padding:0 16px;text-align:center}
-#panel{display:none}
-.atasAdmin{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.btn-keluar{border:1.5px solid #f3d2d2;background:#fdecec;color:#c0392b;font-weight:700;padding:9px 17px;border-radius:999px;font-size:13px}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kartu{display:block;background:#fffef9;border:1.5px solid #e9eee0;border-radius:20px;padding:20px 16px;text-decoration:none;color:#24382b;box-shadow:0 5px 15px rgba(36,56,43,.06);text-align:left;width:100%}
-.kartu:active{transform:scale(.96)}
-.kartu .ikon{font-size:28px;display:flex;align-items:center;justify-content:center;width:56px;height:56px;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;border-radius:16px;margin-bottom:12px}
-.kartu b{display:block;font-size:15px;margin-bottom:3px}
-.kartu small{color:#8a9682;font-size:12px;line-height:1.45;display:block}
-.kartu.lebar{grid-column:1 / -1}
-#panelPin{display:none;margin-top:14px;background:#fffef9;border:1px solid #e9eee0;border-radius:20px;padding:19px 17px;box-shadow:0 5px 15px rgba(36,56,43,.06)}
-#panelPin h2{font-size:15px;margin:0 0 4px}
-#panelPin p{color:#8a9682;font-size:12px;margin:0 0 14px;line-height:1.5}
-.btn-pin{width:100%;padding:14px;border:1.5px solid #dfe5d4;border-radius:13px;background:#fff;font-weight:700;font-size:14px;margin-bottom:9px;text-align:left;color:#24382b}
-.btn-pin:last-child{margin-bottom:0}
-.latar{position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:99;display:none;align-items:center;justify-content:center;padding:20px}
-.kotak{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:pop .22s ease}
-@keyframes pop{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
-.kotak .ikonBulat{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
-.kotak h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
-.kotak p{margin:0 0 14px;color:#8a9682;font-size:12px;line-height:1.55}
-.kotak input{text-align:center;font-size:20px;letter-spacing:6px;border-radius:14px;background:#fbfaf5}
-.kotak input:focus{background:#fff}
-.tombol{display:flex;gap:8px}
-.tombol button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:14px}
-.tombol .batal{background:#eef2e6;color:#5f7355}
-.tombol .oke{background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;box-shadow:0 6px 14px rgba(36,56,43,.25)}
-#popupSentuh{display:flex;background:rgba(20,30,22,.45);z-index:100}
-#popupSentuh .kotak{max-width:280px}
-#popupSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
-#popupSentuh b{display:block;font-size:16px;margin-bottom:5px}
-#popupSentuh p{margin:0}
-@media(min-width:900px){
-.wrap{max-width:1080px;padding:42px 30px 60px}
-h1{font-size:36px}
-.sub{margin-bottom:26px}
-.menu{grid-template-columns:repeat(4,1fr);gap:16px}
-.kartu{border-radius:22px;padding:26px 21px;box-shadow:0 8px 22px rgba(36,56,43,.07);transition:transform .12s ease,box-shadow .12s ease}
-.kartu:hover{transform:translateY(-4px);box-shadow:0 15px 30px rgba(36,56,43,.13)}
-.kartu:active{transform:scale(.97)}
-.kartu .ikon{width:66px;height:66px;font-size:32px;border-radius:18px;margin-bottom:15px}
-.kartu b{font-size:16px}
-.kartu.lebar{display:flex;align-items:center;gap:17px}
-.kartu.lebar .ikon{margin-bottom:0;flex:none}
-#panelPin{border-radius:22px;padding:24px;max-width:640px}
-#panelPin h2{font-size:17px}
-.btn-pin{padding:15px 17px;border-radius:14px}
-.btn-keluar{padding:10px 19px}
-}
-</style>
+<link rel="stylesheet" href="gaya.css">
 </head>
-<body>
-
-<div id="popupSentuh" class="latar" onclick="aktifkanSentuh()">
-  <div class="kotak">
-    <span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
-    <p>Sentuh layar untuk layar penuh dan layar tetap menyala</p>
-  </div>
-</div>
+<body class="halaman-admin">
 
 <div id="login">
   <h1>⚙️ Admin</h1>
@@ -142,69 +72,20 @@ h1{font-size:36px}
   </div>
 </div>
 
-<div id="modalInfo" class="latar" style="z-index:200">
-  <div class="kotak">
-    <div class="ikonBulat">ℹ️</div>
-    <h3>Perhatian</h3>
-    <p id="infoTeks"></p>
-    <div class="tombol">
-      <button class="oke" onclick="el('modalInfo').style.display='none'">Oke</button>
-    </div>
-  </div>
-</div>
-
+<script src="bersama.js"></script>
 <script>
-const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const PANJANG_PIN = { admin: 8, kasir: 8, kasirLayar: 6 };
 let jenisPinAktif = null;
-let sudahSentuh = false;
 let timerDiam = null;
 let timerKedaluwarsa = null;
 
-const el = id => document.getElementById(id);
-const tiketAdmin = () => sessionStorage.getItem("tiketAdmin") || "";
-
-async function kirimServer(data) {
-  const res = await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify(data)
-  });
-  return res.json();
-}
-function info(teks) {
-  el("infoTeks").textContent = teks;
-  el("modalInfo").style.display = "flex";
-}
-
-// Layar penuh dan layar tetap menyala
-async function jagaLayar() {
-  try { await navigator.wakeLock.request("screen"); } catch (e) {}
-}
-function masukFullscreen() {
-  if (!document.fullscreenElement && document.documentElement.requestFullscreen)
-    document.documentElement.requestFullscreen().catch(() => {});
-}
-function aktifkanSentuh() {
-  sudahSentuh = true;
-  el("popupSentuh").style.display = "none";
-  masukFullscreen();
-  jagaLayar();
-}
-document.addEventListener("pointerdown", () => {
-  if (sudahSentuh) masukFullscreen();
-  aturTimerDiam();
-});
+// Popup sentuh dari bersama.js, timer diam tetap khas Admin
+window.saatPointerDown = () => aturTimerDiam();
 document.addEventListener("keydown", aturTimerDiam);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && sudahSentuh) jagaLayar();
-});
 // Datang dari halaman lain atau tiket masih ada: tanpa popup
-if (new URLSearchParams(location.search).get("dari") || tiketAdmin()) {
-  sudahSentuh = true;
-  el("popupSentuh").style.display = "none";
-  jagaLayar();
-}
+siapkanSentuh({
+  tanpaPopup: !!new URLSearchParams(location.search).get("dari") || !!tiketAdmin()
+});
 
 // Login tiket Admin
 function tampilPanel(kedaluwarsa) {
