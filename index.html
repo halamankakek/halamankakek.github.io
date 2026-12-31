@@ -30,10 +30,10 @@ let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
 let katAktif = null;
 let notaQrisTampil = null, totalQrisTampil = null, timerTerima = null;
 
-// Popup sentuh dari bersama.js
+// Popup sentuh dari bersama.js, dari Admin tanpa popup dan tanpa layar penuh
 const dariAdmin = new URLSearchParams(location.search).get("dari") === "admin";
 if(dariAdmin) el("btnAdmin").style.display = "inline-block";
-siapkanSentuh({ tanpaPopup: dariAdmin });
+siapkanSentuh({ tanpaPopup: dariAdmin || !!tiketAdmin() });
 
 function tampilQris(p){
   if(notaQrisTampil === p.nota && totalQrisTampil === Number(p.total)) return;
