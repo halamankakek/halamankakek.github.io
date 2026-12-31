@@ -30,6 +30,7 @@ h1{font-family:'Fraunces',serif;font-size:27px;margin:6px 0 2px;color:#24382b}
 .item .info{flex:1;min-width:0}
 .item small{color:#9aa593;display:block;margin-top:2px;line-height:1.4}
 .harga{font-weight:700;color:#3d5c46;margin-top:5px}
+.harga span{display:block}
 .badge,.label-habis{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:5px;vertical-align:middle}
 .badge{background:#fdf0d5;color:#92600a}
 .badge-best{background:#f5b301;color:#3d2c00}
@@ -253,18 +254,22 @@ const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true
 const isBestSeller = m => menuBestSeller.some(b =>
   typeof b === "string" ? b === m.nama : b.nama === m.nama && (!b.kategori || b.kategori === m.kategori));
 const varianMenu = m => semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
-function teksHarga(m){
-  const subs = varianMenu(m);
+function daftarHarga(m){
+  const subs = varianMenu(m).filter(v => Number(v.harga) > 0);
   if(!subs.length) return rp(m.harga);
   const grups = [...new Set(subs.map(v => v.grup))];
-  let min = 0, max = 0;
-  grups.forEach(g => {
-    const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
-    min += Math.min(...harga);
-    max += Math.max(...harga);
-  });
-  if(!max) return rp(m.harga);
-  return min === max ? rp(min) : rp(min) + " - " + rp(max);
+  if(grups.length > 1){
+    let min = 0, max = 0;
+    grups.forEach(g => {
+      const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
+      min += Math.min(...harga);
+      max += Math.max(...harga);
+    });
+    return min === max ? rp(min) : rp(min) + " - " + rp(max);
+  }
+  return subs.map(v =>
+    `<span>${v.pilihan || v.nama || v.opsi || v.varian || v.label || v.grup} ${rp(v.harga)}</span>`
+  ).join("");
 }
 async function muat(){
   const data = await (await fetch(API)).json();
@@ -291,7 +296,7 @@ function render(){
         <div class="ikon">${m.ikon}</div>
         <div class="info"><b>${m.nama}</b>${best ? '<span class="badge badge-best">⭐ Best Seller</span>' : ""}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
         ${m.desc ? `<small>${m.desc}</small>` : ""}
-        <div class="harga">${teksHarga(m)}</div></div>
+        <div class="harga">${daftarHarga(m)}</div></div>
       </div>`;
     }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
 }
