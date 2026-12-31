@@ -149,11 +149,11 @@ function bukaEditKategori(nama){
 }
 function simpanEditKategori(){
   const nama = document.getElementById("editKatNama").value.trim().toUpperCase();
-  if(!nama) return info("Isi nama kategori dulu");
+  if(!nama) return popupGagal("Isi nama kategori dulu");
   const namaLama = editKategori;
-  editKategori = null;
-  kirim({action:"ubahKategori", namaLama:namaLama, nama:nama,
-    ikon:document.getElementById("editKatIkon").value || "🍽️"});
+  const ikon = document.getElementById("editKatIkon").value || "🍽️";
+  kirim({action:"ubahKategori", namaLama:namaLama, nama:nama, ikon:ikon},
+    "simpan", () => { editKategori = null; });
 }
 function teksHarga(m,subs){
   const harga = subs.map(x=>x.v.harga).filter(h=>h>0);
@@ -303,60 +303,74 @@ function toggleEditMenu(i){
   editMenu = editMenu === i ? null : i;
   render();
 }
-async function kirim(data){
+async function kirim(data, jenis, saatBerhasil){
+  let hasil;
   try{
-    const hasil = await kirimServer({ ...data, tiket:tiketAdmin() });
-    if(!hasil.ok && hasil.pesan === "Tidak berhak"){ kembaliKeAdmin(); return; }
-    if(!hasil.ok) info(hasil.pesan || "Gagal, coba lagi");
+    hasil = await kirimServer({ ...data, tiket:tiketAdmin() });
   }catch(e){
-    info("Gagal terhubung, coba lagi");
+    await popupGagal("Gagal terhubung, coba lagi",
+      jenis === "hapus" ? "Gagal Menghapus" : undefined);
+    return false;
   }
+  if(!hasil.ok && hasil.pesan === "Tidak berhak"){ kembaliKeAdmin(); return false; }
+  if(!hasil.ok){
+    await popupGagal(hasil.pesan || "Gagal, coba lagi",
+      jenis === "hapus" ? "Gagal Menghapus" : undefined);
+    muat();
+    return false;
+  }
+  if(saatBerhasil) saatBerhasil();
   muat();
+  if(jenis === "simpan") await popupTersimpan();
+  else if(jenis === "hapus") await popupTerhapus();
+  return true;
 }
 function tambahKategori(){
   const nama=document.getElementById("katNama").value.trim().toUpperCase();
   const ikon=document.getElementById("katIkon").value.trim()||"🍽️";
-  if(!nama) return info("Isi nama kategori dulu");
-  kirim({action:"tambahKategori",nama,ikon});
-  document.getElementById("katNama").value="";
-  document.getElementById("katIkonPilih").innerHTML = htmlPilihIkon("katIkon", "🍽️");
-  tutupSemuaForm();
+  if(!nama) return popupGagal("Isi nama kategori dulu");
+  kirim({action:"tambahKategori",nama,ikon}, "simpan", () => {
+    document.getElementById("katNama").value="";
+    document.getElementById("katIkonPilih").innerHTML = htmlPilihIkon("katIkon", "🍽️");
+    tutupSemuaForm();
+  });
 }
 async function hapusKategori(nama){
   const items = semuaMenu.filter(m=>m.kategori===nama);
   if(items.length)
-    return info("Kategori "+nama+" masih berisi "+items.length+" menu. Hapus atau pindahkan menunya dulu.");
+    return popupGagal("Kategori "+nama+" masih berisi "+items.length+" menu. Hapus atau pindahkan menunya dulu.", "Gagal Menghapus");
   if(await tanya("Hapus kategori "+nama+"?",
     {ikon:"🗑️", judul:"Hapus Kategori", oke:"Hapus", bahaya:true})){
-    kirim({action:"hapusKategori",nama});
+    kirim({action:"hapusKategori",nama}, "hapus");
   }
 }
 function tambahMenu(){
   const nama=document.getElementById("menuNama").value.trim();
   const harga=document.getElementById("menuHarga").value || 0;
-  if(!nama) return info("Isi nama menu dulu");
+  if(!nama) return popupGagal("Isi nama menu dulu");
   kirim({action:"tambahMenu",nama,harga,
     kategori:document.getElementById("menuKategori").value,
     ikon:document.getElementById("menuIkon").value.trim()||"🍽️",
     desc:document.getElementById("menuDesc").value.trim(),
-    badge:document.getElementById("menuBadge").value.trim()});
-  ["menuNama","menuHarga","menuDesc","menuBadge"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("menuIkonPilih").innerHTML = htmlPilihIkon("menuIkon", "🍽️");
-  tandaiIkonBadge("menuBadge");
-  tutupSemuaForm();
+    badge:document.getElementById("menuBadge").value.trim()}, "simpan", () => {
+    ["menuNama","menuHarga","menuDesc","menuBadge"].forEach(id=>document.getElementById(id).value="");
+    document.getElementById("menuIkonPilih").innerHTML = htmlPilihIkon("menuIkon", "🍽️");
+    tandaiIkonBadge("menuBadge");
+    tutupSemuaForm();
+  });
 }
 function simpanEditMenu(i){
   const m = semuaMenu[i];
   const nama = document.getElementById("editMenuNama"+i).value.trim();
-  if(!nama) return info("Isi nama menu dulu");
-  editMenu = null;
+  if(!nama) return popupGagal("Isi nama menu dulu");
   kirim({action:"ubahMenu",kategoriLama:m.kategori,namaLama:m.nama,
     nama:nama,
     harga:document.getElementById("editMenuHarga"+i).value || 0,
     kategori:document.getElementById("editMenuKategori"+i).value,
     ikon:document.getElementById("editMenuIkon"+i).value.trim()||"🍽️",
     desc:document.getElementById("editMenuDesc"+i).value.trim(),
-    badge:document.getElementById("editMenuBadge"+i).value.trim()});
+    badge:document.getElementById("editMenuBadge"+i).value.trim()},
+    "simpan", () => { editMenu = null; });
 }
 function ubahAktif(i){
   const m = semuaMenu[i];
@@ -366,10 +380,11 @@ async function hapusMenu(i){
   const m = semuaMenu[i];
   if(await tanya("Hapus menu "+m.nama+" dari "+m.kategori+"? Subnya ikut terhapus.",
     {ikon:"🗑️", judul:"Hapus Menu", oke:"Hapus", bahaya:true})){
-    subTerbuka = null;
-    editMenu = null;
-    formSubTerbuka = null;
-    kirim({action:"hapusMenu",kategori:m.kategori,nama:m.nama});
+    kirim({action:"hapusMenu",kategori:m.kategori,nama:m.nama}, "hapus", () => {
+      subTerbuka = null;
+      editMenu = null;
+      formSubTerbuka = null;
+    });
   }
 }
 function tambahVarian(i){
@@ -377,10 +392,10 @@ function tambahVarian(i){
   const grup = document.getElementById("subGrup"+i).value;
   const pilihan = document.getElementById("subPilihan"+i).value.trim();
   const harga = document.getElementById("subHarga"+i).value;
-  if(!pilihan) return info("Isi nama pilihan dulu, contoh Ice");
-  formSubTerbuka = null;
+  if(!pilihan) return popupGagal("Isi nama pilihan dulu, contoh Ice");
   kirim({action:"tambahVarian",kategori:m.kategori,menu:m.nama,grup,pilihan,
-    harga: harga === "" ? 0 : harga});
+    harga: harga === "" ? 0 : harga},
+    "simpan", () => { formSubTerbuka = null; });
 }
 function ubahAktifVarian(vi){
   const v = semuaVarian[vi];
@@ -392,7 +407,7 @@ async function hapusVarian(vi){
   if(await tanya("Hapus sub "+v.grup+" "+v.pilihan+" dari "+v.menu+"?",
     {ikon:"🗑️", judul:"Hapus Sub", oke:"Hapus", bahaya:true})){
     kirim({action:"hapusVarian",kategori:v.kategori,menu:v.menu,
-      grup:v.grup,pilihan:v.pilihan});
+      grup:v.grup,pilihan:v.pilihan}, "hapus");
   }
 }
 function mulaiEdit(vi){
@@ -404,9 +419,9 @@ function mulaiEdit(vi){
 function simpanHargaVarian(vi){
   const v = semuaVarian[vi];
   const harga = document.getElementById("editHarga"+vi).value;
-  editSub = null;
   kirim({action:"ubahHargaVarian",kategori:v.kategori,menu:v.menu,
-    grup:v.grup,pilihan:v.pilihan,harga: harga === "" ? 0 : harga});
+    grup:v.grup,pilihan:v.pilihan,harga: harga === "" ? 0 : harga},
+    "simpan", () => { editSub = null; });
 }
 </script>
 </body>
