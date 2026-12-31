@@ -310,7 +310,7 @@ setInterval(cekQris, 3000);
   function reset(){
     document.body.classList.remove("diam");
     clearTimeout(timer);
-    timer = setTimeout(() => document.body.classList.add("diam"), 15000);
+    timer = setTimeout(() => document.body.classList.add("diam"), 120000);
   }
   ["pointerdown","touchstart","keydown","wheel"].forEach(e =>
     document.addEventListener(e, reset, {passive:true}));
