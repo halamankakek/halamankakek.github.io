@@ -14,7 +14,7 @@
 </div>
 
 <div class="wrap">
-  <a id="btnAdmin" class="kembali" href="admin.html?dari=index" style="display:none">← Admin</a>
+  <button type="button" id="btnAdmin" class="kembali" onclick="location.href='admin.html?dari=index'" style="display:none">← Admin</button>
   <div class="kepala" style="text-align:center;margin:10px 0 18px">
     <img src="logo.jpg" alt="Logo Halaman Kakek Coffee" style="width:180px;height:auto;display:block;margin:0 auto 10px">
     <h1 style="margin:0;letter-spacing:1px">HALAMAN KAKEK COFFEE</h1>
@@ -123,7 +123,7 @@ function render(){
   }
   const items = semuaMenu.filter(m => m.kategori === katAktif);
   el("daftar").innerHTML = `
-    <button class="kembali" onclick="katAktif=null;render()">← Semua Kategori</button>
+    <button type="button" class="kembali" onclick="katAktif=null;render()">← Semua Kategori</button>
     ${items.map(m => {
       const aktif = isAktif(m);
       return `<div class="item ${aktif ? "" : "habis"}">
