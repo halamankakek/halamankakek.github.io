@@ -503,3 +503,4 @@ body.halaman-laporan .kotak.piutang{background:#fdf0d5 !important;-webkit-print-
 body.halaman-laporan .barisDiskon{color:#c0392b !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.halaman-laporan .barisPinjaman{color:#1e7d32 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+body.halaman-admin .kotakTanya p{margin-bottom:14px;font-size:12px}
