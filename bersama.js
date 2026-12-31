@@ -1,0 +1,209 @@
+// ===== Bersama: dipakai Index, Backend, Admin, Kasir, Laporan =====
+const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
+const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303853634902090385363490303UMI51440014ID.CO.QRIS.WWW0215ID10266777679430303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563048BCC";
+
+const el = id => document.getElementById(id);
+const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
+const pad = n => String(n).padStart(2, "0");
+function rpSingkat(n){
+  n = Number(n || 0);
+  if(n >= 1000000)
+    return "Rp" + (n / 1000000).toFixed(1).replace(".", ",").replace(",0", "") + "jt";
+  if(n >= 1000)
+    return "Rp" + Math.round(n / 1000) + "rb";
+  return rp(n);
+}
+function tglStr(d){
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+const tiketAdmin = () => sessionStorage.getItem("tiketAdmin") || "";
+const tiketKasir = () => sessionStorage.getItem("tiketKasir") || "";
+const tiketAktif = () => tiketKasir() || tiketAdmin();
+function kembaliKeAdmin(){
+  sessionStorage.removeItem("tiketAdmin");
+  sessionStorage.removeItem("adminLogin");
+  location.replace("admin.html");
+}
+async function kirimServer(data){
+  const res = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(data)
+  });
+  return res.json();
+}
+async function ambilJson(url){
+  const batal = new AbortController();
+  const timer = setTimeout(() => batal.abort(), 15000);
+  try{
+    const res = await fetch(url, { signal: batal.signal });
+    return await res.json();
+  }finally{ clearTimeout(timer); }
+}
+
+// ===== Cek PIN dan modal password =====
+let pesanPinTerakhir = "";
+async function cekPinJenis(jenis, pin){
+  try{
+    const hasil = await kirimServer(
+      { action: "cekPin", jenis, pin: String(pin || "") });
+    pesanPinTerakhir = hasil.pesan || "";
+    return hasil.ok === true;
+  }catch(e){ pesanPinTerakhir = "Gagal terhubung, coba lagi"; return false; }
+}
+const cekPinKasir = pin => cekPinJenis("kasir", pin);
+const cekPinAdmin = pin => cekPinJenis("admin", pin);
+function mintaPassword(judul){
+  if(!el("modalPw")){
+    document.body.insertAdjacentHTML("beforeend", `
+    <div id="modalPw" class="modalTengah no-print"><div class="kotakPw">
+      <div class="ikonPw">🔒</div><h3>Password</h3><p id="pwJudul"></p>
+      <input id="pwInput" type="password" inputmode="numeric" placeholder="••••••">
+      <div class="tombolPw"><button id="pwBatal">Batal</button><button id="pwOke">Oke</button></div>
+    </div></div>`);
+  }
+  return new Promise(resolve => {
+    const modal = el("modalPw"), input = el("pwInput");
+    el("pwJudul").textContent = judul;
+    input.value = "";
+    modal.style.display = "flex";
+    setTimeout(() => input.focus(), 50);
+    const selesai = nilai => {
+      modal.style.display = "none";
+      el("pwOke").onclick = el("pwBatal").onclick = input.onkeydown = null;
+      resolve(nilai);
+    };
+    el("pwOke").onclick = () => selesai(input.value);
+    el("pwBatal").onclick = () => selesai(null);
+    input.onkeydown = e => { if(e.key === "Enter") selesai(input.value); };
+  });
+}
+async function mintaPinKasir(judul){
+  const pin = await mintaPassword(judul);
+  if(pin === null) return false;
+  if(!(await cekPinKasir(pin))){ info(pesanPinTerakhir || "Password salah"); return false; }
+  return true;
+}
+async function mintaPinAdmin(judul, pesanSalah){
+  const pin = await mintaPassword(judul);
+  if(pin === null) return false;
+  if(!(await cekPinAdmin(pin))){
+    info(pesanPinTerakhir || pesanSalah || "PIN admin salah");
+    return false;
+  }
+  return true;
+}
+
+// ===== Modal tanya dan info =====
+function tanya(teks, opsi){
+  opsi = opsi || {};
+  if(!el("modalTanya")){
+    document.body.insertAdjacentHTML("beforeend", `
+    <div id="modalTanya" class="modalTengah no-print"><div class="kotakTanya">
+      <div class="ikonTanya" id="tanyaIkon">⚠️</div>
+      <h3 id="tanyaJudul">Yakin?</h3><p id="tanyaTeks"></p>
+      <div class="tombolTanya"><button id="tanyaBatal">Batal</button><button id="tanyaOke">Oke</button></div>
+    </div></div>`);
+  }
+  return new Promise(resolve => {
+    const modal = el("modalTanya");
+    el("tanyaIkon").textContent = opsi.ikon || "⚠️";
+    el("tanyaJudul").textContent = opsi.judul || "Yakin?";
+    el("tanyaTeks").textContent = teks;
+    const oke = el("tanyaOke"), batal = el("tanyaBatal");
+    oke.textContent = opsi.oke || "Oke";
+    batal.textContent = opsi.batal || "Batal";
+    oke.classList.toggle("aman", !opsi.bahaya);
+    batal.style.display = opsi.satuTombol ? "none" : "block";
+    modal.style.display = "flex";
+    const selesai = nilai => {
+      modal.style.display = "none";
+      oke.onclick = batal.onclick = null;
+      resolve(nilai);
+    };
+    oke.onclick = () => selesai(true);
+    batal.onclick = () => selesai(false);
+  });
+}
+function info(teks){
+  return tanya(teks, { ikon: "ℹ️", judul: "Perhatian", satuTombol: true });
+}
+
+// ===== Popup sentuh, layar penuh, layar tetap menyala =====
+let sudahSentuh = false;
+async function jagaLayar(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
+function masukFullscreen(){
+  if(!document.fullscreenElement && document.documentElement.requestFullscreen)
+    document.documentElement.requestFullscreen().catch(() => {});
+}
+function aktifkanSentuh(){
+  sudahSentuh = true;
+  el("popupSentuh").style.display = "none";
+  masukFullscreen();
+  jagaLayar();
+  if(window.saatSentuh) window.saatSentuh();
+}
+document.addEventListener("pointerdown", () => {
+  if(sudahSentuh) masukFullscreen();
+  if(window.saatPointerDown) window.saatPointerDown();
+});
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && sudahSentuh) jagaLayar();
+});
+function siapkanSentuh(opsi){
+  opsi = opsi || {};
+  document.body.insertAdjacentHTML("afterbegin", `
+  <div id="popupSentuh" class="no-print" onclick="aktifkanSentuh()"><div class="kotakSentuh">
+    <span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
+    <p>${opsi.teks || "Sentuh layar untuk layar penuh dan layar tetap menyala"}</p>
+  </div></div>`);
+  if(opsi.tanpaPopup){
+    sudahSentuh = true;
+    el("popupSentuh").style.display = "none";
+    jagaLayar();
+  }
+}
+
+// ===== QRIS =====
+const isQris = p => String(p.metode).toUpperCase().includes("QRIS");
+function crc16(teks){
+  let crc = 0xFFFF;
+  for(let i = 0; i < teks.length; i++){
+    crc ^= teks.charCodeAt(i) << 8;
+    for(let j = 0; j < 8; j++)
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc &= 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function qrisDinamis(total){
+  const nominal = String(Math.round(Number(total) || 0));
+  let kode = QRIS_STATIS.replace("010211", "010212").slice(0, -8);
+  const posisi = kode.indexOf("5802ID");
+  kode = kode.slice(0, posisi) + "54" + String(nominal.length).padStart(2, "0") +
+    nominal + kode.slice(posisi) + "6304";
+  return kode + crc16(kode);
+}
+function diskonDari(p){
+  const m = String(p.catatan || "").match(
+    /Diskon\s+(\d+)%:\s*[−-]\s*Rp([\d.]+)\s+dari\s+Rp([\d.]+)/);
+  if(!m) return null;
+  return {
+    persen: Number(m[1]),
+    potongan: Number(m[2].replace(/\./g, "")),
+    subtotal: Number(m[3].replace(/\./g, ""))
+  };
+}
+
+// ===== Best Seller =====
+function peringkatBestSeller(menuBestSeller, m){
+  return menuBestSeller.findIndex(b =>
+    typeof b === "string" ? b === m.nama
+      : b.nama === m.nama && (!b.kategori || b.kategori === m.kategori));
+}
+function badgeBestSeller(menuBestSeller, m, kelas){
+  const peringkat = peringkatBestSeller(menuBestSeller, m);
+  if(peringkat < 0 || peringkat > 2) return "";
+  return `<span class="${kelas}">${"⭐".repeat(3 - peringkat)} Best Seller ${peringkat + 1}</span>`;
+}
