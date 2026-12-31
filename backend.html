@@ -5,129 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backend Menu Halaman Kakek</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:linear-gradient(170deg,#fbfaf5 0%,#f4f7ee 60%,#fbf6e9 100%);min-height:100vh;margin:0;color:#24382b;font-size:14px}
-.wrap{max-width:560px;margin:auto;padding:20px 15px 42px}
-h1{font-family:'Fraunces',serif;font-size:25px;margin:8px 0 2px;color:#24382b}
-.sub{color:#8a9682;font-size:12px;margin-bottom:18px;line-height:1.55}
-.kartu{background:#fffef9;border:1px solid #e9eee0;border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 5px 15px rgba(36,56,43,.06)}
-.kartu h2{font-size:15px;margin:0 0 12px}
-.judul-lipat{margin:0 !important;cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent;user-select:none}
-.judul-lipat .panah-lipat{color:#b7c2a8;font-size:16px}
-.form-lipat{display:none;margin-top:12px}
-label{font-size:12px;font-weight:700;color:#5f7355}
-input,select{width:100%;padding:12px 13px;margin:5px 0 12px;border:1.5px solid #dfe5d4;border-radius:12px;font-family:inherit;font-size:14px;background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
-input:focus,select:focus{border-color:#5f7355;box-shadow:0 0 0 3px rgba(95,115,85,.15)}
-.baris{display:flex;gap:10px}
-.baris>div{flex:1}
-.btn{width:100%;padding:14px;border:0;border-radius:13px;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 7px 16px rgba(36,56,43,.2)}
-.grid{display:flex;flex-direction:column;gap:11px}
-.kat{background:#fff;border:1.5px solid #e3e9d8;border-radius:18px;padding:15px;box-shadow:0 4px 0 #dfe5d4,0 8px 18px rgba(36,56,43,.05);cursor:pointer;display:flex;align-items:center;gap:13px;text-align:left;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .12s ease,box-shadow .12s ease}
-.kat:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 #dfe5d4}
-.kat .ikon{font-size:26px;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;width:54px;height:54px;min-width:54px;border-radius:15px;display:flex;align-items:center;justify-content:center}
-.kat .teks{flex:1}
-.kat b{font-size:15px;letter-spacing:.5px}
-.kat small{display:block;color:#9aa593;margin-top:2px;font-size:11px}
-.kat .panah{width:36px;height:36px;min-width:36px;border-radius:50%;background:linear-gradient(140deg,#24382b,#3d5c46);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;padding-bottom:3px;box-shadow:0 5px 12px rgba(36,56,43,.25);transition:transform .15s ease}
-.kat:hover .panah{transform:translateX(3px)}
-.kembali{border:1.5px solid #dfe5d4;background:#fff;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;cursor:pointer;font-family:inherit;margin-bottom:13px;box-shadow:0 3px 9px rgba(36,56,43,.07)}
-.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f2e8}
-.item.habis{opacity:.45}
-.item .ikon{font-size:20px;background:linear-gradient(145deg,#f2f5ec,#e6edda);border:1px solid #e3e9d8;width:40px;height:40px;min-width:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
-.item .info{flex:1;min-width:0}
-.item small{color:#9aa593}
-.label-habis{display:inline-block;background:#fdecec;color:#c0392b;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;margin-left:5px;vertical-align:middle}
-.aksi{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.switch{width:54px;height:28px;border:0;border-radius:999px;cursor:pointer;position:relative;transition:background .2s ease;-webkit-tap-highlight-color:transparent;flex:none}
-.switch::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s ease}
-.switch::after{position:absolute;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;font-family:inherit}
-.switch.on{background:linear-gradient(140deg,#2e7d32,#3d5c46)}
-.switch.on::before{left:29px}
-.switch.on::after{content:"ON";left:8px;color:#fff}
-.switch.off{background:#d8dcd2}
-.switch.off::after{content:"OFF";right:6px;color:#7a8474}
-.btn-sub{border:1.5px solid #dfe5d4;background:#fff;color:#3d5c46;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px;white-space:nowrap}
-.hapus{border:0;background:none;color:#c0392b;font-weight:700;padding:4px 11px;cursor:pointer;font-family:inherit;font-size:12px}
-.hapus-kat{border:1.5px solid #f3d2d2;background:#fdecec;color:#c0392b;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:12px;white-space:nowrap;box-shadow:0 3px 9px rgba(192,57,43,.1);transition:transform .12s ease,background .12s ease;-webkit-tap-highlight-color:transparent}
-.hapus-kat:hover{background:#fbdede;transform:scale(1.05)}
-.hapus-kat:active{transform:scale(.94)}
-.panel-sub{background:#f7f9f2;border:1px solid #e9eee0;border-radius:14px;padding:12px 13px;margin:2px 0 12px 50px}
-.sub-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e3e9d8}
-.sub-item.habis{opacity:.45}
-.sub-item .info{flex:1;min-width:0}
-.sub-item small{color:#9aa593}
-.grup{display:inline-block;background:#eef2e6;color:#5f7355;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;margin-right:5px;vertical-align:middle}
-.form-sub{margin-top:10px}
-.form-sub input,.form-sub select{padding:10px 11px;margin:4px 0 8px;font-size:13px}
-.form-sub .btn{padding:11px;font-size:13px}
-.petunjuk{font-size:11px;color:#9aa593;margin:0 0 8px;line-height:1.5}
-.btn,.kembali,.btn-sub,.hapus,.switch{
-  transition:transform .1s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-.btn:active,.kembali:active,.btn-sub:active,.hapus:active{
-  transform:scale(.94);
-}
-.switch:active{transform:scale(.92)}
-.btn-admin{display:none;background:#fff;border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 15px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);
-  transition:transform .15s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-.btn-admin:hover{transform:scale(1.04)}
-.btn-admin:active{transform:scale(.94)}
-@keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
-#popupSentuh{position:fixed;inset:0;background:rgba(20,30,22,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-.kotakSentuh{background:#fffef9;border-radius:22px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s ease}
-.kotakSentuh .ikonSentuh{font-size:36px;display:block;margin-bottom:8px}
-.kotakSentuh b{display:block;font-size:16px;margin-bottom:5px}
-.kotakSentuh p{margin:0;color:#8a9682;font-size:12px;line-height:1.55}
-#modalTanya{display:none;position:fixed;inset:0;background:rgba(20,30,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px}
-.kotakTanya{background:#fffef9;border-radius:24px;padding:26px 22px 22px;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.28);text-align:center;animation:popPw .22s ease}
-.ikonTanya{width:62px;height:62px;margin:0 auto 12px;border-radius:50%;background:#eef2e6;display:flex;align-items:center;justify-content:center;font-size:28px}
-.kotakTanya h3{margin:0 0 6px;font-size:18px;font-family:'Fraunces',serif}
-.kotakTanya p{margin:0 0 18px;color:#8a9682;font-size:13px;line-height:1.55}
-.tombolTanya{display:flex;gap:8px}
-.tombolTanya button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s ease;-webkit-tap-highlight-color:transparent}
-.tombolTanya button:active{transform:scale(.94)}
-#tanyaBatal{background:#eef2e6;color:#5f7355}
-#tanyaOke{background:#c0392b;color:#fff;box-shadow:0 6px 14px rgba(192,57,43,.25)}
-#tanyaOke.aman{background:linear-gradient(140deg,#24382b,#3d5c46);box-shadow:0 6px 14px rgba(36,56,43,.25)}
-.pilih-ikon{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 12px}
-.ikon-pilih{width:42px;height:42px;border:1.5px solid #dfe5d4;border-radius:12px;background:#fff;font-size:21px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
-.ikon-pilih:hover{transform:scale(1.08)}
-.ikon-pilih:active{transform:scale(.92)}
-.ikon-pilih.terpilih{border-color:#3d5c46;background:#eef2e6;box-shadow:0 0 0 2px rgba(61,92,70,.25)}
-.panel-edit-kat{background:#f7f9f2;border:1px solid #e9eee0;border-radius:14px;padding:13px;grid-column:1/-1}
-.badge-best{display:inline-block;background:#f5b301;color:#3d2c00;font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:5px;vertical-align:middle}
-.aksi-kat{display:flex;flex-direction:column;gap:6px}
-.aksi-kat button{text-align:center}
-@media(min-width:900px){
-.wrap{max-width:1080px;padding:38px 30px 56px}
-h1{font-size:34px}
-.sub{font-size:13px;margin-bottom:22px}
-.kartu{border-radius:20px;padding:23px;margin-bottom:17px;box-shadow:0 8px 22px rgba(36,56,43,.07)}
-.kartu h2{font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.kat{padding:21px 19px;border-radius:20px}
-.kat:hover{transform:translateY(-3px);box-shadow:0 6px 0 #dfe5d4,0 14px 26px rgba(36,56,43,.11)}
-.kat:active{transform:translateY(2px) scale(.99);box-shadow:0 2px 0 #dfe5d4}
-.kat .ikon{width:64px;height:64px;min-width:64px;font-size:30px;border-radius:17px}
-.kat b{font-size:16px}
-.item{padding:13px 2px}
-.item .ikon{width:46px;height:46px;min-width:46px;font-size:22px}
-.aksi{flex-direction:row;align-items:center;gap:8px}
-.panel-sub{margin-left:56px;padding:15px 17px;border-radius:16px}
-.btn:hover,.kembali:hover,.btn-sub:hover{transform:scale(1.03)}
-}
-</style>
+<link rel="stylesheet" href="gaya.css">
 </head>
-<body>
-
-<div id="popupSentuh" onclick="aktifkanSentuh()"><div class="kotakSentuh">
-<span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
-<p>Sentuh layar untuk layar penuh dan layar tetap menyala</p>
-</div></div>
+<body class="halaman-backend">
 
 <div class="wrap" id="panel" style="display:none">
   <a class="btn-admin" id="btnAdmin" href="admin.html?dari=backend">← Admin</a>
@@ -169,81 +49,17 @@ h1{font-size:34px}
   </div>
 </div>
 
-<div id="modalTanya">
-  <div class="kotakTanya">
-    <div class="ikonTanya" id="tanyaIkon">⚠️</div>
-    <h3 id="tanyaJudul">Yakin?</h3>
-    <p id="tanyaTeks"></p>
-    <div class="tombolTanya">
-      <button id="tanyaBatal">Batal</button>
-      <button id="tanyaOke">Oke</button>
-    </div>
-  </div>
-</div>
-
+<script src="bersama.js"></script>
 <script>
-const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], katAktif = null;
 let menuBestSeller = [], editKategori = null;
 let subTerbuka = null, editSub = null, editMenu = null, formSubTerbuka = null;
-let sudahSentuh = false;
 
-const tiketAdmin = () => sessionStorage.getItem("tiketAdmin") || "";
-
-async function jagaLayar(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
-function masukFullscreen(){
-  if(!document.fullscreenElement && document.documentElement.requestFullscreen)
-    document.documentElement.requestFullscreen().catch(()=>{});
-}
-function aktifkanSentuh(){
-  sudahSentuh = true;
-  document.getElementById("popupSentuh").style.display = "none";
-  masukFullscreen();
-  jagaLayar();
-}
-document.addEventListener("pointerdown", () => {
-  if(sudahSentuh) masukFullscreen();
+// Popup sentuh dari bersama.js
+siapkanSentuh({
+  tanpaPopup: new URLSearchParams(location.search).get("dari") === "admin" || !!tiketAdmin()
 });
-document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible" && sudahSentuh) jagaLayar();
-});
-if(new URLSearchParams(location.search).get("dari") === "admin" || tiketAdmin()){
-  sudahSentuh = true;
-  document.getElementById("popupSentuh").style.display = "none";
-  jagaLayar();
-}
 
-function tanya(teks, opsi){
-  opsi = opsi || {};
-  return new Promise(resolve => {
-    const modal = document.getElementById("modalTanya");
-    document.getElementById("tanyaIkon").textContent = opsi.ikon || "⚠️";
-    document.getElementById("tanyaJudul").textContent = opsi.judul || "Yakin?";
-    document.getElementById("tanyaTeks").textContent = teks;
-    const oke = document.getElementById("tanyaOke");
-    const batal = document.getElementById("tanyaBatal");
-    oke.textContent = opsi.oke || "Oke";
-    oke.classList.toggle("aman", !opsi.bahaya);
-    batal.style.display = opsi.satuTombol ? "none" : "block";
-    modal.style.display = "flex";
-    const selesai = nilai => {
-      modal.style.display = "none";
-      oke.onclick = null; batal.onclick = null;
-      resolve(nilai);
-    };
-    oke.onclick = () => selesai(true);
-    batal.onclick = () => selesai(false);
-  });
-}
-function info(teks){
-  return tanya(teks, {ikon:"ℹ️", judul:"Perhatian", satuTombol:true});
-}
-
-function kembaliKeAdmin(){
-  sessionStorage.removeItem("tiketAdmin");
-  sessionStorage.removeItem("adminLogin");
-  location.replace("admin.html");
-}
 function bukaPanel(){
   document.getElementById("btnAdmin").style.display = "inline-block";
   document.getElementById("panel").style.display="block";
@@ -255,12 +71,7 @@ function bukaPanel(){
 (async function(){
   if(!tiketAdmin()){ kembaliKeAdmin(); return; }
   try{
-    const res = await fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ action:"cekSesi", tiket:tiketAdmin() })
-    });
-    const hasil = await res.json();
+    const hasil = await kirimServer({ action:"cekSesi", tiket:tiketAdmin() });
     if(!hasil.ok || hasil.jenis !== "admin"){ kembaliKeAdmin(); return; }
   }catch(e){
     info("Gagal terhubung, coba muat ulang halaman");
@@ -284,7 +95,6 @@ function tutupSemuaForm(){
 function isAktif(x){
   return x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 }
-function rp(n){ return "Rp" + Number(n).toLocaleString("id-ID"); }
 const DAFTAR_IKON = ["🍽️","☕","🍵","🧋","🥤","🧃","🍹","🥛","🍔","🍟","🍕","🌭","🥪","🌮","🍜","🍝","🍚","🍛","🍗","🍖","🥩","🍳","🥞","🧇","🍰","🍩","🍪","🍦","🍧","🍮","🍫","🍿","🥜","🍎","🍌","🍓","🍋","🥑","🌶️","🧀","🥚","🍞","🥐","⭐","🔥","✨","❤️","👑","🎉","🌿","🏠"];
 function htmlPilihIkon(id, nilai){
   const daftar = DAFTAR_IKON.includes(nilai) ? DAFTAR_IKON : [nilai, ...DAFTAR_IKON];
@@ -297,16 +107,6 @@ function pilihIkon(id, ikon, btn){
   document.getElementById(id).value = ikon;
   btn.parentElement.querySelectorAll(".ikon-pilih")
     .forEach(b => b.classList.toggle("terpilih", b === btn));
-}
-function peringkatBestSeller(m){
-  return menuBestSeller.findIndex(b =>
-    typeof b === "string" ? b === m.nama
-      : b.nama === m.nama && (!b.kategori || b.kategori === m.kategori));
-}
-function badgeBestSeller(m){
-  const peringkat = peringkatBestSeller(m);
-  if(peringkat < 0 || peringkat > 2) return "";
-  return `<span class="badge-best">${"⭐".repeat(3 - peringkat)} Best Seller ${peringkat + 1}</span>`;
 }
 function bukaEditKategori(nama){
   editKategori = editKategori === nama ? null : nama;
@@ -378,7 +178,7 @@ function render(){
       const editTerbuka = editMenu === i;
       return `<div class="item ${aktif ? "" : "habis"}">
         <div class="ikon">${m.ikon}</div>
-        <div class="info"><b>${m.nama}</b>${badgeBestSeller(m)}${aktif ? "" : '<span class="label-habis">HABIS</span>'}<br>
+        <div class="info"><b>${m.nama}</b>${badgeBestSeller(menuBestSeller, m, "badge-best")}${aktif ? "" : '<span class="label-habis">HABIS</span>'}<br>
         <small>${m.kategori} · ${teksHarga(m,subs)}</small></div>
         <div class="aksi">
           <button class="switch ${aktif ? "on" : "off"}" onclick="ubahAktif(${i})" title="${aktif ? "Tersedia" : "Habis"}"></button>
@@ -468,12 +268,7 @@ function toggleEditMenu(i){
 }
 async function kirim(data){
   try{
-    const res = await fetch(API,{
-      method:"POST",
-      headers:{ "Content-Type":"text/plain" },
-      body:JSON.stringify({ ...data, tiket:tiketAdmin() })
-    });
-    const hasil = await res.json();
+    const hasil = await kirimServer({ ...data, tiket:tiketAdmin() });
     if(!hasil.ok && hasil.pesan === "Tidak berhak"){ kembaliKeAdmin(); return; }
     if(!hasil.ok) info(hasil.pesan || "Gagal, coba lagi");
   }catch(e){
