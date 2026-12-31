@@ -213,13 +213,14 @@ function badgeBestSeller(menuBestSeller, m, kelas){
 
 // ===== Logo di semua halaman =====
 function pasangLogo(){
+  const lebar = document.body.classList.contains("halaman-index") ? 230 : 200;
   document.querySelectorAll("#login, .wrap").forEach(wadah => {
     if(wadah.querySelector(".logoHK")) return;
     const img = document.createElement("img");
     img.src = "logo.png";
     img.alt = "Logo Halaman Kakek Coffee";
     img.className = "logoHK";
-    img.style.cssText = "width:180px;height:auto;display:block;margin:0 auto 10px;clip-path:inset(0 3% 0 3%)";
+    img.style.cssText = "width:" + lebar + "px;height:auto;display:block;margin:0 auto 10px;clip-path:inset(0 3% 0 3%)";
     const kepala = wadah.querySelector(".kepala");
     if(kepala) wadah.insertBefore(img, kepala);
     else wadah.insertBefore(img, wadah.firstChild);
