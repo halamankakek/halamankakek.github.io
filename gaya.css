@@ -170,10 +170,8 @@ body.halaman-index.diam #popupSentuh{background:transparent}
 body.halaman-index.diam .kotakSentuh{opacity:0}
 @keyframes menuKeluarKiri{0%{transform:translate(0,0);opacity:1}4%,80%{transform:translate(-120vw,0);opacity:0}81%{transform:translate(0,-120vh);opacity:0}87%{transform:translate(0,14px);opacity:1}89%{transform:translate(0,-6px);opacity:1}91%,100%{transform:translate(0,0);opacity:1}}
 @keyframes menuKeluarKanan{0%{transform:translate(0,0);opacity:1}4%,80%{transform:translate(120vw,0);opacity:0}81%{transform:translate(0,-120vh);opacity:0}87%{transform:translate(0,14px);opacity:1}89%{transform:translate(0,-6px);opacity:1}91%,100%{transform:translate(0,0);opacity:1}}
-@keyframes logoBesar{0%,16%{transform:scale(1) translateY(0)}26%,71%{transform:scale(1.05) translateY(16vh)}81%,100%{transform:scale(1) translateY(0)}}
-@keyframes gambarLogoBesar{0%,16%{transform:scale(1)}26%,71%{transform:scale(2)}81%,100%{transform:scale(1)}}
+@keyframes logoBesar{0%,16%{transform:scale(1) translateY(0)}26%,71%{transform:scale(1.25) translateY(16vh)}81%,100%{transform:scale(1) translateY(0)}}
 body.halaman-index.diam .kepala{animation:logoBesar 22s ease-in-out infinite;transform-origin:center 30%}
-body.halaman-index.diam .kepala img{animation:gambarLogoBesar 22s ease-in-out infinite;transform-origin:center bottom}
 body.halaman-index.diam .grid .kat:nth-child(odd),body.halaman-index.diam #daftar .item:nth-of-type(odd){animation:menuKeluarKiri 22s ease-in-out infinite}
 body.halaman-index.diam .grid .kat:nth-child(even),body.halaman-index.diam #daftar .item:nth-of-type(even){animation:menuKeluarKanan 22s ease-in-out infinite}
 body.halaman-index.diam .grid .kat:nth-child(2),body.halaman-index.diam #daftar .item:nth-of-type(2){animation-delay:-21.78s}
@@ -444,8 +442,7 @@ body.halaman-index #daftar:has(.item) .kosong{grid-column:1/-1}
 body.halaman-index .item{margin-bottom:0;padding:17px;border-radius:20px;transition:transform .15s ease,box-shadow .15s ease}
 body.halaman-index .item:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(36,56,43,.11)}
 body.halaman-index .item .ikon{width:56px;height:56px;min-width:56px;font-size:27px}
-@keyframes logoBesar{0%,16%{transform:scale(1) translateY(0)}26%,71%{transform:scale(2.3) translateY(8vh)}81%,100%{transform:scale(1) translateY(0)}}
-@keyframes gambarLogoBesar{0%,16%{transform:scale(1)}26%,71%{transform:scale(1.15)}81%,100%{transform:scale(1)}}
+@keyframes logoBesar{0%,16%{transform:scale(1) translateY(0)}26%,71%{transform:scale(1.8) translateY(8vh)}81%,100%{transform:scale(1) translateY(0)}}
 body.halaman-backend .wrap,body.halaman-kasir .wrap,body.halaman-laporan .wrap{max-width:1080px;padding:38px 30px 56px}
 body.halaman-backend h1,body.halaman-kasir h1,body.halaman-laporan h1{font-size:34px}
 body.halaman-backend .sub{font-size:13px;margin-bottom:22px}
