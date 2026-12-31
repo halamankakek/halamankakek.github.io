@@ -44,20 +44,20 @@ body.halaman-admin .btn-keluar:active,body.halaman-admin .btn-pin:active,body.ha
 body.halaman-kasir #btnManual:active,body.halaman-kasir .tabs button:active,body.halaman-kasir .btn-tambah-pesanan:active,body.halaman-kasir .aksi button:active,body.halaman-kasir .uangCepat button:active,body.halaman-kasir .tombolBayar button:active,body.halaman-kasir #manualBatalAtas:active,body.halaman-kasir .chipKat button:active,body.halaman-kasir .chipVar button:active,body.halaman-kasir .chipDiskon button:active,body.halaman-kasir #barManual:active,body.halaman-kasir .btnCatatan:active,body.halaman-kasir .btnXCatatan:active,body.halaman-kasir .btn-kembali-keranjang:active,body.halaman-kasir .metodeManual button:active,
 body.halaman-laporan .btn-kecil:active,body.halaman-laporan .cepat button:active{background-position:0 100%}
 /* Utama */
-.btn,#pwOke,#tanyaOke.aman,body.halaman-admin .tombol .oke,body.halaman-kasir #btnManual,body.halaman-kasir .tabs button.aktif,body.halaman-kasir .btn-selesai,body.halaman-kasir #bayarSimpan,body.halaman-kasir .chipKat button.aktif,body.halaman-kasir #barManual,body.halaman-laporan .cepat button.aktif{--atas:#4a7054;--bawah:#24382b}
+.btn,#pwOke,#tanyaOke.aman,body.halaman-admin .tombol .oke,body.halaman-kasir #btnManual,body.halaman-kasir .tabs button.aktif,body.halaman-kasir .btn-selesai,body.halaman-kasir #bayarSimpan,body.halaman-kasir .chipKat button.aktif,body.halaman-kasir #barManual,body.halaman-laporan .cepat button.aktif{--atas:#4a7054;--bawah:#24382b;--garis:#24382b}
 /* Pendamping, termasuk belum dipilih */
-.btn-admin,#pwBatal,#tanyaBatal,body.halaman-index .kembali,body.halaman-index .chip,body.halaman-backend .kembali,body.halaman-backend .btn-sub,body.halaman-admin .btn-pin,body.halaman-admin .tombol .batal,body.halaman-kasir .tabs button,body.halaman-kasir .btn-tambah-pesanan,body.halaman-kasir .btn-cetak,body.halaman-kasir .btn-hapus,body.halaman-kasir .uangCepat button,body.halaman-kasir #bayarBatal,body.halaman-kasir #manualBatalAtas,body.halaman-kasir .chipKat button,body.halaman-kasir .chipVar button,body.halaman-kasir .chipDiskon button,body.halaman-kasir .btnCatatan,body.halaman-kasir .btn-kembali-keranjang,body.halaman-kasir .metodeManual button,body.halaman-laporan .btn-kecil,body.halaman-laporan .cepat button{--atas:#ffffff;--bawah:#e6edda}
+.btn-admin,#pwBatal,#tanyaBatal,body.halaman-index .kembali,body.halaman-index .chip,body.halaman-backend .kembali,body.halaman-backend .btn-sub,body.halaman-admin .btn-pin,body.halaman-admin .tombol .batal,body.halaman-kasir .tabs button,body.halaman-kasir .btn-tambah-pesanan,body.halaman-kasir .btn-cetak,body.halaman-kasir .btn-hapus,body.halaman-kasir .uangCepat button,body.halaman-kasir #bayarBatal,body.halaman-kasir #manualBatalAtas,body.halaman-kasir .chipKat button,body.halaman-kasir .chipVar button,body.halaman-kasir .chipDiskon button,body.halaman-kasir .btnCatatan,body.halaman-kasir .btn-kembali-keranjang,body.halaman-kasir .metodeManual button,body.halaman-laporan .btn-kecil,body.halaman-laporan .cepat button{--atas:#ffffff;--bawah:#e6edda;--garis:#5f7355}
 /* Bahaya lembut */
-body.halaman-backend .hapus,body.halaman-backend .hapus-kat,body.halaman-admin .btn-keluar,body.halaman-kasir .btn-tolak,body.halaman-kasir .btnXCatatan,body.halaman-laporan .btn-hapus{--atas:#fff0f0;--bawah:#f8cdcd}
+body.halaman-backend .hapus,body.halaman-backend .hapus-kat,body.halaman-admin .btn-keluar,body.halaman-kasir .btn-tolak,body.halaman-kasir .btnXCatatan,body.halaman-laporan .btn-hapus{--atas:#fff0f0;--bawah:#f8cdcd;--garis:#c0392b}
 /* Bahaya tegas */
-#tanyaOke,body.halaman-kasir .btn-batal-selesai,body.halaman-kasir .chipDiskon button.aktif{--atas:#d65446;--bawah:#a0281e}
+#tanyaOke,body.halaman-kasir .btn-batal-selesai,body.halaman-kasir .chipDiskon button.aktif{--atas:#d65446;--bawah:#a0281e;--garis:#7e1d14}
 /* Status dan aktif sedang */
-body.halaman-kasir .btn-bayar{--atas:#e6faeb;--bawah:#b9e1c3}
-body.halaman-kasir .btn-belum{--atas:#fff4d6;--bawah:#fde0a0}
-body.halaman-kasir .btn-verif{--atas:#ffc482;--bawah:#e67e22}
-body.halaman-kasir .chipVar button.aktif{--atas:#7d9270;--bawah:#5f7355}
+body.halaman-kasir .btn-bayar{--atas:#e6faeb;--bawah:#b9e1c3;--garis:#1e7d32}
+body.halaman-kasir .btn-belum{--atas:#fff4d6;--bawah:#fde0a0;--garis:#92600a}
+body.halaman-kasir .btn-verif{--atas:#ffc482;--bawah:#e67e22;--garis:#b45f06}
+body.halaman-kasir .chipVar button.aktif{--atas:#7d9270;--bawah:#5f7355;--garis:#3d5c46}
 /* Mati: rata pucat, tanpa bayangan, diam */
-button:disabled{background-image:none;background-color:#bec6b6;color:#eef2e6;box-shadow:none;cursor:not-allowed}
+button:disabled{background-image:none;background-color:#bec6b6;color:#eef2e6;box-shadow:none;cursor:not-allowed;border-color:#aeb8a4}
 button:disabled:active{transform:none;background-position:0 0}
 
 .btn-admin{border:1.5px solid #dfe5d4;color:#24382b;font-weight:700;padding:8px 44px;border-radius:999px;text-decoration:none;font-size:13px;box-shadow:0 3px 9px rgba(36,56,43,.07);-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;justify-content:center;position:relative;min-width:190px}
@@ -417,6 +417,14 @@ body.halaman-laporan #grafik{margin:8px auto 0;max-width:560px}
 body.halaman-laporan #grafik svg{width:100%;height:auto;display:block}
 body.halaman-laporan .infoGrafik{color:#8a9682;font-size:12px;margin-top:4px;text-align:center}
 @media(min-width:700px){body.halaman-laporan .kolom{grid-template-columns:1fr 1fr}}
+
+/* Garis A: semua tombol G */
+.btn,.btn-admin,#pwOke,#tanyaOke,#pwBatal,#tanyaBatal,
+body.halaman-index .kembali,body.halaman-index .chip,
+body.halaman-backend .kembali,body.halaman-backend .btn-sub,body.halaman-backend .hapus,body.halaman-backend .hapus-kat,
+body.halaman-admin .btn-keluar,body.halaman-admin .btn-pin,body.halaman-admin .tombol button,
+body.halaman-kasir #btnManual,body.halaman-kasir .tabs button,body.halaman-kasir .btn-tambah-pesanan,body.halaman-kasir .aksi button,body.halaman-kasir .uangCepat button,body.halaman-kasir .tombolBayar button,body.halaman-kasir #manualBatalAtas,body.halaman-kasir .chipKat button,body.halaman-kasir .chipVar button,body.halaman-kasir .chipDiskon button,body.halaman-kasir #barManual,body.halaman-kasir .btnCatatan,body.halaman-kasir .btnXCatatan,body.halaman-kasir .btn-kembali-keranjang,body.halaman-kasir .metodeManual button,
+body.halaman-laporan .btn-kecil,body.halaman-laporan .cepat button{border:1.5px solid var(--garis)}
 
 /* ===== Layar lebar ===== */
 @media(min-width:900px){
