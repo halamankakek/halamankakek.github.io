@@ -252,8 +252,13 @@ async function cekQris(){
 }
 
 const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
-const isBestSeller = m => menuBestSeller.some(b =>
+const peringkatBestSeller = m => menuBestSeller.findIndex(b =>
   typeof b === "string" ? b === m.nama : b.nama === m.nama && (!b.kategori || b.kategori === m.kategori));
+const badgeBestSeller = m => {
+  const peringkat = peringkatBestSeller(m);
+  if(peringkat < 0 || peringkat > 2) return "";
+  return `<span class="badge badge-best">${"⭐".repeat(3 - peringkat)} Best Seller ${peringkat + 1}</span>`;
+};
 const varianMenu = m => semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
 function daftarHarga(m){
   const subs = varianMenu(m).filter(v => Number(v.harga) > 0);
@@ -292,10 +297,10 @@ function render(){
   el("daftar").innerHTML = `
     <button class="kembali" onclick="katAktif=null;render()">← Semua Kategori</button>
     ${items.map(m => {
-      const aktif = isAktif(m), best = isBestSeller(m);
+      const aktif = isAktif(m);
       return `<div class="item ${aktif ? "" : "habis"}">
         <div class="ikon">${m.ikon}</div>
-        <div class="info"><b>${m.nama}</b>${best ? '<span class="badge badge-best">⭐ Best Seller</span>' : ""}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
+        <div class="info"><b>${m.nama}</b>${badgeBestSeller(m)}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
         ${m.desc ? `<small>${m.desc}</small>` : ""}
         <div class="harga">${daftarHarga(m)}</div></div>
       </div>`;
