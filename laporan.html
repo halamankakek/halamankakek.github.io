@@ -61,9 +61,9 @@ th:last-child,td:last-child{text-align:right}
 #judulCetak{display:none}
 .kepalaGrafik{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .kepalaGrafik h2{margin:0}
-#grafik{margin-top:8px}
+#grafik{margin:8px auto 0;max-width:560px}
 #grafik svg{width:100%;height:auto;display:block}
-.infoGrafik{color:#8a9682;font-size:12px;margin-top:4px}
+.infoGrafik{color:#8a9682;font-size:12px;margin-top:4px;text-align:center}
 @keyframes popPw{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 #popupSentuh{position:fixed;inset:0;background:rgba(20,30,22,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .kotakSentuh{background:#fffef9;border-radius:22px;padding:22px 20px;width:100%;max-width:280px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center;animation:popPw .22s ease}
@@ -252,6 +252,14 @@ tr:hover td{background:#eef2e6}
 <script>
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
+function rpSingkat(n){
+  n = Number(n || 0);
+  if(n >= 1000000)
+    return "Rp" + (n / 1000000).toFixed(1).replace(".", ",").replace(",0", "") + "jt";
+  if(n >= 1000)
+    return "Rp" + Math.round(n / 1000) + "rb";
+  return rp(n);
+}
 let dataTerakhir = [];
 let pengeluaranTerakhir = [];
 let barisEditPengeluaran = null;
@@ -598,7 +606,7 @@ function renderGrafik(lunas){
   }
   const maks = Math.max(...titik.map(t => t.total), 1);
   const totalGrafik = titik.reduce((t,x) => t + x.total, 0);
-  const W = 720, H = 260, kiri = 64, kanan = 16, atas = 26, bawah = 38;
+  const W = 560, H = 220, kiri = 56, kanan = 14, atas = 18, bawah = 34;
   const lebar = W - kiri - kanan, tinggi = H - atas - bawah;
   const xDari = i => kiri + (titik.length === 1 ? lebar / 2 : i * lebar / (titik.length - 1));
   const yDari = nilai => atas + tinggi - nilai / maks * tinggi;
@@ -614,17 +622,17 @@ function renderGrafik(lunas){
     </defs>
     ${[0, 0.5, 1].map(f => `
       <line x1="${kiri}" y1="${yDari(maks * f)}" x2="${kiri + lebar}" y2="${yDari(maks * f)}" stroke="#e3e9d8" stroke-width="1"/>
-      <text x="${kiri - 8}" y="${yDari(maks * f) + 4}" text-anchor="end" font-size="11" fill="#9aa593">${rp(Math.round(maks * f))}</text>`).join("")}
+      <text x="${kiri - 7}" y="${yDari(maks * f) + 4}" text-anchor="end" font-size="12" fill="#8a9682">${rpSingkat(Math.round(maks * f))}</text>`).join("")}
     <polygon points="${area}" fill="url(#gradGrafik)"/>
-    <polyline points="${garis}" fill="none" stroke="#3d5c46" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="${garis}" fill="none" stroke="#3d5c46" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${titik.map((t,i) => `
-      <circle cx="${xDari(i)}" cy="${yDari(t.total)}" r="${titik.length <= 7 ? 5 : 3.5}"
+      <circle cx="${xDari(i)}" cy="${yDari(t.total)}" r="${titik.length <= 7 ? 4.5 : 3}"
         fill="${t.total === maks && maks > 1 ? "#e67e22" : "#fff"}" stroke="#3d5c46" stroke-width="2.5"
         style="cursor:pointer" onclick="info('${t.labelInfo}: ${rp(t.total)}')">
         <title>${t.labelInfo}: ${rp(t.total)}</title>
       </circle>
       ${i % langkahLabel === 0 || i === titik.length - 1 ? `
-      <text x="${xDari(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#8a9682">${t.label}</text>` : ""}`).join("")}
+      <text x="${xDari(i)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="#8a9682">${t.label}</text>` : ""}`).join("")}
   </svg>`;
   document.getElementById("infoGrafik").textContent =
     keterangan + " · Total " + rp(totalGrafik) +
