@@ -9,14 +9,6 @@
 </head>
 <body class="halaman-index">
 
-<div id="popupQris">
-  <div class="kotakQris" id="kotakQrisIsi"></div>
-</div>
-<button type="button" id="btnLayarQris" onclick="loginLayarQris()"
-  style="position:fixed;right:14px;bottom:14px;z-index:50;border:0;border-radius:999px;
-  padding:10px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
-  background:#5f7355;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18)">📱 Layar QRIS</button>
-
 <div class="wrap">
   <button type="button" id="btnAdmin" class="kembali" onclick="location.href='admin.html?dari=index'" style="display:none"><span class="ikon-tombol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Admin</button>
   <div class="kepala" style="text-align:center;margin:10px 0 22px">
@@ -31,95 +23,15 @@
   <div id="daftar">Memuat menu...</div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="bersama.js"></script>
 <script>
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
 let katAktif = null;
-let notaQrisTampil = null, totalQrisTampil = null, timerTerima = null;
 
 // Popup sentuh dari bersama.js, dari Admin tanpa popup dan tanpa layar penuh
 const dariAdmin = new URLSearchParams(location.search).get("dari") === "admin";
 if(dariAdmin) el("btnAdmin").style.display = "inline-flex";
 siapkanSentuh({ tanpaPopup: dariAdmin || !!tiketAdmin() });
-
-// Tiket tampil: login PIN layar kasir sekali, berlaku 7 hari di perangkat ini
-function tiketTampil(){
-  try{
-    const t = JSON.parse(localStorage.getItem("tiketTampilHK") || "null");
-    if(t && t.tiket && Date.now() < Number(t.kedaluwarsa)) return t.tiket;
-  }catch(e){}
-  return "";
-}
-function segarkanTombolLayar(){
-  el("btnLayarQris").style.display =
-    (tiketTampil() || tiketAktif()) ? "none" : "block";
-}
-async function loginLayarQris(){
-  const pin = await mintaPassword("PIN layar kasir untuk mengaktifkan layar QRIS");
-  if(pin === null) return;
-  let hasil = null;
-  try{
-    hasil = await kirimServer({action:"login", jenis:"kasirLayar", tujuan:"tampil", pin});
-  }catch(e){ return info("Gagal terhubung, coba lagi"); }
-  if(!hasil.ok || !hasil.tiketTampil)
-    return info(hasil.pesan || "PIN salah");
-  localStorage.setItem("tiketTampilHK", JSON.stringify(
-    {tiket: hasil.tiketTampil, kedaluwarsa: hasil.kedaluwarsaTampil}));
-  segarkanTombolLayar();
-  cekQris();
-}
-
-function tampilQris(p){
-  if(notaQrisTampil === p.nota && totalQrisTampil === Number(p.total)) return;
-  notaQrisTampil = p.nota;
-  totalQrisTampil = Number(p.total);
-  clearTimeout(timerTerima);
-  el("kotakQrisIsi").innerHTML = `
-    <h3>📱 Scan QRIS</h3>
-    <p>Silakan scan untuk membayar, nominal sudah terisi</p>
-    <div class="qrisNominal">${Number(p.total).toLocaleString("id-ID")}</div>
-    <div class="qrisInfo">${p.nama} · ${p.nota}</div>
-    <div id="qrIndex"></div>
-    <div class="qrisNama">Halaman Kakek, Makanan</div>
-    <div class="qrisKecil">NMID: ID1026677767943</div>`;
-  new QRCode(el("qrIndex"), {text:qrisDinamis(p.total), width:300, height:300, correctLevel:QRCode.CorrectLevel.M});
-  el("popupQris").style.display = "flex";
-}
-function tampilTerima(){
-  notaQrisTampil = null;
-  totalQrisTampil = null;
-  el("kotakQrisIsi").innerHTML = `
-    <div class="ikonTerima">✅</div>
-    <h3>Pembayaran Diterima</h3>
-    <p>Terima kasih, pesananmu segera kami proses</p>`;
-  el("popupQris").style.display = "flex";
-  clearTimeout(timerTerima);
-  timerTerima = setTimeout(() => el("popupQris").style.display = "none", 4000);
-}
-function sembunyiQris(){
-  notaQrisTampil = null;
-  totalQrisTampil = null;
-  el("popupQris").style.display = "none";
-}
-async function cekQris(){
-  segarkanTombolLayar();
-  const tiket = tiketTampil() || tiketAktif();
-  if(!tiket) return;
-  try{
-    const data = await (await fetch(API + "?action=qrisMenunggu&tiket=" +
-      encodeURIComponent(tiket))).json();
-    const daftar = data.pesanan || [];
-    if(notaQrisTampil){
-      const p = daftar.find(x => x.nota === notaQrisTampil);
-      if(p && p.bayar === "Sudah Bayar") return tampilTerima();
-      if(!p || p.status !== "Baru" || !isQris(p)) sembunyiQris();
-    }
-    const menunggu = daftar.filter(p =>
-      p.status === "Baru" && isQris(p) && p.bayar === "Belum Bayar");
-    if(menunggu.length) tampilQris(menunggu[menunggu.length - 1]);
-  }catch(e){}
-}
 
 const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 const varianMenu = m => semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
@@ -177,8 +89,6 @@ function render(){
     }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
 }
 muat();
-cekQris();
-setInterval(cekQris, 3000);
 </script>
 <script>
 (function(){
