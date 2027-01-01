@@ -556,4 +556,20 @@ function pasangPenandaDev(){
     document.title = "[DEV] " + document.title;
   const ikon = document.createElement("link");
   ikon.rel = "icon";
-  ikon.href = "data:image/svg+xml,[STRIPPED]
+  ikon.href = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='#b3261e'/><text x='32' y='40' font-size='18' font-weight='700' fill='#fff' text-anchor='middle'>DEV</text></svg>");
+  document.head.appendChild(ikon);
+  const penanda = document.createElement("div");
+  penanda.className = "penandaDev no-print";
+  penanda.textContent = "DEV";
+  penanda.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;background:#b3261e;color:#fff;font-weight:700;font-size:13px;letter-spacing:2px;padding:6px 12px;border-radius:999px;pointer-events:none";
+  document.body.appendChild(penanda);
+}
+function pasangLogoKredit(){
+  pasangLogo();
+  pasangKredit();
+  pasangTombolKeluar();
+  pasangPenandaDev();
+}
+if(document.readyState === "loading")
+  document.addEventListener("DOMContentLoaded", pasangLogoKredit);
+else pasangLogoKredit();
