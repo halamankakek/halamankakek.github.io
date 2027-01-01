@@ -322,7 +322,7 @@ function pasangKredit(){
     kredit.className = "kreditAthena no-print";
     kredit.style.cssText = "width:fit-content;text-align:center;margin:36px 0 0 auto";
     kredit.innerHTML = `
-      <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">CRAFTED BY</span>
+      <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">SUPPORTED BY</span>
       <img src="athena-tulisan2.jpg" alt="Athena Digital Solutions" style="width:140px!important;height:auto;display:block;margin:0 auto">`;
     wadah.appendChild(kredit);
   });
