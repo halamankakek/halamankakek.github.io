@@ -327,9 +327,35 @@ function pasangKredit(){
     wadah.appendChild(kredit);
   });
 }
+
+// ===== Tombol Keluar di Backend, Kasir, Laporan =====
+function keluarHalaman(){
+  const admin = tiketAdmin(), kasir = tiketKasir();
+  sessionStorage.removeItem("tiketAdmin");
+  sessionStorage.removeItem("tiketKasir");
+  if(admin) kirimServer({ action: "keluar", tiket: admin }).catch(() => {});
+  if(kasir) kirimServer({ action: "keluar", tiket: kasir }).catch(() => {});
+  location.replace(admin ? "admin" : "kasir");
+}
+function pasangTombolKeluar(){
+  const kelas = document.body.classList;
+  if(kelas.contains("halaman-index") || kelas.contains("halaman-admin")) return;
+  const wadah = document.querySelector(".wrap");
+  if(!wadah || wadah.querySelector(".btn-keluar-halaman")) return;
+  const tombol = document.createElement("button");
+  tombol.type = "button";
+  tombol.className = "btn-keluar btn-keluar-halaman no-print";
+  tombol.style.marginLeft = "8px";
+  tombol.innerHTML = `<span class="ikon-tombol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>Keluar`;
+  tombol.onclick = keluarHalaman;
+  const btnAdmin = wadah.querySelector(".btn-admin");
+  if(btnAdmin) btnAdmin.after(tombol);
+  else wadah.insertBefore(tombol, wadah.firstChild);
+}
 function pasangLogoKredit(){
   pasangLogo();
   pasangKredit();
+  pasangTombolKeluar();
 }
 if(document.readyState === "loading")
   document.addEventListener("DOMContentLoaded", pasangLogoKredit);
