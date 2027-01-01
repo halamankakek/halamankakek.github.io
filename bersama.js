@@ -120,11 +120,13 @@ function kosongkanSamaran(input){
 
 // ===== Cek PIN dan modal password =====
 let pesanPinTerakhir = "";
+let tiketDiskonTerakhir = "";
 async function cekPinJenis(jenis, pin){
   try{
     const hasil = await kirimServer(
       { action: "cekPin", jenis, pin: String(pin || "") });
     pesanPinTerakhir = hasil.pesan || "";
+    if(hasil.ok && hasil.tiketDiskon) tiketDiskonTerakhir = hasil.tiketDiskon;
     return hasil.ok === true;
   }catch(e){ pesanPinTerakhir = "Gagal terhubung, coba lagi"; return false; }
 }
