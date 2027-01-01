@@ -476,6 +476,13 @@ async function pilihBayarQris(){
 const p=cariNota(pilihBayarNota);
 tutupPilihBayar();
 if(!p)return;
+// Kunci satu QR aktif: layar pajangan hanya satu,
+// jangan tampilkan QR baru selagi QR lain belum selesai
+const qrisLain=dataTerakhir.find(x=>x.nota!==p.nota&&x.status==="Baru"&&
+isQris(x)&&x.bayar!=="Sudah Bayar");
+if(qrisLain)return info("Masih ada QRIS belum selesai: "+qrisLain.nama+
+" · "+qrisLain.nota+" · "+rp(qrisLain.total)+
+". Verifikasi atau batalkan dulu, baru QRIS berikutnya bisa ditampilkan.");
 if(!isQris(p)){
 await kirim({action:"ubahMetode",nota:p.nota,metode:"QRIS"});
 p.metode="QRIS";
