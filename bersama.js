@@ -329,7 +329,7 @@ function pasangKredit(){
     kredit.style.cssText = "width:fit-content;text-align:center;margin:36px 0 0 auto";
     kredit.innerHTML = `
       <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">CRAFTED BY</span>
-      <img src="athena.png" alt="Athena" style="width:36px!important;height:auto;display:block;margin:0 auto;mix-blend-mode:multiply;filter:opacity(.6) sepia(.35) hue-rotate(55deg) saturate(.45)">`;
+      <img src="athena-baru.jpg" alt="Athena Digital Solutions" style="width:64px!important;height:auto;display:block;margin:0 auto;mix-blend-mode:multiply">`;
     wadah.appendChild(kredit);
   });
 }
