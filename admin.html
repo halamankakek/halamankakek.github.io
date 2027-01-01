@@ -42,14 +42,13 @@
     <button class="kartu lebar" onclick="togglePanelPin()">
       <span class="ikon">🔐</span>
       <span><b>Pengaturan PIN</b>
-      <small>Ubah PIN Admin, Kasir, dan Layar Kasir</small></span>
+      <small>Ubah PIN Admin dan Layar Kasir</small></span>
     </button>
   </div>
   <div id="panelPin">
     <h2>🔐 Pengaturan PIN</h2>
-    <p>PIN Admin dan Kasir minimal 8 digit angka, PIN Layar Kasir minimal 6 digit.</p>
+    <p>PIN Admin minimal 8 digit angka, PIN Layar Kasir minimal 6 digit.</p>
     <button class="btn-pin" onclick="bukaUbahPin('admin','PIN Admin')">⚙️ PIN Admin</button>
-    <button class="btn-pin" onclick="bukaUbahPin('kasir','PIN Kasir')">🧾 PIN Kasir</button>
     <button class="btn-pin" onclick="bukaUbahPin('kasirLayar','PIN Layar Kasir')">🖥️ PIN Layar Kasir</button>
   </div>
 </div>
@@ -74,7 +73,7 @@
 
 <script src="bersama.js"></script>
 <script>
-const PANJANG_PIN = { admin: 8, kasir: 8, kasirLayar: 6 };
+const PANJANG_PIN = { admin: 8, kasirLayar: 6 };
 let jenisPinAktif = null;
 let timerDiam = null;
 let timerKedaluwarsa = null;
