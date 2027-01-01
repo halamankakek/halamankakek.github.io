@@ -412,6 +412,9 @@ img.src=src;
 // JPG QRIS dinamis tampilan final: krem hijau, logo QRIS besar di atas,
 // logo kakek hitam di tengah QR tingkat H, bingkai melengkung
 async function unduhQrisJpg(){
+try{await buatQrisJpg()}catch(e){info("Gagal buat JPG: "+e.message)}
+}
+async function buatQrisJpg(){
 const p=cariNota(notaQrisManual);
 if(!p)return;
 const [logoQris,logoKakek]=await Promise.all([muatGambar("qris.png"),muatGambar("logo.png")]);
