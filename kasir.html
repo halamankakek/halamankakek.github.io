@@ -469,7 +469,7 @@ x.fillStyle="#ffffff";
 x.beginPath();x.roundRect(bx,by,bs,bs,110);x.fill();
 x.strokeStyle=HIJAU;x.lineWidth=6;x.stroke();
 const wadah=document.createElement("div");
-new QRCode(wadah,{text:qrisDinamis(p.total),width:600,height:600,correctLevel:QRCode.CorrectLevel.H});
+new QRCode(wadah,{text:qrisDinamis(p.total),width:600,height:600,correctLevel:QRCode.CorrectLevel.Q});
 const qrCanvas=wadah.querySelector("canvas");
 if(qrCanvas)x.drawImage(qrCanvas,(W-600)/2,by+50,600,600);
 if(logoKakek){
