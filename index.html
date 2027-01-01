@@ -28,10 +28,9 @@
 let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
 let katAktif = null;
 
-// Popup sentuh dari bersama.js, dari Admin tanpa popup dan tanpa layar penuh
+// Tombol Admin hanya tampil kalau datang dari Admin
 const dariAdmin = new URLSearchParams(location.search).get("dari") === "admin";
 if(dariAdmin) el("btnAdmin").style.display = "inline-flex";
-siapkanSentuh({ tanpaPopup: dariAdmin || !!tiketAdmin() });
 
 const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
 const varianMenu = m => semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
@@ -89,19 +88,6 @@ function render(){
     }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
 }
 muat();
-</script>
-<script>
-(function(){
-  let timer;
-  function reset(){
-    document.body.classList.remove("diam");
-    clearTimeout(timer);
-    timer = setTimeout(() => document.body.classList.add("diam"), 120000);
-  }
-  ["pointerdown","touchstart","keydown","wheel"].forEach(e =>
-    document.addEventListener(e, reset, {passive:true}));
-  reset();
-})();
 </script>
 </body>
 </html>
