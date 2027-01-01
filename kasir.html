@@ -9,7 +9,7 @@
 </head>
 <body class="halaman-kasir">
 
-<div id="login">
+<div id="login" style="display:none">
 <h1>🧾 Kasir</h1>
 <p class="sub">Halaman Kakek Coffee</p>
 <input id="pin" type="text" inputmode="numeric" placeholder="Masukkan PIN">
@@ -141,6 +141,8 @@ tanpaPopup:new URLSearchParams(location.search).get("dari")==="admin"||!!tiketAk
 });
 // Penyamaran PIN dari bersama.js, tampil titik-titik di semua browser
 pasangSamaran(el("pin"));
+// Ada tiket: jangan tampilkan form PIN sambil menunggu pemeriksaan sesi
+if(!tiketAktif())el("login").style.display="block";
 
 function bukaPanel(){
 el("login").style.display="none";
@@ -175,6 +177,7 @@ sessionStorage.removeItem("tiketKasir");
 if(tiketAdmin()){
 sessionStorage.removeItem("tiketAdmin");
 }
+el("login").style.display="block";
 })();
 
 let timerReloadBesar=null;
