@@ -25,70 +25,13 @@
 
 <script src="bersama.js"></script>
 <script>
-let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
-let katAktif = null;
-
 // Tombol Admin hanya tampil kalau datang dari Admin
 const dariAdmin = new URLSearchParams(location.search).get("dari") === "admin";
 if(dariAdmin) el("btnAdmin").style.display = "inline-flex";
 
-const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
-const varianMenu = m => semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
-function hargaRingkas(m){
-  const subs = varianMenu(m);
-  if(!subs.length) return rp(m.harga);
-  const grups = [...new Set(subs.map(v => v.grup))];
-  let min = 0, max = 0;
-  grups.forEach(g => {
-    const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
-    min += Math.min(...harga);
-    max += Math.max(...harga);
-  });
-  return min === max ? rp(min) : rp(min) + " - " + rp(max);
-}
-function chipsVarian(m){
-  const subs = varianMenu(m);
-  if(!subs.length) return "";
-  const grups = [...new Set(subs.map(v => v.grup))];
-  return grups.map(g => `<div class="baris-chip">${subs
-    .filter(v => v.grup === g)
-    .map(v => `<span class="chip">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</span>`)
-    .join("")}</div>`).join("");
-}
-async function muat(){
-  const data = await (await fetch(API)).json();
-  semuaMenu = data.menu; semuaKategori = data.kategori;
-  semuaVarian = data.varian || []; menuBestSeller = data.bestSeller || [];
-  render();
-}
-function render(){
-  if(!katAktif){
-    el("daftar").innerHTML = `<div class="grid">${semuaKategori.map(k => `
-      <div class="kat" onclick="katAktif='${k.nama}';render()">
-        <div class="ikon">${k.ikon}</div>
-        <div class="teks"><b>${k.nama}</b><small>${semuaMenu.filter(m => m.kategori === k.nama).length} menu</small></div>
-        <div class="panah">›</div>
-      </div>`).join("")}</div>`;
-    return;
-  }
-  const items = semuaMenu.filter(m => m.kategori === katAktif);
-  el("daftar").innerHTML = `
-    <button type="button" class="kembali" onclick="katAktif=null;render()"><span class="ikon-tombol">←</span>Semua Kategori</button>
-    ${items.map(m => {
-      const aktif = isAktif(m);
-      return `<div class="item ${aktif ? "" : "habis"}">
-        <div class="item-atas">
-          <div class="ikon">${m.ikon}</div>
-          <div class="info"><b>${m.nama}</b>${badgeBestSeller(menuBestSeller, m, "badge badge-best")}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
-          <div class="sub-info">${m.kategori} · ${hargaRingkas(m)}</div>
-          ${m.desc ? `<small>${m.desc}</small>` : ""}</div>
-        </div>
-        ${chipsVarian(m)}
-      </div>`;
-    }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
-}
-muat();
-setInterval(muat, 30000);
+// Menu etalase dari bersama.js
+muatEtalase();
+setInterval(muatEtalase, 30000);
 </script>
 </body>
 </html>
