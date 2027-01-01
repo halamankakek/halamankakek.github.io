@@ -1,483 +1,204 @@
-// ===== Bersama: dipakai Index, LayarQR, Backend, Admin, Kasir, Laporan =====
-const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
-const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303853634902090385363490303UMI51440014ID.CO.QRIS.WWW0215ID10266777679430303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563048BCC";
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layar QRIS Halaman Kakek</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="halaman-index halaman-layarqr">
 
-const el = id => document.getElementById(id);
-const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
-const pad = n => String(n).padStart(2, "0");
-function rpSingkat(n){
-  n = Number(n || 0);
-  if(n >= 1000000)
-    return "Rp" + (n / 1000000).toFixed(1).replace(".", ",").replace(",0", "") + "jt";
-  if(n >= 1000)
-    return "Rp" + Math.round(n / 1000) + "rb";
-  return rp(n);
-}
-function tglStr(d){
-  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-}
+<div id="popupQris">
+  <div class="kotakQris" id="kotakQrisIsi"></div>
+</div>
+<button type="button" id="btnLayarQris" onclick="loginLayarQris()"
+  style="position:fixed;right:14px;bottom:14px;z-index:50;border:0;border-radius:999px;
+  padding:10px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  background:#5f7355;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18)">📱 Layar QRIS</button>
 
-const tiketAdmin = () => sessionStorage.getItem("tiketAdmin") || "";
-const tiketKasir = () => sessionStorage.getItem("tiketKasir") || "";
-const tiketAktif = () => tiketKasir() || tiketAdmin();
-function kembaliKeAdmin(){
-  sessionStorage.removeItem("tiketAdmin");
-  location.replace("admin.html");
-}
-async function kirimServer(data){
-  const res = await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify(data)
-  });
-  return res.json();
-}
-async function ambilJson(url){
-  const batal = new AbortController();
-  const timer = setTimeout(() => batal.abort(), 15000);
+<div class="wrap">
+  <div class="kepala" style="text-align:center;margin:10px 0 22px">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Halaman Kakek Coffee</h1>
+    <p class="sub" style="margin:2px 0 0;font-size:13px;letter-spacing:.4px">Selamat datang, silakan lihat menu kami</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px" aria-hidden="true">
+      <span style="height:1px;width:56px;background:#d8dfc9"></span>
+      <span style="color:#b7c2a8;font-size:11px">✦</span>
+      <span style="height:1px;width:56px;background:#d8dfc9"></span>
+    </div>
+  </div>
+  <div id="daftar">Memuat menu...</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="bersama.js"></script>
+<script>
+let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
+let katAktif = null;
+let notaQrisTampil = null, totalQrisTampil = null, timerTerima = null;
+
+// Popup sentuh dari bersama.js: layar penuh dan layar tetap menyala
+siapkanSentuh({});
+
+// Tiket tampil: login PIN layar kasir sekali, berlaku 7 hari di perangkat ini
+function tiketTampil(){
   try{
-    const res = await fetch(url, { signal: batal.signal });
-    return await res.json();
-  }finally{ clearTimeout(timer); }
+    const t = JSON.parse(localStorage.getItem("tiketTampilHK") || "null");
+    if(t && t.tiket && Date.now() < Number(t.kedaluwarsa)) return t.tiket;
+  }catch(e){}
+  return "";
 }
-
-// ===== Penyamaran PIN: tampil titik-titik di semua browser =====
-// Kolomnya teks biasa, bukan password, supaya Chrome tidak menganggapnya
-// sandi dan tidak memunculkan peringatan sandi bocor. Nilai asli disimpan
-// di belakang layar, kolom hanya menampilkan titik-titik.
-const samaranPin = new WeakMap();
-function tampilSamaran(input){
-  const data = samaranPin.get(input);
-  if(data) input.value = "•".repeat(data.nilai.length);
+function segarkanTombolLayar(){
+  el("btnLayarQris").style.display =
+    (tiketTampil() || tiketAktif()) ? "none" : "block";
 }
-function pasangSamaran(input){
-  if(!input || samaranPin.has(input)) return;
-  const data = { nilai: "" };
-  samaranPin.set(input, data);
-  input.type = "text";
-  input.autocomplete = "off";
-  input.setAttribute("autocapitalize", "off");
-  input.setAttribute("autocorrect", "off");
-  input.spellcheck = false;
-  const sisip = teks => {
-    const awal = input.selectionStart ?? data.nilai.length;
-    const akhir = input.selectionEnd ?? awal;
-    data.nilai = data.nilai.slice(0, awal) + teks + data.nilai.slice(akhir);
-    tampilSamaran(input);
-    const posisi = awal + teks.length;
-    input.setSelectionRange(posisi, posisi);
-  };
-  const hapus = maju => {
-    let awal = input.selectionStart ?? data.nilai.length;
-    let akhir = input.selectionEnd ?? awal;
-    if(awal === akhir){
-      if(maju) akhir = Math.min(data.nilai.length, akhir + 1);
-      else awal = Math.max(0, awal - 1);
-    }
-    data.nilai = data.nilai.slice(0, awal) + data.nilai.slice(akhir);
-    tampilSamaran(input);
-    input.setSelectionRange(awal, awal);
-  };
-  input.addEventListener("beforeinput", e => {
-    if(e.inputType.startsWith("insert")){
-      const teks = e.data ??
-        (e.dataTransfer ? e.dataTransfer.getData("text") : null);
-      if(teks === null) return;
-      e.preventDefault();
-      sisip(teks);
-    }else if(e.inputType === "deleteContentBackward" ||
-             e.inputType === "deleteByCut"){
-      e.preventDefault();
-      hapus(false);
-    }else if(e.inputType === "deleteContentForward"){
-      e.preventDefault();
-      hapus(true);
-    }
-  });
-  input.addEventListener("paste", e => {
-    e.preventDefault();
-    sisip((e.clipboardData || window.clipboardData).getData("text"));
-  });
-  input.addEventListener("input", () => {
-    // Cadangan kalau browser tidak mengirim beforeinput:
-    // tampilan yang bukan titik-titik dianggap ketikan asli
-    if(/[^•]/.test(input.value)){
-      data.nilai = input.value.replace(/•/g, "");
-      tampilSamaran(input);
-    }
-  });
-}
-function nilaiSamaran(input){
-  const data = samaranPin.get(input);
-  return data ? data.nilai : input.value;
-}
-function kosongkanSamaran(input){
-  const data = samaranPin.get(input);
-  if(data) data.nilai = "";
-  input.value = "";
-}
-
-// ===== Cek PIN dan modal password =====
-let pesanPinTerakhir = "";
-let tiketDiskonTerakhir = "";
-async function cekPinJenis(jenis, pin){
+async function loginLayarQris(){
+  const pin = await mintaPassword("PIN layar kasir untuk mengaktifkan layar QRIS");
+  if(pin === null) return;
+  let hasil = null;
   try{
-    const hasil = await kirimServer(
-      { action: "cekPin", jenis, pin: String(pin || "") });
-    pesanPinTerakhir = hasil.pesan || "";
-    if(hasil.ok && hasil.tiketDiskon) tiketDiskonTerakhir = hasil.tiketDiskon;
-    return hasil.ok === true;
-  }catch(e){ pesanPinTerakhir = "Gagal terhubung, coba lagi"; return false; }
-}
-const cekPinAdmin = pin => cekPinJenis("admin", pin);
-function mintaPassword(judul){
-  if(!el("modalPw")){
-    document.body.insertAdjacentHTML("beforeend", `
-    <div id="modalPw" class="modalTengah no-print"><div class="kotakPw">
-      <div class="ikonPw">🔒</div><h3>Password</h3><p id="pwJudul"></p>
-      <input id="pwInput" type="text" inputmode="numeric" placeholder="••••••">
-      <div class="tombolPw"><button id="pwBatal">Batal</button><button id="pwOke">Oke</button></div>
-    </div></div>`);
-  }
-  return new Promise(resolve => {
-    const modal = el("modalPw"), input = el("pwInput");
-    pasangSamaran(input);
-    el("pwJudul").textContent = judul;
-    kosongkanSamaran(input);
-    modal.style.display = "flex";
-    setTimeout(() => input.focus(), 50);
-    const selesai = nilai => {
-      modal.style.display = "none";
-      el("pwOke").onclick = el("pwBatal").onclick = input.onkeydown = null;
-      resolve(nilai);
-    };
-    el("pwOke").onclick = () => selesai(nilaiSamaran(input));
-    el("pwBatal").onclick = () => selesai(null);
-    input.onkeydown = e => { if(e.key === "Enter") selesai(nilaiSamaran(input)); };
-  });
-}
-async function mintaPinAdmin(judul, pesanSalah){
-  const pin = await mintaPassword(judul);
-  if(pin === null) return false;
-  if(!(await cekPinAdmin(pin))){
-    info(pesanPinTerakhir || pesanSalah || "PIN admin salah");
-    return false;
-  }
-  return true;
+    hasil = await kirimServer({action:"login", jenis:"kasirLayar", tujuan:"tampil", pin});
+  }catch(e){ return info("Gagal terhubung, coba lagi"); }
+  if(!hasil.ok || !hasil.tiketTampil)
+    return info(hasil.pesan || "PIN salah");
+  localStorage.setItem("tiketTampilHK", JSON.stringify(
+    {tiket: hasil.tiketTampil, kedaluwarsa: hasil.kedaluwarsaTampil}));
+  segarkanTombolLayar();
+  cekQris();
 }
 
-// ===== Modal tanya dan info =====
-function tanya(teks, opsi){
-  opsi = opsi || {};
-  if(!el("modalTanya")){
-    document.body.insertAdjacentHTML("beforeend", `
-    <div id="modalTanya" class="modalTengah no-print"><div class="kotakTanya">
-      <div class="ikonTanya" id="tanyaIkon">⚠️</div>
-      <h3 id="tanyaJudul">Yakin?</h3><p id="tanyaTeks"></p>
-      <div class="tombolTanya"><button id="tanyaBatal">Batal</button><button id="tanyaOke">Oke</button></div>
-    </div></div>`);
-  }
-  return new Promise(resolve => {
-    const modal = el("modalTanya");
-    el("tanyaIkon").textContent = opsi.ikon || "⚠️";
-    el("tanyaJudul").textContent = opsi.judul || "Yakin?";
-    el("tanyaTeks").textContent = teks;
-    const oke = el("tanyaOke"), batal = el("tanyaBatal");
-    oke.textContent = opsi.oke || "Oke";
-    batal.textContent = opsi.batal || "Batal";
-    oke.classList.toggle("aman", !opsi.bahaya);
-    batal.style.display = opsi.satuTombol ? "none" : "block";
-    modal.style.display = "flex";
-    const selesai = nilai => {
-      modal.style.display = "none";
-      oke.onclick = batal.onclick = null;
-      resolve(nilai);
-    };
-    oke.onclick = () => selesai(true);
-    batal.onclick = () => selesai(false);
-  });
-}
-function info(teks){
-  return tanya(teks, { ikon: "ℹ️", judul: "Perhatian", satuTombol: true });
-}
-
-// ===== Popup hasil simpan dan hapus =====
-function popupTersimpan(teks){
-  return tanya(teks || "Data berhasil disimpan.",
-    { ikon: "✅", judul: "Data Tersimpan", oke: "OK", satuTombol: true });
-}
-function popupTerhapus(teks){
-  return tanya(teks || "Data berhasil dihapus.",
-    { ikon: "✅", judul: "Berhasil Dihapus", oke: "OK", satuTombol: true });
-}
-function popupGagal(teks, judul){
-  return tanya(teks || "Gagal menyimpan, coba lagi",
-    { ikon: "❌", judul: judul || "Gagal Menyimpan", oke: "OK", bahaya: true, satuTombol: true });
-}
-
-// ===== Popup sentuh, layar penuh, layar tetap menyala =====
-let sudahSentuh = false;
-let tanpaFullscreen = false;
-async function jagaLayar(){ try{ await navigator.wakeLock.request("screen"); }catch(e){} }
-function masukFullscreen(){
-  if(tanpaFullscreen) return;
-  if(!document.fullscreenElement && document.documentElement.requestFullscreen)
-    document.documentElement.requestFullscreen().catch(() => {});
-}
-function aktifkanSentuh(){
-  sudahSentuh = true;
-  el("popupSentuh").style.display = "none";
-  masukFullscreen();
-  jagaLayar();
-  if(window.saatSentuh) window.saatSentuh();
-}
-document.addEventListener("pointerdown", () => {
-  if(sudahSentuh) masukFullscreen();
-  if(window.saatPointerDown) window.saatPointerDown();
-});
-document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible" && sudahSentuh) jagaLayar();
-});
-function siapkanSentuh(opsi){
-  opsi = opsi || {};
-  document.body.insertAdjacentHTML("afterbegin", `
-  <div id="popupSentuh" class="no-print" onclick="aktifkanSentuh()"><div class="kotakSentuh">
-    <span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
-    <p>${opsi.teks || "Sentuh layar untuk layar penuh dan layar tetap menyala"}</p>
-  </div></div>`);
-  if(opsi.tanpaPopup){
-    sudahSentuh = true;
-    tanpaFullscreen = true;
-    el("popupSentuh").style.display = "none";
-    jagaLayar();
-  }
-}
-
-// ===== QRIS =====
-const isQris = p => String(p.metode).toUpperCase().includes("QRIS");
-function crc16(teks){
-  let crc = 0xFFFF;
-  for(let i = 0; i < teks.length; i++){
-    crc ^= teks.charCodeAt(i) << 8;
-    for(let j = 0; j < 8; j++)
-      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-    crc &= 0xFFFF;
-  }
-  return crc.toString(16).toUpperCase().padStart(4, "0");
-}
-function qrisDinamis(total){
-  const nominal = String(Math.round(Number(total) || 0));
-  let kode = QRIS_STATIS.replace("010211", "010212").slice(0, -8);
-  const posisi = kode.indexOf("scope") >= 0 ? 0 : kode.indexOf("5802ID");
-  kode = kode.slice(0, posisi) + "54" + String(nominal.length).padStart(2, "0") +
-    nominal + kode.slice(posisi) + "6304";
-  return kode + crc16(kode);
-}
-function diskonDari(p){
-  const pr = String(p.catatan || "").match(
-    /Diskon\s+(\d+)%:\s*[−-]\s*Rp([\d.]+)\s+dari\s+Rp([\d.]+)/);
-  if(!pr) return null;
-  return {
-    persen: Number(pr[1]),
-    potongan: Number(pr[2].replace(/\./g, "")),
-    subtotal: Number(pr[3].replace(/\./g, ""))
-  };
-}
-
-// Poster QRIS dinamis untuk Kasir dan LayarQR: krem hijau, logo QRIS
-// besar di atas, logo kakek hitam di tengah QR tingkat Q, bingkai
-// melengkung, nomor nota di baris NMID. Halaman yang memanggil harus
-// memuat library QRCode dan font Fraunces + Plus Jakarta Sans.
-const muatGambar = src => new Promise(resolve => {
-  const img = new Image();
-  img.onload = () => resolve(img);
-  img.onerror = () => resolve(null);
-  img.src = src;
-});
-async function buatKanvasQris(p){
-  const [logoQris, logoKakek] = await Promise.all(
-    [muatGambar("qris.png"), muatGambar("logo.png")]);
-  try{ await document.fonts.load("600 78px Fraunces"); }catch(e){}
-  const W = 1080, H = 1580;
-  const HIJAU = "#5f7355", GELAP = "#2f3a2a", KREM = "#f7f5ee", ABU = "#6b7763";
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d");
-  x.fillStyle = KREM; x.fillRect(0, 0, W, H);
-  x.save();
-  x.beginPath(); x.roundRect(36, 36, W - 72, H - 72, 104); x.clip();
-  x.fillStyle = HIJAU; x.fillRect(0, 0, W, 50);
-  const tengah = (teks, font, y, warna) => {
-    x.font = font; x.fillStyle = warna; x.textAlign = "center";
-    x.fillText(teks, W / 2, y);
-  };
-  let y = 80;
-  if(logoQris){
-    const lc = document.createElement("canvas");
-    lc.width = logoQris.naturalWidth; lc.height = logoQris.naturalHeight;
-    const lx = lc.getContext("2d");
-    lx.drawImage(logoQris, 0, 0);
-    const piksel = lx.getImageData(0, 0, lc.width, lc.height);
-    let minX = lc.width, maxX = 0, minY = lc.height, maxY = 0;
-    for(let j = 0; j < lc.height; j++) for(let i = 0; i < lc.width; i++){
-      const k = (j * lc.width + i) * 4;
-      const abu = (piksel.data[k] + piksel.data[k + 1] + piksel.data[k + 2]) / 3;
-      if(piksel.data[k + 3] > 128 && abu < 140){
-        piksel.data[k] = piksel.data[k + 1] = piksel.data[k + 2] = 0;
-        piksel.data[k + 3] = 255;
-        if(i < minX) minX = i; if(i > maxX) maxX = i;
-        if(j < minY) minY = j; if(j > maxY) maxY = j;
-      }else piksel.data[k + 3] = 0;
-    }
-    lx.putImageData(piksel, 0, 0);
-    const lebarLogo = 620;
-    const tinggiLogo = Math.round(lebarLogo * (maxY - minY + 1) / (maxX - minX + 1));
-    x.drawImage(lc, minX, minY, maxX - minX + 1, maxY - minY + 1,
-      (W - lebarLogo) / 2, y, lebarLogo, tinggiLogo);
-    y += tinggiLogo + 26;
-  }else{
-    tengah("QRIS", "700 120px 'Plus Jakarta Sans', sans-serif", y + 110, "#000");
-    y += 150;
-  }
-  x.fillStyle = HIJAU; x.fillRect(W / 2 - 90, y, 180, 8);
-  x.font = "600 78px Fraunces, Georgia, serif"; x.fillStyle = GELAP;
-  try{ x.letterSpacing = "9px"; }catch(e){}
-  x.textAlign = "center";
-  x.fillText("HALAMAN KAKEK", W / 2, y + 108);
-  try{ x.letterSpacing = "0px"; }catch(e){}
-  tengah("Makanan · NMID: ID1026677767943 · " + p.nota,
-    "400 30px 'Plus Jakarta Sans', sans-serif", y + 160, ABU);
-  tengah("Rp. " + Number(p.total).toLocaleString("id-ID"),
-    "600 104px Fraunces, Georgia, serif", y + 272, GELAP);
-  const bx = 190, by = y + 306, bs = 700;
-  x.fillStyle = "#ffffff";
-  x.beginPath(); x.roundRect(bx, by, bs, bs, 110); x.fill();
-  x.strokeStyle = HIJAU; x.lineWidth = 6; x.stroke();
-  const wadah = document.createElement("div");
-  new QRCode(wadah, { text: qrisDinamis(p.total), width: 600, height: 600,
-    correctLevel: QRCode.CorrectLevel.Q });
-  const qrCanvas = wadah.querySelector("canvas");
-  if(qrCanvas) x.drawImage(qrCanvas, (W - 600) / 2, by + 50, 600, 600);
-  if(logoKakek){
-    const s = 205, cx = W / 2, cy = by + 350;
-    const lc = document.createElement("canvas");
-    lc.width = lc.height = 740;
-    const lx = lc.getContext("2d");
-    lx.drawImage(logoKakek,
-      logoKakek.naturalWidth * 0.269, logoKakek.naturalHeight * 0.055,
-      logoKakek.naturalWidth * 0.462, logoKakek.naturalHeight * 0.506,
-      0, 0, 740, 740);
-    const piksel = lx.getImageData(0, 0, 740, 740);
-    for(let i = 0; i < piksel.data.length; i += 4){
-      const abu = (piksel.data[i] + piksel.data[i + 1] + piksel.data[i + 2]) / 3;
-      const nilai = abu < 175 ? 0 : 255;
-      piksel.data[i] = piksel.data[i + 1] = piksel.data[i + 2] = nilai;
-    }
-    lx.putImageData(piksel, 0, 0);
-    x.fillStyle = "#ffffff";
-    x.beginPath(); x.arc(cx, cy, s / 2 + 15, 0, Math.PI * 2); x.fill();
-    x.save();
-    x.beginPath(); x.arc(cx, cy, s / 2, 0, Math.PI * 2); x.clip();
-    x.drawImage(lc, cx - s / 2, cy - s / 2, s, s);
-    x.restore();
-    x.strokeStyle = "#000"; x.lineWidth = 7;
-    x.beginPath(); x.arc(cx, cy, s / 2, 0, Math.PI * 2); x.stroke();
-  }
-  const ly = by + bs + 36;
-  ["1. Buka aplikasi", "2. Scan QRIS", "3. Bayar"].forEach((t, i) => {
-    const px = 90 + i * 330;
-    x.fillStyle = "#ffffff";
-    x.beginPath(); x.roundRect(px, ly, 280, 64, 32); x.fill();
-    x.strokeStyle = "#d8dfc9"; x.lineWidth = 3; x.stroke();
-    x.font = "400 29px 'Plus Jakarta Sans', sans-serif";
-    x.fillStyle = GELAP; x.textAlign = "center";
-    x.fillText(t, px + 140, ly + 42);
-  });
-  tengah("DANA · OVO · GoPay · ShopeePay · LinkAja · m-Banking",
-    "400 30px 'Plus Jakarta Sans', sans-serif", ly + 116, ABU);
-  x.fillStyle = HIJAU; x.fillRect(0, H - 120, W, 120);
-  tengah("SATU QRIS UNTUK SEMUA",
-    "700 40px 'Plus Jakarta Sans', sans-serif", H - 66, "#ffffff");
-  x.restore();
-  x.strokeStyle = HIJAU; x.lineWidth = 6;
-  x.beginPath(); x.roundRect(36, 36, W - 72, H - 72, 104); x.stroke();
-  return c;
-}
-
-// ===== Best Seller =====
-function peringkatBestSeller(menuBestSeller, m){
-  return menuBestSeller.findIndex(b =>
-    typeof b === "string" ? b === m.nama
-      : b.nama === m.nama && (!b.kategori || b.kategori === m.kategori));
-}
-function badgeBestSeller(menuBestSeller, m, kelas){
-  const peringkat = peringkatBestSeller(menuBestSeller, m);
-  if(peringkat < 0 || peringkat > 2) return "";
-  return `<span class="${kelas}">${"⭐".repeat(3 - peringkat)} Best Seller ${peringkat + 1}</span>`;
-}
-
-// ===== Logo di semua halaman =====
-function pasangLogo(){
-  const diIndex = document.body.classList.contains("halaman-index") ||
-    document.body.classList.contains("halaman-layarqr");
-  const lebar = diIndex ? 280 : 200;
-  document.querySelectorAll("#login, .wrap").forEach(wadah => {
-    if(wadah.querySelector(".logoHK")) return;
+// Poster QRIS dari bersama.js, sama persis dengan popup kasir.
+// Nama pelanggan di atas poster, nominal dan nota sudah di dalam poster.
+async function tampilQris(p){
+  if(notaQrisTampil === p.nota && totalQrisTampil === Number(p.total)) return;
+  notaQrisTampil = p.nota;
+  totalQrisTampil = Number(p.total);
+  clearTimeout(timerTerima);
+  el("kotakQrisIsi").innerHTML = `
+    <div class="qrisInfo">${p.nama}</div>
+    <div id="qrIndex">Memuat QRIS...</div>`;
+  el("popupQris").style.display = "flex";
+  try{
+    const c = await buatKanvasQris(p);
+    if(notaQrisTampil !== p.nota) return;
+    el("qrIndex").innerHTML = "";
     const img = document.createElement("img");
-    img.src = "logo.png";
-    img.alt = "Logo Halaman Kakek Coffee";
-    img.className = "logoHK";
-    img.style.cssText = "width:" + lebar + "px;height:auto;display:block;margin:0 auto 10px;clip-path:inset(0 3% 0 3%)";
-    const kepala = wadah.querySelector(".kepala");
-    if(kepala && diIndex) kepala.insertBefore(img, kepala.firstChild);
-    else if(kepala) wadah.insertBefore(img, kepala);
-    else wadah.insertBefore(img, wadah.firstChild);
-  });
+    img.src = c.toDataURL("image/jpeg", 0.92);
+    img.style.cssText = "width:min(88vw,430px);max-height:86vh;object-fit:contain;height:auto;display:block;margin:0 auto";
+    el("qrIndex").appendChild(img);
+  }catch(e){
+    if(notaQrisTampil !== p.nota) return;
+    el("qrIndex").innerHTML = "";
+    new QRCode(el("qrIndex"), {text:qrisDinamis(p.total), width:300, height:300, correctLevel:QRCode.CorrectLevel.M});
+  }
+}
+function tampilTerima(){
+  notaQrisTampil = null;
+  totalQrisTampil = null;
+  el("kotakQrisIsi").innerHTML = `
+    <div class="ikonTerima">✅</div>
+    <h3>Pembayaran Diterima</h3>
+    <p>Terima kasih, pesananmu segera kami proses</p>`;
+  el("popupQris").style.display = "flex";
+  clearTimeout(timerTerima);
+  timerTerima = setTimeout(() => el("popupQris").style.display = "none", 4000);
+}
+function sembunyiQris(){
+  notaQrisTampil = null;
+  totalQrisTampil = null;
+  el("popupQris").style.display = "none";
+}
+async function cekQris(){
+  segarkanTombolLayar();
+  const tiket = tiketTampil() || tiketAktif();
+  if(!tiket) return;
+  try{
+    const data = await (await fetch(API + "?action=qrisMenunggu&tiket=" +
+      encodeURIComponent(tiket))).json();
+    const daftar = data.pesanan || [];
+    if(notaQrisTampil){
+      const p = daftar.find(x => x.nota === notaQrisTampil);
+      if(p && p.bayar === "Sudah Bayar") return tampilTerima();
+      if(!p || p.status !== "Baru" || !isQris(p)) sembunyiQris();
+    }
+    const menunggu = daftar.filter(p =>
+      p.status === "Baru" && isQris(p) && p.bayar === "Belum Bayar");
+    if(menunggu.length) tampilQris(menunggu[menunggu.length - 1]);
+  }catch(e){}
 }
 
-// ===== Kredit di semua halaman =====
-function pasangKredit(){
-  document.querySelectorAll("#login, .wrap").forEach(wadah => {
-    if(wadah.querySelector(".kreditAthena")) return;
-    const kredit = document.createElement("div");
-    kredit.className = "kreditAthena no-print";
-    kredit.style.cssText = "width:fit-content;text-align:center;margin:36px 0 0 auto";
-    kredit.innerHTML = `
-      <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">SUPPORTED BY</span>
-      <img src="athena-tulisan2.jpg" alt="Athena Digital Solutions" style="width:140px!important;height:auto;display:block;margin:0 auto">`;
-    wadah.appendChild(kredit);
+const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
+const varianMenu = m => semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
+function hargaRingkas(m){
+  const subs = varianMenu(m);
+  if(!subs.length) return rp(m.harga);
+  const grups = [...new Set(subs.map(v => v.grup))];
+  let min = 0, max = 0;
+  grups.forEach(g => {
+    const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
+    min += Math.min(...harga);
+    max += Math.max(...harga);
   });
+  return min === max ? rp(min) : rp(min) + " - " + rp(max);
 }
-
-// ===== Tombol Keluar di Backend, Kasir, Laporan =====
-function keluarHalaman(){
-  const admin = tiketAdmin(), kasir = tiketKasir();
-  sessionStorage.removeItem("tiketAdmin");
-  sessionStorage.removeItem("tiketKasir");
-  if(admin) kirimServer({ action: "keluar", tiket: admin }).catch(() => {});
-  if(kasir) kirimServer({ action: "keluar", tiket: kasir }).catch(() => {});
-  location.replace(admin ? "admin" : "kasir");
+function chipsVarian(m){
+  const subs = varianMenu(m);
+  if(!subs.length) return "";
+  const grups = [...new Set(subs.map(v => v.grup))];
+  return grups.map(g => `<div class="baris-chip">${subs
+    .filter(v => v.grup === g)
+    .map(v => `<span class="chip">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</span>`)
+    .join("")}</div>`).join("");
 }
-function pasangTombolKeluar(){
-  const kelas = document.body.classList;
-  if(kelas.contains("halaman-index") || kelas.contains("halaman-admin") ||
-     kelas.contains("halaman-layarqr")) return;
-  const wadah = document.querySelector(".wrap");
-  if(!wadah || wadah.querySelector(".btn-keluar-halaman")) return;
-  const tombol = document.createElement("button");
-  tombol.type = "button";
-  tombol.className = "btn-keluar btn-keluar-halaman no-print";
-  tombol.style.marginLeft = "8px";
-  tombol.innerHTML = `<span class="ikon-tombol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>Keluar`;
-  tombol.onclick = keluarHalaman;
-  const btnAdmin = wadah.querySelector(".btn-admin");
-  if(btnAdmin) btnAdmin.after(tombol);
-  else wadah.insertBefore(tombol, wadah.firstChild);
+async function muat(){
+  const data = await (await fetch(API)).json();
+  semuaMenu = data.menu; semuaKategori = data.kategori;
+  semuaVarian = data.varian || []; menuBestSeller = data.bestSeller || [];
+  render();
 }
-function pasangLogoKredit(){
-  pasangLogo();
-  pasangKredit();
-  pasangTombolKeluar();
+function render(){
+  if(!katAktif){
+    el("daftar").innerHTML = `<div class="grid">${semuaKategori.map(k => `
+      <div class="kat" onclick="katAktif='${k.nama}';render()">
+        <div class="ikon">${k.ikon}</div>
+        <div class="teks"><b>${k.nama}</b><small>${semuaMenu.filter(m => m.kategori === k.nama).length} menu</small></div>
+        <div class="panah">›</div>
+      </div>`).join("")}</div>`;
+    return;
+  }
+  const items = semuaMenu.filter(m => m.kategori === katAktif);
+  el("daftar").innerHTML = `
+    <button type="button" class="kembali" onclick="katAktif=null;render()"><span class="ikon-tombol">←</span>Semua Kategori</button>
+    ${items.map(m => {
+      const aktif = isAktif(m);
+      return `<div class="item ${aktif ? "" : "habis"}">
+        <div class="item-atas">
+          <div class="ikon">${m.ikon}</div>
+          <div class="info"><b>${m.nama}</b>${badgeBestSeller(menuBestSeller, m, "badge badge-best")}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
+          <div class="sub-info">${m.kategori} · ${hargaRingkas(m)}</div>
+          ${m.desc ? `<small>${m.desc}</small>` : ""}</div>
+        </div>
+        ${chipsVarian(m)}
+      </div>`;
+    }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
 }
-if(document.readyState === "loading")
-  document.addEventListener("DOMContentLoaded", pasangLogoKredit);
-else pasangLogoKredit();
+muat();
+cekQris();
+setInterval(cekQris, 3000);
+setInterval(muat, 30000);
+</script>
+<script>
+(function(){
+  let timer;
+  function reset(){
+    document.body.classList.remove("diam");
+    clearTimeout(timer);
+    timer = setTimeout(() => document.body.classList.add("diam"), 120000);
+  }
+  ["pointerdown","touchstart","keydown","wheel"].forEach(e =>
+    document.addEventListener(e, reset, {passive:true}));
+  reset();
+})();
+</script>
+</body>
+</html>
