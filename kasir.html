@@ -65,14 +65,9 @@
 </div></div>
 
 <div id="modalQrisManual" class="modalTengah"><div class="kotakQrisManual">
-<h3>📱 Scan QRIS</h3>
-<div class="qrisNominal" id="qrisManualNominal"></div>
-<div class="qrisNota" id="qrisManualNota"></div>
 <div id="qrManual"></div>
-<p>Halaman Kakek, Makanan<br>NMID: ID1026677767943</p>
 <div class="tombolBayar">
 <button class="btn-batal-qris" onclick="tutupQrisManual()">Tutup</button>
-<button class="btn-cetak" onclick="unduhQrisJpg()">🖼️ JPG</button>
 <button class="btn-verif" onclick="verifManual()">✔️ Verifikasi</button>
 </div>
 </div></div>
@@ -397,8 +392,6 @@ rincian.innerHTML=nilaiDiskon()>0?`
 // dari total nota yang dibuka; gagal buat poster balik ke QR polos
 async function tampilkanQris(nota,total){
 notaQrisManual=nota;
-el("qrisManualNominal").textContent=Number(total).toLocaleString("id-ID");
-el("qrisManualNota").textContent=nota;
 el("qrManual").innerHTML="Memuat QRIS...";
 tampil("modalQrisManual",true);
 try{
@@ -422,19 +415,8 @@ img.onerror=()=>resolve(null);
 img.src=src;
 });
 // Poster QRIS dinamis tampilan final: krem hijau, logo QRIS besar di atas,
-// logo kakek hitam di tengah QR tingkat Q, bingkai melengkung.
-// Dipakai popup kasir dan unduhan JPG
-async function unduhQrisJpg(){
-try{
-const p=cariNota(notaQrisManual);
-if(!p)return;
-const c=await buatKanvasQris(p);
-const a=document.createElement("a");
-a.download="qris-"+p.nota+".jpg";
-a.href=c.toDataURL("image/jpeg",0.95);
-a.click();
-}catch(e){info("Gagal buat JPG: "+e.message)}
-}
+// logo kakek hitam di tengah QR tingkat Q, bingkai melengkung,
+// nomor nota di baris NMID
 async function buatKanvasQris(p){
 const [logoQris,logoKakek]=await Promise.all([muatGambar("qris.png"),muatGambar("logo.png")]);
 try{await document.fonts.load("600 78px Fraunces")}catch(e){}
@@ -480,7 +462,7 @@ try{x.letterSpacing="9px"}catch(e){}
 x.textAlign="center";
 x.fillText("HALAMAN KAKEK",W/2,y+108);
 try{x.letterSpacing="0px"}catch(e){}
-tengah("Makanan · NMID: ID1026677767943","400 30px 'Plus Jakarta Sans', sans-serif",y+160,ABU);
+tengah("Makanan · NMID: ID1026677767943 · "+p.nota,"400 30px 'Plus Jakarta Sans', sans-serif",y+160,ABU);
 tengah("Rp. "+Number(p.total).toLocaleString("id-ID"),
 "600 104px Fraunces, Georgia, serif",y+272,GELAP);
 const bx=190,by=y+306,bs=700;
