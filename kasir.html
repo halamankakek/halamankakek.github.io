@@ -124,6 +124,11 @@ try{nominalBayar=JSON.parse(localStorage.getItem("nominalBayarHK")||"{}")}catch(
 const simpanNominalBayar=()=>localStorage.setItem("nominalBayarHK",JSON.stringify(nominalBayar));
 const isAktifManual=x=>x.aktif===true||x.aktif==="TRUE"||x.aktif==="true"||x.aktif===undefined;
 const cariNota=nota=>dataTerakhir.find(x=>x.nota===nota);
+// Harga beku dari rincian tersimpan, pesanan lama dihitung dari menu
+const hargaBeku=(p,nama)=>{
+const r=(p.rincian||[]).find(x=>x.nama===nama);
+return r?Number(r.harga)||0:hargaItem(nama);
+};
 
 if(new URLSearchParams(location.search).get("dari")==="admin"||
    /admin(\.html)?([?#]|$)/.test(document.referrer)||tiketAdmin())
@@ -249,7 +254,7 @@ const awal={};
 p.pesanan.split(", ").forEach(s=>{
 const{nama,qty}=pisahItem(s);
 awal[nama]=(awal[nama]||0)+qty;
-keranjang[nama]={nama,harga:hargaItem(nama),qty:(keranjang[nama]?.qty||0)+qty,catatan:catatanPerItem[nama]||""};
+keranjang[nama]={nama,harga:hargaBeku(p,nama),qty:(keranjang[nama]?.qty||0)+qty,catatan:catatanPerItem[nama]||""};
 if(catatanPerItem[nama])catatanTerbuka.add(nama);
 });
 diskonPersen=diskon?diskon.persen:0;
@@ -402,13 +407,14 @@ if(nilaiDiskon()>0)
 bagianCatatan.push("Diskon "+diskonPersen+"%: −"+rp(nilaiDiskon())+" dari "+rp(subtotalKeranjang()));
 const catatan=bagianCatatan.join(" | ");
 const pesanan=items.map(x=>x.nama+" x"+x.qty).join(", ");
+const rincian=items.map(x=>({nama:x.nama,harga:x.harga,qty:x.qty}));
 const btn=el("manualSimpan");
 btn.disabled=true;btn.textContent="Menyimpan...";
 let hasil;
 try{
 if(modeEdit){
 const notaEdit=modeEdit.nota;
-hasil=await kirim({action:"ubahPesanan",nota:notaEdit,pesanan,catatan,total});
+hasil=await kirim({action:"ubahPesanan",nota:notaEdit,pesanan,catatan,total,rincian});
 btn.disabled=false;btn.textContent="Simpan Perubahan";
 if(!hasil.ok)return popupGagal(hasil.pesan||"Gagal menyimpan, coba lagi");
 tutupManual();gantiTab("masuk");muat();
@@ -417,7 +423,7 @@ return;
 }
 hasil=await kirim({action:"pesan",
 nama:el("manualNama").value.trim()||"Kasir",
-pesanan,catatan,total,metode:"❌"});
+pesanan,catatan,total,metode:"❌",rincian});
 btn.disabled=false;btn.textContent="Simpan Pesanan";
 if(!hasil.ok||!hasil.nota)return popupGagal(hasil.pesan||"Gagal menyimpan, coba lagi");
 const notaBaru=hasil.nota;
@@ -603,7 +609,7 @@ if(namaCatatan&&isiCatatan&&namaItemPesanan.includes(namaCatatan))catatanPerItem
 else catatanSisa.push(teks);
 });
 const isiRincian=p.pesanan.split(", ").map(s=>{
-const{nama,qty}=pisahItem(s),harga=hargaItem(nama);
+const{nama,qty}=pisahItem(s),harga=hargaBeku(p,nama);
 return `<div class="barisItem"><span>${nama} x${qty}</span><span class="rincian">@${rp(harga)} — ${rp(harga*qty)}</span></div>`+
 (catatanPerItem[nama]?`<div class="catatanItem">📝 Catatan: ${catatanPerItem[nama]}</div>`:"");
 }).join("");
@@ -665,7 +671,7 @@ async function cetakNota(nota){
 const p=cariNota(nota);
 if(!p)return;
 const items=p.pesanan.split(", ").map(s=>{
-const{nama,qty}=pisahItem(s),harga=hargaItem(nama);
+const{nama,qty}=pisahItem(s),harga=hargaBeku(p,nama);
 return{nama,qty,harga,sub:harga*qty};
 });
 const catatanPerItem={},catatanSisa=[];
