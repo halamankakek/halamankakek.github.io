@@ -155,10 +155,19 @@ function simpanEditKategori(){
   kirim({action:"ubahKategori", namaLama:namaLama, nama:nama, ikon:ikon},
     "simpan", () => { editKategori = null; });
 }
+// Harga ringkas sama seperti index: min dan max dijumlahkan per grup,
+// sub yang habis tidak dihitung karena tidak tampil ke pelanggan
 function teksHarga(m,subs){
-  const harga = subs.map(x=>x.v.harga).filter(h=>h>0);
-  if(!harga.length) return rp(m.harga);
-  const min = Math.min(...harga), max = Math.max(...harga);
+  const aktif = subs.map(x=>x.v).filter(v=>isAktif(v));
+  if(!aktif.length) return rp(m.harga);
+  const grups = [...new Set(aktif.map(v=>v.grup))];
+  let min = 0, max = 0;
+  grups.forEach(g=>{
+    const harga = aktif.filter(v=>v.grup===g).map(v=>Number(v.harga)||0);
+    min += Math.min(...harga);
+    max += Math.max(...harga);
+  });
+  if(!max) return rp(m.harga);
   return min === max ? rp(min) : rp(min) + " - " + rp(max);
 }
 async function muat(){
