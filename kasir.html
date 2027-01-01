@@ -393,15 +393,27 @@ rincian.innerHTML=nilaiDiskon()>0?`
 <div class="baris"><span>Subtotal</span><span>${rp(subtotalKeranjang())}</span></div>
 <div class="baris potongan"><span>Diskon ${diskonPersen}%</span><span>− ${rp(nilaiDiskon())}</span></div>`:"";
 }
-function tampilkanQris(nota,total){
+// Popup QRIS menampilkan poster lengkap, QR dibuat ulang
+// dari total nota yang dibuka; gagal buat poster balik ke QR polos
+async function tampilkanQris(nota,total){
 notaQrisManual=nota;
 el("qrisManualNominal").textContent=Number(total).toLocaleString("id-ID");
 el("qrisManualNota").textContent=nota;
+el("qrManual").innerHTML="Memuat QRIS...";
+tampil("modalQrisManual",true);
+try{
+const c=await buatKanvasQris(cariNota(nota));
+el("qrManual").innerHTML="";
+const img=document.createElement("img");
+img.src=c.toDataURL("image/jpeg",0.92);
+img.style.cssText="width:min(80vw,340px);height:auto;display:block;margin:0 auto";
+el("qrManual").appendChild(img);
+}catch(e){
 el("qrManual").innerHTML="";
 new QRCode(el("qrManual"),{text:qrisDinamis(total),width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
 el("qrManual").removeAttribute("title");
-el("qrManual").querySelectorAll("[title]").forEach(e=>e.removeAttribute("title"));
-tampil("modalQrisManual",true);
+el("qrManual").querySelectorAll("[title]").forEach(e2=>e2.removeAttribute("title"));
+}
 }
 const muatGambar=src=>new Promise(resolve=>{
 const img=new Image();
@@ -409,14 +421,21 @@ img.onload=()=>resolve(img);
 img.onerror=()=>resolve(null);
 img.src=src;
 });
-// JPG QRIS dinamis tampilan final: krem hijau, logo QRIS besar di atas,
-// logo kakek hitam di tengah QR tingkat H, bingkai melengkung
+// Poster QRIS dinamis tampilan final: krem hijau, logo QRIS besar di atas,
+// logo kakek hitam di tengah QR tingkat Q, bingkai melengkung.
+// Dipakai popup kasir dan unduhan JPG
 async function unduhQrisJpg(){
-try{await buatQrisJpg()}catch(e){info("Gagal buat JPG: "+e.message)}
-}
-async function buatQrisJpg(){
+try{
 const p=cariNota(notaQrisManual);
 if(!p)return;
+const c=await buatKanvasQris(p);
+const a=document.createElement("a");
+a.download="qris-"+p.nota+".jpg";
+a.href=c.toDataURL("image/jpeg",0.95);
+a.click();
+}catch(e){info("Gagal buat JPG: "+e.message)}
+}
+async function buatKanvasQris(p){
 const [logoQris,logoKakek]=await Promise.all([muatGambar("qris.png"),muatGambar("logo.png")]);
 try{await document.fonts.load("600 78px Fraunces")}catch(e){}
 const W=1080,H=1580;
@@ -514,10 +533,7 @@ tengah("SATU QRIS UNTUK SEMUA","700 40px 'Plus Jakarta Sans', sans-serif",H-66,"
 x.restore();
 x.strokeStyle=HIJAU;x.lineWidth=6;
 x.beginPath();x.roundRect(36,36,W-72,H-72,104);x.stroke();
-const a=document.createElement("a");
-a.download="qris-"+p.nota+".jpg";
-a.href=c.toDataURL("image/jpeg",0.95);
-a.click();
+return c;
 }
 const popupPesanan=(judul,nota,total)=>tanya("Nota "+nota+" · "+rp(total),
 {ikon:"✅",judul,oke:"OK",satuTombol:true});
