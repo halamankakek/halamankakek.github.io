@@ -415,13 +415,12 @@ tutupManual();gantiTab("masuk");muat();
 await popupPesanan("Pesanan Berhasil Diperbarui",notaEdit,total);
 return;
 }
-const nota="HK-"+Date.now().toString().slice(-6);
-hasil=await kirim({action:"pesan",nota,
+hasil=await kirim({action:"pesan",
 nama:el("manualNama").value.trim()||"Kasir",
 pesanan,catatan,total,metode:"❌"});
 btn.disabled=false;btn.textContent="Simpan Pesanan";
-if(!hasil.ok)return popupGagal(hasil.pesan||"Gagal menyimpan, coba lagi");
-const notaBaru=hasil.nota||nota;
+if(!hasil.ok||!hasil.nota)return popupGagal(hasil.pesan||"Gagal menyimpan, coba lagi");
+const notaBaru=hasil.nota;
 if(notaDikenal&&!notaDikenal.includes(notaBaru))notaDikenal.push(notaBaru);
 tutupManual();gantiTab("masuk");muat();
 await popupPesanan("Pesanan Berhasil Dibuat",notaBaru,total);
