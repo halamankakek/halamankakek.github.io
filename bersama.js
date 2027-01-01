@@ -1,4 +1,4 @@
-// ===== Bersama: dipakai Index, Backend, Admin, Kasir, Laporan =====
+// ===== Bersama: dipakai Index, LayarQR, Backend, Admin, Kasir, Laporan =====
 const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303853634902090385363490303UMI51440014ID.CO.QRIS.WWW0215ID10266777679430303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563048BCC";
 
@@ -298,7 +298,8 @@ function badgeBestSeller(menuBestSeller, m, kelas){
 
 // ===== Logo di semua halaman =====
 function pasangLogo(){
-  const diIndex = document.body.classList.contains("halaman-index");
+  const diIndex = document.body.classList.contains("halaman-index") ||
+    document.body.classList.contains("halaman-layarqr");
   const lebar = diIndex ? 280 : 200;
   document.querySelectorAll("#login, .wrap").forEach(wadah => {
     if(wadah.querySelector(".logoHK")) return;
@@ -339,7 +340,8 @@ function keluarHalaman(){
 }
 function pasangTombolKeluar(){
   const kelas = document.body.classList;
-  if(kelas.contains("halaman-index") || kelas.contains("halaman-admin")) return;
+  if(kelas.contains("halaman-index") || kelas.contains("halaman-admin") ||
+     kelas.contains("halaman-layarqr")) return;
   const wadah = document.querySelector(".wrap");
   if(!wadah || wadah.querySelector(".btn-keluar-halaman")) return;
   const tombol = document.createElement("button");
