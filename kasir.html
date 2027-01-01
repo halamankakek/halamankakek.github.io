@@ -212,8 +212,8 @@ function masuk(){
 pancingSuara();jagaLayar();aturReloadBesar();
 muat();setInterval(muat,3000);
 muatMenu();
+setInterval(()=>{if(el("modalManual").style.display!=="flex")muatMenu()},30000);
 }
-
 const varianDari=m=>semuaVarian.filter(v=>v.kategori===m.kategori&&v.menu===m.nama&&isAktifManual(v));
 function kombinasiManual(i){
 const m=semuaMenuManual[i],vars=varianDari(m);
