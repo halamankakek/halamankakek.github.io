@@ -544,22 +544,16 @@ function pasangTombolKeluar(){
 
 // ===== Penanda DEV di Kasir dan Admin =====
 function pasangPenandaDev(){
-  if(!location.pathname.includes("halamankakek-dev")) return;
+  if(!location.pathname.includes("halamankakek-dev")){
+    const ikonProd = document.createElement("link");
+    ikonProd.rel = "icon";
+    ikonProd.href = "logo.png";
+    document.head.appendChild(ikonProd);
+    return;
+  }
   if(document.querySelector(".penandaDev")) return;
   if(!document.title.startsWith("[DEV]"))
     document.title = "[DEV] " + document.title;
-  const penanda = document.createElement("div");
-  penanda.className = "penandaDev no-print";
-  penanda.textContent = "DEV";
-  penanda.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;background:#b3261e;color:#fff;font-weight:700;font-size:13px;letter-spacing:2px;padding:6px 12px;border-radius:999px;pointer-events:none";
-  document.body.appendChild(penanda);
-}
-function pasangLogoKredit(){
-  pasangLogo();
-  pasangKredit();
-  pasangTombolKeluar();
-  pasangPenandaDev();
-}
-if(document.readyState === "loading")
-  document.addEventListener("DOMContentLoaded", pasangLogoKredit);
-else pasangLogoKredit();
+  const ikon = document.createElement("link");
+  ikon.rel = "icon";
+  ikon.href = "data:image/svg+xml,[STRIPPED]
