@@ -83,6 +83,9 @@
 <button onclick="pilihBayarTunai()">💵 Tunai</button>
 <button onclick="pilihBayarQris()">📱 QRIS</button>
 </div>
+<div class="tombolBayar" id="barisBatalQris" style="display:none">
+<button class="btn-batal-qris" onclick="batalQrisPilih()">✖️ Batal QRIS</button>
+</div>
 <div class="tombolBayar"><button class="btn-batal-pilih" onclick="tutupPilihBayar()">Batal</button></div>
 </div></div>
 
@@ -459,7 +462,19 @@ const p=cariNota(nota);
 if(!p)return;
 pilihBayarNota=nota;
 el("pilihBayarTotal").textContent=rp(p.total);
+// Tombol Batal QRIS hanya muncul kalau pesanan ini
+// sedang QRIS dan belum lunas
+el("barisBatalQris").style.display=
+isQris(p)&&p.bayar!=="Sudah Bayar"?"flex":"none";
 tampil("modalPilihBayar",true);
+}
+async function batalQrisPilih(){
+const nota=pilihBayarNota,p=cariNota(nota);
+tutupPilihBayar();
+if(!nota)return;
+await kirim({action:"ubahMetode",nota,metode:"❌"});
+if(p)p.metode="❌";
+muat();
 }
 const tutupPilihBayar=()=>{tampil("modalPilihBayar");pilihBayarNota=null};
 async function pilihBayarTunai(){
