@@ -115,14 +115,12 @@ async function masuk() {
   if (!hasil) return;
   if (!hasil.ok) { info(hasil.pesan || "PIN salah"); return; }
   sessionStorage.setItem("tiketAdmin", hasil.tiket);
-  sessionStorage.setItem("adminLogin", "1"); // jembatan peralihan halaman lama
   kosongkanSamaran(el("pin"));
   tampilPanel(hasil.kedaluwarsa);
 }
 function keluar() {
   const tiket = tiketAdmin();
   sessionStorage.removeItem("tiketAdmin");
-  sessionStorage.removeItem("adminLogin");
   clearTimeout(timerDiam);
   clearTimeout(timerKedaluwarsa);
   kosongkanSamaran(el("pin"));
@@ -140,11 +138,9 @@ el("pin").addEventListener("keydown", e => {
   try {
     const hasil = await kirimServer({ action: "cekSesi", tiket });
     if (hasil.ok && hasil.jenis === "admin") {
-      sessionStorage.setItem("adminLogin", "1");
       tampilPanel(hasil.kedaluwarsa);
     } else {
       sessionStorage.removeItem("tiketAdmin");
-      sessionStorage.removeItem("adminLogin");
     }
   } catch (e) {}
 })();
