@@ -401,6 +401,8 @@ async function simpanManual(){
 const items=Object.values(keranjang);
 if(!items.length)return popupGagal("Pilih menu dulu");
 const total=totalKeranjang();
+if(diskonPersen>20&&!tiketDiskonTerakhir&&
+!(await mintaPinAdmin("Diskon "+diskonPersen+"% memerlukan PIN admin")))return;
 let bagianCatatan=items.filter(x=>x.catatan.trim()).map(x=>x.nama+": "+x.catatan.trim());
 if(modeEdit&&modeEdit.catatanSisa.length)bagianCatatan.push(...modeEdit.catatanSisa);
 if(nilaiDiskon()>0)
@@ -414,7 +416,7 @@ let hasil;
 try{
 if(modeEdit){
 const notaEdit=modeEdit.nota;
-hasil=await kirim({action:"ubahPesanan",nota:notaEdit,pesanan,catatan,total,rincian});
+hasil=await kirim({action:"ubahPesanan",nota:notaEdit,pesanan,catatan,total,rincian,tiketDiskon:tiketDiskonTerakhir});
 btn.disabled=false;btn.textContent="Simpan Perubahan";
 if(!hasil.ok)return popupGagal(hasil.pesan||"Gagal menyimpan, coba lagi");
 tutupManual();gantiTab("masuk");muat();
@@ -423,7 +425,7 @@ return;
 }
 hasil=await kirim({action:"pesan",
 nama:el("manualNama").value.trim()||"Kasir",
-pesanan,catatan,total,metode:"❌",rincian});
+pesanan,catatan,total,metode:"❌",rincian,tiketDiskon:tiketDiskonTerakhir});
 btn.disabled=false;btn.textContent="Simpan Pesanan";
 if(!hasil.ok||!hasil.nota)return popupGagal(hasil.pesan||"Gagal menyimpan, coba lagi");
 const notaBaru=hasil.nota;
