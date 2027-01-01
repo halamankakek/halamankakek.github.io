@@ -40,7 +40,7 @@
       <input id="menuBadge" placeholder="Contoh: 🔥 Promo" oninput="segarkanIkonBadge('menuBadge',this)">
       <div id="menuBadgeIkonPilih"></div>
       <button class="btn" onclick="tambahMenu()">Simpan Menu</button>
-      <p class="petunjuk" style="margin-top:10px">Menu bersub seperti Hot/Ice: harga di atas kosongkan, lalu tambahkan subnya lewat tombol Sub di daftar menu bawah. Menu tanpa sub: isi harga di atas, tampil sebagai tombol + di web pelanggan.</p>
+      <p class="petunjuk" style="margin-top:10px">Menu bersub seperti Hot/Ice: harga di atas kosongkan, lalu tambahkan subnya lewat tombol Sub di daftar menu bawah. Menu tanpa sub: isi harga di atas. Harga tampil di menu pelanggan dan dipakai kasir saat pesanan manual.</p>
     </div>
   </div>
 
@@ -265,7 +265,7 @@ function panelSub(m,i,subs){
         <button class="btn-sub" onclick="mulaiEdit(${vi})">Edit</button>
         <button class="hapus-kat" onclick="hapusVarian(${vi})">🗑️ Hapus</button>
       </div>`;
-    }).join("") || '<p class="petunjuk">Belum ada sub. Menu ini tampil sebagai tombol + di web pelanggan.</p>'}
+    }).join("") || '<p class="petunjuk">Belum ada sub. Harga menu ini memakai harga menu utama.</p>'}
     ${formSubTerbuka === i ? `
     <div class="form-sub">
       <p class="petunjuk">Tambah sub per grup, pelanggan memilih satu dari tiap grup. Contoh Mie Instan: <b>Jenis</b> Goreng/Rebus harga 0, <b>Merek</b> Indomie/Sedap harga 0, <b>Varian</b> Telor 13000 / Tanpa Telor 8000, <b>Ukuran</b> Biasa 0 / Jumbo 8000. Minuman: harga dari grup <b>Suhu</b> atau <b>Ukuran</b>, grup <b>Jenis</b> harga 0. Pilihan gratis isi harga 0.</p>
