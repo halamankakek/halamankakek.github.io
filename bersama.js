@@ -1,5 +1,7 @@
 // ===== Bersama: dipakai Index, LayarQR, Backend, Admin, Kasir, Laporan =====
-const API = "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
+const API = location.pathname.includes("halamankakek-dev")
+  ? "https://script.google.com/macros/s/AKfycbz5dM9RL_vzKIID3G5obX5Z7At6IKO1qbliEqY6xky4di-wzoGOPeR6VLpgKp7RrU7x/exec"
+  : "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303853634902090385363490303UMI51440014ID.CO.QRIS.WWW0215ID10266777679430303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563048BCC";
 
 const el = id => document.getElementById(id);
@@ -39,6 +41,13 @@ async function ambilJson(url){
     const res = await fetch(url, { signal: batal.signal });
     return await res.json();
   }finally{ clearTimeout(timer); }
+}
+function pasangLink(rel, href){
+  const link = document.createElement("link");
+  link.rel = rel;
+  link.href = href;
+  document.head.appendChild(link);
+  return link;
 }
 
 // ===== Penyamaran PIN: tampil titik-titik di semua browser =====
@@ -545,23 +554,27 @@ function pasangTombolKeluar(){
 // ===== Penanda DEV di Kasir dan Admin =====
 function pasangPenandaDev(){
   if(!location.pathname.includes("halamankakek-dev")){
-    const ikonProd = document.createElement("link");
-    ikonProd.rel = "icon";
-    ikonProd.href = "logo.png";
-    document.head.appendChild(ikonProd);
+    pasangLink("icon", "logo.png");
+    pasangLink("apple-touch-icon", "logo.png");
     return;
   }
   if(document.querySelector(".penandaDev")) return;
   if(!document.title.startsWith("[DEV]"))
     document.title = "[DEV] " + document.title;
-  const ikon = document.createElement("link");
-  ikon.rel = "icon";
-  ikon.href = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='#b3261e'/><text x='32' y='40' font-size='18' font-weight='700' fill='#fff' text-anchor='middle'>DEV</text></svg>");
-  document.head.appendChild(ikon);
+    const ikon = pasangLink("icon", "data:" + "image/svg+xml," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
+    "<circle cx='50' cy='50' r='48' fill='#c0392b'/>" +
+    "<text x='50' y='62' font-size='34' font-weight='700' " +
+    "font-family='sans-serif' fill='#fff' text-anchor='middle'>DEV</text></svg>"));
+  pasangLink("apple-touch-icon", ikon.href);
   const penanda = document.createElement("div");
   penanda.className = "penandaDev no-print";
   penanda.textContent = "DEV";
-  penanda.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;background:#b3261e;color:#fff;font-weight:700;font-size:13px;letter-spacing:2px;padding:6px 12px;border-radius:999px;pointer-events:none";
+  penanda.style.cssText =
+    "position:fixed;left:10px;bottom:10px;z-index:9999;" +
+    "background:#c0392b;color:#fff;font-weight:700;font-size:12px;" +
+    "letter-spacing:2px;padding:4px 10px;border-radius:999px;" +
+    "pointer-events:none";
   document.body.appendChild(penanda);
 }
 function pasangLogoKredit(){
@@ -572,4 +585,4 @@ function pasangLogoKredit(){
 }
 if(document.readyState === "loading")
   document.addEventListener("DOMContentLoaded", pasangLogoKredit);
-else pasangLogoKredit();
+else pasangLogoKredit();                       
