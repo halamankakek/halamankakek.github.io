@@ -22,7 +22,6 @@ const tiketKasir = () => sessionStorage.getItem("tiketKasir") || "";
 const tiketAktif = () => tiketKasir() || tiketAdmin();
 function kembaliKeAdmin(){
   sessionStorage.removeItem("tiketAdmin");
-  sessionStorage.removeItem("adminLogin");
   location.replace("admin.html");
 }
 async function kirimServer(data){
