@@ -89,7 +89,7 @@
 <script>
 let dataTerakhir = [];
 let pengeluaranTerakhir = [];
-let barisEditPengeluaran = null;
+let idEditPengeluaran = null;
 let timerMuat = null;
 
 // Popup sentuh dari bersama.js
@@ -171,10 +171,10 @@ async function muat(){
     render();
   }catch(e){}
 }
-function editPengeluaran(baris){
-  const p = pengeluaranTerakhir.find(x => x.baris === baris);
+function editPengeluaran(id){
+  const p = pengeluaranTerakhir.find(x => x.id === id);
   if(!p) return;
-  barisEditPengeluaran = baris;
+  idEditPengeluaran = id;
   document.getElementById("keluarTanggal").value = p.tanggal;
   document.getElementById("keluarKategori").value = p.kategori;
   document.getElementById("keluarKeterangan").value = p.keterangan;
@@ -183,14 +183,14 @@ function editPengeluaran(baris){
   document.getElementById("menuCatatPengeluaran").style.display = "block";
   document.getElementById("kartuCatatPengeluaran").scrollIntoView({behavior:"smooth"});
 }
-async function hapusPengeluaran(baris){
-  const p = pengeluaranTerakhir.find(x => x.baris === baris);
+async function hapusPengeluaran(id){
+  const p = pengeluaranTerakhir.find(x => x.id === id);
   if(!p) return;
   if(!(await mintaPinAdmin("Hapus " + p.kategori + " " + rp(Math.abs(p.jumlah)),
     "Password salah, tidak dihapus"))) return;
   if(!await tanya("Hapus " + p.kategori + " " + rp(Math.abs(p.jumlah)) + "?",
     {ikon:"🗑️", judul:"Hapus Catatan", oke:"Hapus", bahaya:true})) return;
-  const hasil = await kirim({ action: "hapusPengeluaran", baris: baris });
+  const hasil = await kirim({ action: "hapusPengeluaran", id: id });
   if(!hasil.ok){
     await popupGagal(hasil.pesan || "Gagal menghapus, coba lagi", "Gagal Menghapus");
     return;
@@ -208,13 +208,13 @@ async function simpanPengeluaran(){
     return;
   }
   const jumlah = jumlahInput;
-  const sedangEdit = !!barisEditPengeluaran;
+  const sedangEdit = !!idEditPengeluaran;
   const btn = document.getElementById("btnSimpanKeluar");
   btn.disabled = true;
   btn.textContent = "Menyimpan...";
   const hasil = await kirim({
-    action: barisEditPengeluaran ? "ubahPengeluaran" : "tambahPengeluaran",
-    baris: barisEditPengeluaran,
+    action: idEditPengeluaran ? "ubahPengeluaran" : "tambahPengeluaran",
+    id: idEditPengeluaran,
     tanggal: tanggal,
     kategori: kategori,
     keterangan: keterangan,
@@ -222,11 +222,11 @@ async function simpanPengeluaran(){
   });
   btn.disabled = false;
   if(!hasil.ok){
-    btn.textContent = barisEditPengeluaran ? "Simpan Perubahan" : "Simpan";
+    btn.textContent = idEditPengeluaran ? "Simpan Perubahan" : "Simpan";
     await popupGagal(hasil.pesan || "Gagal menyimpan, coba lagi");
     return;
   }
-  barisEditPengeluaran = null;
+  idEditPengeluaran = null;
   document.getElementById("keluarTanggal").value = tglStr(new Date());
   document.getElementById("keluarKeterangan").value = "";
   document.getElementById("keluarJumlah").value = "";
@@ -485,8 +485,8 @@ function render(){
         <td>${p.keterangan}</td>
         <td style="white-space:nowrap"><b>${rp(p.jumlah)}</b></td>
         <td class="no-print" style="white-space:nowrap">
-          <button class="btn-kecil" onclick="editPengeluaran(${p.baris})">Edit</button>
-          <button class="btn-kecil btn-hapus" onclick="hapusPengeluaran(${p.baris})">Hapus</button>
+          <button class="btn-kecil" onclick="editPengeluaran('${p.id}')">Edit</button>
+          <button class="btn-kecil btn-hapus" onclick="hapusPengeluaran('${p.id}')">Hapus</button>
         </td>
       </tr>`).join("")}
       <tr>
@@ -509,8 +509,8 @@ function render(){
           ? `<span class="barisPinjaman">+ ${rp(Math.abs(p.jumlah))}</span>`
           : `<span class="barisDiskon">− ${rp(p.jumlah)}</span>`}</td>
         <td class="no-print" style="white-space:nowrap">
-          <button class="btn-kecil" onclick="editPengeluaran(${p.baris})">Edit</button>
-          <button class="btn-kecil btn-hapus" onclick="hapusPengeluaran(${p.baris})">Hapus</button>
+          <button class="btn-kecil" onclick="editPengeluaran('${p.id}')">Edit</button>
+          <button class="btn-kecil btn-hapus" onclick="hapusPengeluaran('${p.id}')">Hapus</button>
         </td>
       </tr>`).join("")}
       <tr>
