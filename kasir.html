@@ -399,6 +399,8 @@ el("qrisManualNominal").textContent=Number(total).toLocaleString("id-ID");
 el("qrisManualNota").textContent=nota;
 el("qrManual").innerHTML="";
 new QRCode(el("qrManual"),{text:qrisDinamis(total),width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+el("qrManual").removeAttribute("title");
+el("qrManual").querySelectorAll("[title]").forEach(e=>e.removeAttribute("title"));
 tampil("modalQrisManual",true);
 }
 const muatGambar=src=>new Promise(resolve=>{
