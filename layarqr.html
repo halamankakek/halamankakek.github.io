@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layar QRIS Halaman Kakek</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body class="halaman-layarqr">
+
+<div id="popupQris">
+  <div class="kotakQris" id="kotakQrisIsi"></div>
+</div>
+<button type="button" id="btnLayarQris" onclick="loginLayarQris()"
+  style="position:fixed;right:14px;bottom:14px;z-index:50;border:0;border-radius:999px;
+  padding:10px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  background:#5f7355;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18)">📱 Layar QRIS</button>
+
+<div class="wrap">
+  <div class="kepala" style="text-align:center;margin:10px 0 22px">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Halaman Kakek Coffee</h1>
+    <p class="sub" style="margin:2px 0 0;font-size:13px;letter-spacing:.4px">Selamat datang, silakan lihat menu kami</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px" aria-hidden="true">
+      <span style="height:1px;width:56px;background:#d8dfc9"></span>
+      <span style="color:#b7c2a8;font-size:11px">✦</span>
+      <span style="height:1px;width:56px;background:#d8dfc9"></span>
+    </div>
+  </div>
+  <div id="daftar">Memuat menu...</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="bersama.js"></script>
+<script>
+let semuaMenu = [], semuaKategori = [], semuaVarian = [], menuBestSeller = [];
+let katAktif = null;
+let notaQrisTampil = null, totalQrisTampil = null, timerTerima = null;
+
+// Popup sentuh dari bersama.js: layar penuh dan layar tetap menyala
+siapkanSentuh({});
+
+// Tiket tampil: login PIN layar kasir sekali, berlaku 7 hari di perangkat ini
+function tiketTampil(){
+  try{
+    const t = JSON.parse(localStorage.getItem("tiketTampilHK") || "null");
+    if(t && t.tiket && Date.now() < Number(t.kedaluwarsa)) return t.tiket;
+  }catch(e){}
+  return "";
+}
+function segarkanTombolLayar(){
+  el("btnLayarQris").style.display =
+    (tiketTampil() || tiketAktif()) ? "none" : "block";
+}
+async function loginLayarQris(){
+  const pin = await mintaPassword("PIN layar kasir untuk mengaktifkan layar QRIS");
+  if(pin === null) return;
+  let hasil = null;
+  try{
+    hasil = await kirimServer({action:"login", jenis:"kasirLayar", tujuan:"tampil", pin});
+  }catch(e){ return info("Gagal terhubung, coba lagi"); }
+  if(!hasil.ok || !hasil.tiketTampil)
+    return info(hasil.pesan || "PIN salah");
+  localStorage.setItem("tiketTampilHK", JSON.stringify(
+    {tiket: hasil.tiketTampil, kedaluwarsa: hasil.kedaluwarsaTampil}));
+  segarkanTombolLayar();
+  cekQris();
+}
+
+function tampilQris(p){
+  if(notaQrisTampil === p.nota && totalQrisTampil === Number(p.total)) return;
+  notaQrisTampil = p.nota;
+  totalQrisTampil = Number(p.total);
+  clearTimeout(timerTerima);
+  el("kotakQrisIsi").innerHTML = `
+    <h3>📱 Scan QRIS</h3>
+    <p>Silakan scan untuk membayar, nominal sudah terisi</p>
+    <div class="qrisNominal">${Number(p.total).toLocaleString("id-ID")}</div>
+    <div class="qrisInfo">${p.nama} · ${p.nota}</div>
+    <div id="qrIndex"></div>
+    <div class="qrisNama">Halaman Kakek, Makanan</div>
+    <div class="qrisKecil">NMID: ID1026677767943</div>`;
+  new QRCode(el("qrIndex"), {text:qrisDinamis(p.total), width:300, height:300, correctLevel:QRCode.CorrectLevel.M});
+  el("popupQris").style.display = "flex";
+}
+function tampilTerima(){
+  notaQrisTampil = null;
+  totalQrisTampil = null;
+  el("kotakQrisIsi").innerHTML = `
+    <div class="ikonTerima">✅</div>
+    <h3>Pembayaran Diterima</h3>
+    <p>Terima kasih, pesananmu segera kami proses</p>`;
+  el("popupQris").style.display = "flex";
+  clearTimeout(timerTerima);
+  timerTerima = setTimeout(() => el("popupQris").style.display = "none", 4000);
+}
+function sembunyiQris(){
+  notaQrisTampil = null;
+  totalQrisTampil = null;
+  el("popupQris").style.display = "none";
+}
+async function cekQris(){
+  segarkanTombolLayar();
+  const tiket = tiketTampil() || tiketAktif();
+  if(!tiket) return;
+  try{
+    const data = await (await fetch(API + "?action=qrisMenunggu&tiket=" +
+      encodeURIComponent(tiket))).json();
+    const daftar = data.pesanan || [];
+    if(notaQrisTampil){
+      const p = daftar.find(x => x.nota === notaQrisTampil);
+      if(p && p.bayar === "Sudah Bayar") return tampilTerima();
+      if(!p || p.status !== "Baru" || !isQris(p)) sembunyiQris();
+    }
+    const menunggu = daftar.filter(p =>
+      p.status === "Baru" && isQris(p) && p.bayar === "Belum Bayar");
+    if(menunggu.length) tampilQris(menunggu[menunggu.length - 1]);
+  }catch(e){}
+}
+
+const isAktif = x => x.aktif === true || x.aktif === "TRUE" || x.aktif === "true" || x.aktif === undefined;
+const varianMenu = m => semuaVarian.filter(v => v.kategori === m.kategori && v.menu === m.nama);
+function hargaRingkas(m){
+  const subs = varianMenu(m);
+  if(!subs.length) return rp(m.harga);
+  const grups = [...new Set(subs.map(v => v.grup))];
+  let min = 0, max = 0;
+  grups.forEach(g => {
+    const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
+    min += Math.min(...harga);
+    max += Math.max(...harga);
+  });
+  return min === max ? rp(min) : rp(min) + " - " + rp(max);
+}
+function chipsVarian(m){
+  const subs = varianMenu(m);
+  if(!subs.length) return "";
+  const grups = [...new Set(subs.map(v => v.grup))];
+  return grups.map(g => `<div class="baris-chip">${subs
+    .filter(v => v.grup === g)
+    .map(v => `<span class="chip">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</span>`)
+    .join("")}</div>`).join("");
+}
+async function muat(){
+  const data = await (await fetch(API)).json();
+  semuaMenu = data.menu; semuaKategori = data.kategori;
+  semuaVarian = data.varian || []; menuBestSeller = data.bestSeller || [];
+  render();
+}
+function render(){
+  if(!katAktif){
+    el("daftar").innerHTML = `<div class="grid">${semuaKategori.map(k => `
+      <div class="kat" onclick="katAktif='${k.nama}';render()">
+        <div class="ikon">${k.ikon}</div>
+        <div class="teks"><b>${k.nama}</b><small>${semuaMenu.filter(m => m.kategori === k.nama).length} menu</small></div>
+        <div class="panah">›</div>
+      </div>`).join("")}</div>`;
+    return;
+  }
+  const items = semuaMenu.filter(m => m.kategori === katAktif);
+  el("daftar").innerHTML = `
+    <button type="button" class="kembali" onclick="katAktif=null;render()"><span class="ikon-tombol">←</span>Semua Kategori</button>
+    ${items.map(m => {
+      const aktif = isAktif(m);
+      return `<div class="item ${aktif ? "" : "habis"}">
+        <div class="item-atas">
+          <div class="ikon">${m.ikon}</div>
+          <div class="info"><b>${m.nama}</b>${badgeBestSeller(menuBestSeller, m, "badge badge-best")}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
+          <div class="sub-info">${m.kategori} · ${hargaRingkas(m)}</div>
+          ${m.desc ? `<small>${m.desc}</small>` : ""}</div>
+        </div>
+        ${chipsVarian(m)}
+      </div>`;
+    }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
+}
+muat();
+cekQris();
+setInterval(cekQris, 3000);
+</script>
+<script>
+(function(){
+  let timer;
+  function reset(){
+    document.body.classList.remove("diam");
+    clearTimeout(timer);
+    timer = setTimeout(() => document.body.classList.add("diam"), 120000);
+  }
+  ["pointerdown","touchstart","keydown","wheel"].forEach(e =>
+    document.addEventListener(e, reset, {passive:true}));
+  reset();
+})();
+</script>
+</body>
+</html>
