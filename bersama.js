@@ -415,6 +415,74 @@ function badgeBestSeller(menuBestSeller, m, kelas){
   return `<span class="${kelas}">${"⭐".repeat(3 - peringkat)} Best Seller ${peringkat + 1}</span>`;
 }
 
+// ===== Menu etalase: dipakai Index dan LayarQR =====
+// Nama diberi akhiran Etalase supaya tidak bentrok dengan
+// variabel Backend dan Kasir yang namanya mirip.
+const dataEtalase = { menu: [], kategori: [], varian: [], bestSeller: [], katAktif: null };
+const isAktifEtalase = x => x.aktif === true || x.aktif === "TRUE" ||
+  x.aktif === "true" || x.aktif === undefined;
+const varianEtalase = m => dataEtalase.varian.filter(
+  v => v.kategori === m.kategori && v.menu === m.nama);
+function hargaRingkasEtalase(m){
+  const subs = varianEtalase(m);
+  if(!subs.length) return rp(m.harga);
+  const grups = [...new Set(subs.map(v => v.grup))];
+  let min = 0, max = 0;
+  grups.forEach(g => {
+    const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
+    min += Math.min(...harga);
+    max += Math.max(...harga);
+  });
+  return min === max ? rp(min) : rp(min) + " - " + rp(max);
+}
+function chipsVarianEtalase(m){
+  const subs = varianEtalase(m);
+  if(!subs.length) return "";
+  const grups = [...new Set(subs.map(v => v.grup))];
+  return grups.map(g => `<div class="baris-chip">${subs
+    .filter(v => v.grup === g)
+    .map(v => `<span class="chip">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</span>`)
+    .join("")}</div>`).join("");
+}
+async function muatEtalase(){
+  const data = await (await fetch(API)).json();
+  dataEtalase.menu = data.menu;
+  dataEtalase.kategori = data.kategori;
+  dataEtalase.varian = data.varian || [];
+  dataEtalase.bestSeller = data.bestSeller || [];
+  renderEtalase();
+}
+function pilihKategoriEtalase(nama){
+  dataEtalase.katAktif = nama;
+  renderEtalase();
+}
+function renderEtalase(){
+  if(!dataEtalase.katAktif){
+    el("daftar").innerHTML = `<div class="grid">${dataEtalase.kategori.map(k => `
+      <div class="kat" onclick="pilihKategoriEtalase('${k.nama}')">
+        <div class="ikon">${k.ikon}</div>
+        <div class="teks"><b>${k.nama}</b><small>${dataEtalase.menu.filter(m => m.kategori === k.nama).length} menu</small></div>
+        <div class="panah">›</div>
+      </div>`).join("")}</div>`;
+    return;
+  }
+  const items = dataEtalase.menu.filter(m => m.kategori === dataEtalase.katAktif);
+  el("daftar").innerHTML = `
+    <button type="button" class="kembali" onclick="pilihKategoriEtalase(null)"><span class="ikon-tombol">←</span>Semua Kategori</button>
+    ${items.map(m => {
+      const aktif = isAktifEtalase(m);
+      return `<div class="item ${aktif ? "" : "habis"}">
+        <div class="item-atas">
+          <div class="ikon">${m.ikon}</div>
+          <div class="info"><b>${m.nama}</b>${badgeBestSeller(dataEtalase.bestSeller, m, "badge badge-best")}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
+          <div class="sub-info">${m.kategori} · ${hargaRingkasEtalase(m)}</div>
+          ${m.desc ? `<small>${m.desc}</small>` : ""}</div>
+        </div>
+        ${chipsVarianEtalase(m)}
+      </div>`;
+    }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
+}
+
 // ===== Logo di semua halaman =====
 function pasangLogo(){
   const diIndex = document.body.classList.contains("halaman-index") ||
