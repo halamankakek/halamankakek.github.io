@@ -130,7 +130,6 @@ async function cekPinJenis(jenis, pin){
     return hasil.ok === true;
   }catch(e){ pesanPinTerakhir = "Gagal terhubung, coba lagi"; return false; }
 }
-const cekPinKasir = pin => cekPinJenis("kasir", pin);
 const cekPinAdmin = pin => cekPinJenis("admin", pin);
 function mintaPassword(judul){
   if(!el("modalPw")){
@@ -157,12 +156,6 @@ function mintaPassword(judul){
     el("pwBatal").onclick = () => selesai(null);
     input.onkeydown = e => { if(e.key === "Enter") selesai(nilaiSamaran(input)); };
   });
-}
-async function mintaPinKasir(judul){
-  const pin = await mintaPassword(judul);
-  if(pin === null) return false;
-  if(!(await cekPinKasir(pin))){ info(pesanPinTerakhir || "Password salah"); return false; }
-  return true;
 }
 async function mintaPinAdmin(judul, pesanSalah){
   const pin = await mintaPassword(judul);
