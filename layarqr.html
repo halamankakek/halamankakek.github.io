@@ -132,12 +132,13 @@ setInterval(cekQris, 3000);
 setInterval(muatEtalase, 30000);
 </script>
 <script>
+// Animasi penarik perhatian: jalan setelah 30 detik tanpa sentuhan
 (function(){
   let timer;
   function reset(){
     document.body.classList.remove("diam");
     clearTimeout(timer);
-    timer = setTimeout(() => document.body.classList.add("diam"), 120000);
+    timer = setTimeout(() => document.body.classList.add("diam"), 30000);
   }
   ["pointerdown","touchstart","keydown","wheel"].forEach(e =>
     document.addEventListener(e, reset, {passive:true}));
