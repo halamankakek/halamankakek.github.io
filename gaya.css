@@ -534,3 +534,16 @@ body.halaman-laporan .kotak.piutang{background:#fdf0d5 !important;-webkit-print-
 body.halaman-laporan .barisDiskon{color:#c0392b !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.halaman-laporan .barisPinjaman{color:#1e7d32 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* Tombol Keluar di Backend, Kasir, Laporan */
+.btn-keluar-halaman{--atas:#fff0f0;--bawah:#f8cdcd;--garis:#c0392b;
+background-image:linear-gradient(to bottom,var(--atas) 0%,var(--bawah) 50%,var(--atas) 100%);
+background-size:100% 200%;background-position:0 0;
+transition:transform .12s ease,background-position .12s ease,box-shadow .12s ease;
+border:1.5px solid var(--garis);color:#c0392b;font-weight:700;
+padding:8px 44px;border-radius:999px;font-size:13px;
+box-shadow:0 3px 9px rgba(192,57,43,.1);
+display:inline-flex;align-items:center;justify-content:center;
+position:relative;min-width:150px;margin-left:8px;vertical-align:top}
+.btn-keluar-halaman:active{background-position:0 100%}
+@media(hover:hover){.btn-keluar-halaman:hover{transform:scale(1.03)}}
