@@ -442,7 +442,7 @@ let minX=lc.width,maxX=0,minY=lc.height,maxY=0;
 for(let j=0;j<lc.height;j++)for(let i=0;i<lc.width;i++){
 const k=(j*lc.width+i)*4;
 const abu=(piksel.data[k]+piksel.data[k+1]+piksel.data[k+2])/3;
-if(abu<140){
+if(piksel.data[k+3]>128&&abu<140){
 piksel.data[k]=piksel.data[k+1]=piksel.data[k+2]=0;piksel.data[k+3]=255;
 if(i<minX)minX=i;if(i>maxX)maxX=i;if(j<minY)minY=j;if(j>maxY)maxY=j;
 }else piksel.data[k+3]=0;
