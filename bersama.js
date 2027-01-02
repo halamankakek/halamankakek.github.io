@@ -1,7 +1,7 @@
 // ===== Bersama: dipakai Index, LayarQR, Backend, Admin, Kasir, Laporan =====
 const API = location.pathname.includes("halamankakek-dev")
-  ? "https://script.google.com/macros/s/AKfycbz5dM9RL_vzKIID3G5obX5Z7At6IKO1qbliEqY6xky4di-wzoGOPeR6VLpgKp7RrU7x/exec"
-  : "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
+? "https://script.google.com/macros/s/AKfycbz5dM9RL_vzKIID3G5obX5Z7At6IKO1qbliEqY6xky4di-wzoGOPeR6VLpgKp7RrU7x/exec"
+: "https://script.google.com/macros/s/AKfycbztycJL_nVoCHQ0eoumyOMVkt24qMDNQOLVqL1Xjxu3Kdb8a5QDFMHnJvRWDxG0aXIDUg/exec";
 const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303853634902090385363490303UMI51440014ID.CO.QRIS.WWW0215ID10266777679430303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563048BCC";
 
 const el = id => document.getElementById(id);
@@ -9,24 +9,24 @@ const el = id => document.getElementById(id);
 // amanTeks untuk isi dan atribut, kutipJs untuk nama di dalam
 // onclick='fungsi(...)' yang dibungkus kutip satu.
 const amanTeks = s => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const kutipJs = s => String(s ?? "")
-  .replace(/\\/g, "\\\\").replace(/'/g, "\\'")
-  .replace(/\r/g, "\\r").replace(/\n/g, "\\n");
+.replace(/\\/g, "\\\\").replace(/'/g, "\\'")
+.replace(/\r/g, "\\r").replace(/\n/g, "\\n");
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 const pad = n => String(n).padStart(2, "0");
 const rpSingkat = n => {
   n = Number(n || 0);
   if(n >= 1000000)
-    return "Rp" + (n / 1000000).toFixed(1).replace(".", ",").replace(",0", "") + "jt";
+  return "Rp" + (n / 1000000).toFixed(1).replace(".", ",").replace(",0", "") + "jt";
   if(n >= 1000)
-    return "Rp" + Math.round(n / 1000) + "rb";
+  return "Rp" + Math.round(n / 1000) + "rb";
   return rp(n);
 };
 const tglStr = d =>
-  [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join("-");
+[d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join("-");
 const isAktifMenu = x => x.aktif === true || x.aktif === "TRUE" ||
-  x.aktif === "true" || x.aktif === undefined;
+x.aktif === "true" || x.aktif === undefined;
 const tanggalDari = p => {
   if(p.tanggal) return p.tanggal;
   const d = new Date(p.waktu);
@@ -46,14 +46,14 @@ const pisahCatatan = p => {
       if(x.catatan) catatanPerItem[x.nama] = x.catatan;
     });
     const catatanSisa = Array.isArray(p.catatanSisa)
-      ? p.catatanSisa.filter(Boolean)
-      : String(p.catatan || "").split(" | ").map(s => s.trim())
-          .filter(s => s && !/^Diskon\s+\d+%:/.test(s));
+    ? p.catatanSisa.filter(Boolean)
+    : String(p.catatan || "").split(" | ").map(s => s.trim())
+    .filter(s => s && !/^Diskon\s+\d+%:/.test(s));
     return { catatanPerItem, catatanSisa };
   }
   const catatanPerItem = {}, catatanSisa = [];
   const namaItemPesanan =
-    String(p.pesanan || "").split(", ").map(s => pisahItem(s).nama);
+  String(p.pesanan || "").split(", ").map(s => pisahItem(s).nama);
   String(p.catatan || "").split(" | ").forEach(bagian => {
     const teks = bagian.trim();
     if(!teks || /^Diskon\s+\d+%:/.test(teks)) return;
@@ -61,7 +61,7 @@ const pisahCatatan = p => {
     const namaCatatan = titik > 0 ? teks.slice(0, titik).trim() : "";
     const isiCatatan = titik > 0 ? teks.slice(titik + 2).trim() : "";
     if(namaCatatan && isiCatatan && namaItemPesanan.includes(namaCatatan))
-      catatanPerItem[namaCatatan] = isiCatatan;
+    catatanPerItem[namaCatatan] = isiCatatan;
     else catatanSisa.push(teks);
   });
   return { catatanPerItem, catatanSisa };
@@ -89,7 +89,7 @@ const gerbangAdmin = async bukaPanel => {
   bukaPanel();
 };
 const dariAdmin = () =>
-  new URLSearchParams(location.search).get("dari") === "admin";
+new URLSearchParams(location.search).get("dari") === "admin";
 const tanpaPopupAdmin = () => dariAdmin() || !!tiketAdmin();
 // Kelompok 6: kirim bertiket
 const kirimBertiket = async (data, tiket, saatTidakBerhak) => {
@@ -99,8 +99,8 @@ const kirimBertiket = async (data, tiket, saatTidakBerhak) => {
 };
 // Kelompok 7: format tanggal
 const formatTanggal = (tgl, gaya) =>
-  new Date(tgl + "T00:00:00").toLocaleDateString("id-ID",
-    gaya || {day:"numeric", month:"long", year:"numeric"});
+new Date(tgl + "T00:00:00").toLocaleDateString("id-ID",
+gaya || {day:"numeric", month:"long", year:"numeric"});
 const labelTanggal = tgl => formatTanggal(tgl);
 // Kelompok 8: filter varian menu
 const cocokVarian = (v, m) => v.kategori === m.kategori && v.menu === m.nama;
@@ -185,17 +185,17 @@ const catatErrorHalaman = (pesan, sumber) => {
   }catch(e){}
 };
 window.addEventListener("error", e =>
-  catatErrorHalaman(e.message || "Error tanpa pesan",
-    (e.filename || "") + ":" + (e.lineno || "")));
+catatErrorHalaman(e.message || "Error tanpa pesan",
+(e.filename || "") + ":" + (e.lineno || "")));
 window.addEventListener("unhandledrejection", e =>
-  catatErrorHalaman(e.reason && e.reason.message || e.reason || "Promise gagal"));
+catatErrorHalaman(e.reason && e.reason.message || e.reason || "Promise gagal"));
 const kirimAntreError = async () => {
   let antre = [];
   try{ antre = JSON.parse(localStorage.getItem("antreErrorHK") || "[]"); }
   catch(e){}
   if(!antre.length || !tiketAktif()) return;
   const hasil = await kirimServer(
-    { action: "catatError", tiket: tiketAktif(), error: antre });
+  { action: "catatError", tiket: tiketAktif(), error: antre });
   if(hasil.ok) localStorage.removeItem("antreErrorHK");
 };
 
@@ -214,7 +214,7 @@ const pasangSamaran = input => {
   samaranPin.set(input, data);
   input.type = "text";
   ["autocomplete", "autocapitalize", "autocorrect"]
-    .forEach(a => input.setAttribute(a, "off"));
+  .forEach(a => input.setAttribute(a, "off"));
   input.spellcheck = false;
   const sisip = teks => {
     const awal = input.selectionStart ?? data.nilai.length;
@@ -238,12 +238,12 @@ const pasangSamaran = input => {
   input.addEventListener("beforeinput", e => {
     if(e.inputType.startsWith("insert")){
       const teks = e.data ??
-        (e.dataTransfer ? e.dataTransfer.getData("text") : null);
+      (e.dataTransfer ? e.dataTransfer.getData("text") : null);
       if(teks === null) return;
       e.preventDefault();
       sisip(teks);
     }else if(e.inputType === "deleteContentBackward" ||
-             e.inputType === "deleteByCut"){
+    e.inputType === "deleteByCut"){
       e.preventDefault();
       hapus(false);
     }else if(e.inputType === "deleteContentForward"){
@@ -265,7 +265,7 @@ const pasangSamaran = input => {
   });
 };
 const nilaiSamaran = input =>
-  samaranPin.get(input)?.nilai ?? input.value;
+samaranPin.get(input)?.nilai ?? input.value;
 const kosongkanSamaran = input => {
   const data = samaranPin.get(input);
   if(data) data.nilai = "";
@@ -278,7 +278,7 @@ let tiketDiskonTerakhir = "";
 const cekPinJenis = async (jenis, pin) => {
   try{
     const hasil = await kirimServer(
-      { action: "cekPin", jenis, pin: String(pin || "") });
+    { action: "cekPin", jenis, pin: String(pin || "") });
     pesanPinTerakhir = hasil.pesan || "";
     if(hasil.ok && hasil.tiketDiskon) tiketDiskonTerakhir = hasil.tiketDiskon;
     return hasil.ok === true;
@@ -289,9 +289,9 @@ const mintaPassword = judul => {
   if(!el("modalPw")){
     document.body.insertAdjacentHTML("beforeend", `
     <div id="modalPw" class="modalTengah no-print"><div class="kotakPw">
-      <div class="ikonPw">🔒</div><h3>Password</h3><p id="pwJudul"></p>
-      <input id="pwInput" type="text" inputmode="numeric" placeholder="••••••">
-      <div class="tombolPw"><button id="pwBatal">Batal</button><button id="pwOke">Oke</button></div>
+    <div class="ikonPw">🔒</div><h3>Password</h3><p id="pwJudul"></p>
+    <input id="pwInput" type="text" inputmode="numeric" placeholder="••••••">
+    <div class="tombolPw"><button id="pwBatal">Batal</button><button id="pwOke">Oke</button></div>
     </div></div>`);
   }
   return new Promise(resolve => {
@@ -350,9 +350,9 @@ const tanya = (teks, opsi) => {
   if(!el("modalTanya")){
     document.body.insertAdjacentHTML("beforeend", `
     <div id="modalTanya" class="modalTengah no-print"><div class="kotakTanya">
-      <div class="ikonTanya" id="tanyaIkon">⚠️</div>
-      <h3 id="tanyaJudul">Yakin?</h3><p id="tanyaTeks"></p>
-      <div class="tombolTanya"><button id="tanyaBatal">Batal</button><button id="tanyaOke">Oke</button></div>
+    <div class="ikonTanya" id="tanyaIkon">⚠️</div>
+    <h3 id="tanyaJudul">Yakin?</h3><p id="tanyaTeks"></p>
+    <div class="tombolTanya"><button id="tanyaBatal">Batal</button><button id="tanyaOke">Oke</button></div>
     </div></div>`);
   }
   return new Promise(resolve => {
@@ -376,17 +376,17 @@ const tanya = (teks, opsi) => {
   });
 };
 const info = teks =>
-  tanya(teks, { ikon: "ℹ️", judul: "Perhatian", satuTombol: true });
+tanya(teks, { ikon: "ℹ️", judul: "Perhatian", satuTombol: true });
 
 // ===== Popup hasil simpan dan hapus =====
 const popupHasil = (ikon, judul, teks, bahaya) =>
-  tanya(teks, { ikon, judul, oke: "OK", bahaya, satuTombol: true });
+tanya(teks, { ikon, judul, oke: "OK", bahaya, satuTombol: true });
 const popupTersimpan = teks =>
-  popupHasil("✅", "Data Tersimpan", teks || "Data berhasil disimpan.");
+popupHasil("✅", "Data Tersimpan", teks || "Data berhasil disimpan.");
 const popupTerhapus = teks =>
-  popupHasil("✅", "Berhasil Dihapus", teks || "Data berhasil dihapus.");
+popupHasil("✅", "Berhasil Dihapus", teks || "Data berhasil dihapus.");
 const popupGagal = (teks, judul) =>
-  popupHasil("❌", judul || "Gagal Menyimpan", teks || "Gagal menyimpan, coba lagi", true);
+popupHasil("❌", judul || "Gagal Menyimpan", teks || "Gagal menyimpan, coba lagi", true);
 
 // ===== Popup sentuh, layar penuh, layar tetap menyala =====
 let sudahSentuh = false;
@@ -395,7 +395,7 @@ const jagaLayar = async () => { try{ await navigator.wakeLock.request("screen");
 const masukFullscreen = () => {
   if(tanpaFullscreen) return;
   if(!document.fullscreenElement && document.documentElement.requestFullscreen)
-    document.documentElement.requestFullscreen().catch(() => {});
+  document.documentElement.requestFullscreen().catch(() => {});
 };
 // Tetap function: dipanggil dari onclick di HTML
 function aktifkanSentuh(){
@@ -416,8 +416,8 @@ const siapkanSentuh = opsi => {
   opsi = opsi || {};
   document.body.insertAdjacentHTML("afterbegin", `
   <div id="popupSentuh" class="no-print" onclick="aktifkanSentuh()"><div class="kotakSentuh">
-    <span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
-    <p>${opsi.teks || "Sentuh layar untuk layar penuh dan layar tetap menyala"}</p>
+  <span class="ikonSentuh">👆</span><b>Sentuh Layar</b>
+  <p>${opsi.teks || "Sentuh layar untuk layar penuh dan layar tetap menyala"}</p>
   </div></div>`);
   if(opsi.tanpaPopup){
     sudahSentuh = true;
@@ -434,7 +434,7 @@ const crc16 = teks => {
   for(let i = 0; i < teks.length; i++){
     crc ^= teks.charCodeAt(i) << 8;
     for(let j = 0; j < 8; j++)
-      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
     crc &= 0xFFFF;
   }
   return crc.toString(16).toUpperCase().padStart(4, "0");
@@ -444,7 +444,7 @@ const qrisDinamis = total => {
   let kode = QRIS_STATIS.replace("010211", "010212").slice(0, -8);
   const posisi = kode.indexOf("scope") >= 0 ? 0 : kode.indexOf("5802ID");
   kode = kode.slice(0, posisi) + "54" + String(nominal.length).padStart(2, "0") +
-    nominal + kode.slice(posisi) + "6304";
+  nominal + kode.slice(posisi) + "6304";
   return kode + crc16(kode);
 };
 // Kelompok 17: format baru diskon tersimpan sebagai objek,
@@ -456,7 +456,7 @@ const diskonDari = p => {
     subtotal: Number(p.diskon.subtotal) || 0
   };
   const pr = String(p.catatan || "").match(
-    /Diskon\s+(\d+)%:\s*[−-]\s*Rp([\d.]+)\s+dari\s+Rp([\d.]+)/);
+  /Diskon\s+(\d+)%:\s*[−-]\s*Rp([\d.]+)\s+dari\s+Rp([\d.]+)/);
   if(!pr) return null;
   return {
     persen: Number(pr[1]),
@@ -477,7 +477,7 @@ const muatGambar = src => new Promise(resolve => {
 });
 const buatKanvasQris = async p => {
   const [logoQris, logoKakek] = await Promise.all(
-    [muatGambar("qris.png"), muatGambar("logo.png")]);
+  [muatGambar("qris.png"), muatGambar("logo.png")]);
   try{ await document.fonts.load("600 78px Fraunces"); }catch(e){}
   const W = 1080, H = 1580;
   const HIJAU = "#5f7355", GELAP = "#2f3a2a", KREM = "#f7f5ee", ABU = "#6b7763";
@@ -513,7 +513,7 @@ const buatKanvasQris = async p => {
     const lebarLogo = 620;
     const tinggiLogo = Math.round(lebarLogo * (maxY - minY + 1) / (maxX - minX + 1));
     x.drawImage(lc, minX, minY, maxX - minX + 1, maxY - minY + 1,
-      (W - lebarLogo) / 2, y, lebarLogo, tinggiLogo);
+    (W - lebarLogo) / 2, y, lebarLogo, tinggiLogo);
     y += tinggiLogo + 26;
   }else{
     tengah("QRIS", "700 120px 'Plus Jakarta Sans', sans-serif", y + 110, "#000");
@@ -526,9 +526,9 @@ const buatKanvasQris = async p => {
   x.fillText("HALAMAN KAKEK", W / 2, y + 108);
   try{ x.letterSpacing = "0px"; }catch(e){}
   tengah("Makanan · NMID: ID1026677767943 · " + p.nota,
-    "400 30px 'Plus Jakarta Sans', sans-serif", y + 160, ABU);
+  "400 30px 'Plus Jakarta Sans', sans-serif", y + 160, ABU);
   tengah("Rp. " + Number(p.total).toLocaleString("id-ID"),
-    "600 104px Fraunces, Georgia, serif", y + 272, GELAP);
+  "600 104px Fraunces, Georgia, serif", y + 272, GELAP);
   const bx = 190, by = y + 306, bs = 700;
   x.fillStyle = "#ffffff";
   x.beginPath(); x.roundRect(bx, by, bs, bs, 110); x.fill();
@@ -544,9 +544,9 @@ const buatKanvasQris = async p => {
     lc.width = lc.height = 740;
     const lx = lc.getContext("2d");
     lx.drawImage(logoKakek,
-      logoKakek.naturalWidth * 0.269, logoKakek.naturalHeight * 0.055,
-      logoKakek.naturalWidth * 0.462, logoKakek.naturalHeight * 0.506,
-      0, 0, 740, 740);
+    logoKakek.naturalWidth * 0.269, logoKakek.naturalHeight * 0.055,
+    logoKakek.naturalWidth * 0.462, logoKakek.naturalHeight * 0.506,
+    0, 0, 740, 740);
     const piksel = lx.getImageData(0, 0, 740, 740);
     for(let i = 0; i < piksel.data.length; i += 4){
       const abu = (piksel.data[i] + piksel.data[i + 1] + piksel.data[i + 2]) / 3;
@@ -574,10 +574,10 @@ const buatKanvasQris = async p => {
     x.fillText(t, px + 140, ly + 42);
   });
   tengah("DANA · OVO · GoPay · ShopeePay · LinkAja · m-Banking",
-    "400 30px 'Plus Jakarta Sans', sans-serif", ly + 116, ABU);
+  "400 30px 'Plus Jakarta Sans', sans-serif", ly + 116, ABU);
   x.fillStyle = HIJAU; x.fillRect(0, H - 120, W, 120);
   tengah("SATU QRIS UNTUK SEMUA",
-    "700 40px 'Plus Jakarta Sans', sans-serif", H - 66, "#ffffff");
+  "700 40px 'Plus Jakarta Sans', sans-serif", H - 66, "#ffffff");
   x.restore();
   x.strokeStyle = HIJAU; x.lineWidth = 6;
   x.beginPath(); x.roundRect(36, 36, W - 72, H - 72, 104); x.stroke();
@@ -607,9 +607,9 @@ const isiPosterQris = async (id, p, gayaImg, ukuranCadangan, masihBerlaku) => {
 
 // ===== Best Seller =====
 const peringkatBestSeller = (menuBestSeller, m) =>
-  menuBestSeller.findIndex(b =>
-    typeof b === "string" ? b === m.nama
-      : b.nama === m.nama && (!b.kategori || b.kategori === m.kategori));
+menuBestSeller.findIndex(b =>
+typeof b === "string" ? b === m.nama
+: b.nama === m.nama && (!b.kategori || b.kategori === m.kategori));
 const badgeBestSeller = (menuBestSeller, m, kelas) => {
   const peringkat = peringkatBestSeller(menuBestSeller, m);
   if(peringkat < 0 || peringkat > 2) return "";
@@ -625,7 +625,7 @@ const hargaRingkasEtalase = m => {
   const hasil = hargaMinMax(varianEtalase(m));
   if(!hasil) return rp(m.harga);
   return hasil.min === hasil.max ? rp(hasil.min)
-    : rp(hasil.min) + " - " + rp(hasil.max);
+  : rp(hasil.min) + " - " + rp(hasil.max);
 };
 const chipsVarianEtalase = m => {
   const subs = varianEtalase(m);
@@ -640,7 +640,7 @@ let tandaEtalase = "";
 const muatEtalase = async () => {
   const data = await (await fetch(API)).json();
   const tandaBaru = JSON.stringify(
-    ["menu", "kategori", "varian", "bestSeller"].map(kunci => data[kunci] || []));
+  ["menu", "kategori", "varian", "bestSeller"].map(kunci => data[kunci] || []));
   if(tandaBaru === tandaEtalase) return false;
   tandaEtalase = tandaBaru;
   ["menu", "kategori", "varian", "bestSeller"].forEach(kunci => {
@@ -652,7 +652,7 @@ const muatEtalase = async () => {
 // Kelompok 12: etalase Index dan LayarQR, segarkan tiap 30 detik,
 // berhenti saat tab sembunyi, langsung segar saat kembali terlihat
 const mulaiEtalase = () =>
-  aturPolling(muatEtalase, { jedaAwal: 30000, jedaMaks: 30000 });
+aturPolling(muatEtalase, { jedaAwal: 30000, jedaMaks: 30000 });
 // Tetap function: dipanggil dari onclick di HTML
 function pilihKategoriEtalase(nama){
   dataEtalase.katAktif = nama;
@@ -661,26 +661,26 @@ function pilihKategoriEtalase(nama){
 const renderEtalase = () => {
   if(!dataEtalase.katAktif){
     el("daftar").innerHTML = `<div class="grid">${dataEtalase.kategori.map(k => `
-      <div class="kat" onclick="pilihKategoriEtalase('${kutipJs(k.nama)}')">
-        <div class="ikon">${amanTeks(k.ikon)}</div>
-        <div class="teks"><b>${amanTeks(k.nama)}</b><small>${dataEtalase.menu.filter(m => m.kategori === k.nama).length} menu</small></div>
-        <div class="panah">›</div>
-      </div>`).join("")}</div>`;
+    <div class="kat" onclick="pilihKategoriEtalase('${kutipJs(k.nama)}')">
+    <div class="ikon">${amanTeks(k.ikon)}</div>
+    <div class="teks"><b>${amanTeks(k.nama)}</b><small>${dataEtalase.menu.filter(m => m.kategori === k.nama).length} menu</small></div>
+    <div class="panah">›</div>
+    </div>`).join("")}</div>`;
     return;
   }
   const items = dataEtalase.menu.filter(m => m.kategori === dataEtalase.katAktif);
   el("daftar").innerHTML = `
-    <button type="button" class="kembali" onclick="pilihKategoriEtalase(null)"><span class="ikon-tombol">←</span>Semua Kategori</button>
-    ${items.map(m => {
+  <button type="button" class="kembali" onclick="pilihKategoriEtalase(null)"><span class="ikon-tombol">←</span>Semua Kategori</button>
+  ${items.map(m => {
       const aktif = isAktifMenu(m);
       return `<div class="item ${aktif ? "" : "habis"}">
-        <div class="item-atas">
-          <div class="ikon">${amanTeks(m.ikon)}</div>
-          <div class="info"><b>${amanTeks(m.nama)}</b>${badgeBestSeller(dataEtalase.bestSeller, m, "badge badge-best")}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${amanTeks(m.badge)}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
-          <div class="sub-info">${amanTeks(m.kategori)} · ${hargaRingkasEtalase(m)}</div>
-          ${m.desc ? `<small>${amanTeks(m.desc)}</small>` : ""}</div>
-        </div>
-        ${chipsVarianEtalase(m)}
+      <div class="item-atas">
+      <div class="ikon">${amanTeks(m.ikon)}</div>
+      <div class="info"><b>${amanTeks(m.nama)}</b>${badgeBestSeller(dataEtalase.bestSeller, m, "badge badge-best")}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${amanTeks(m.badge)}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
+      <div class="sub-info">${amanTeks(m.kategori)} · ${hargaRingkasEtalase(m)}</div>
+      ${m.desc ? `<small>${amanTeks(m.desc)}</small>` : ""}</div>
+      </div>
+      ${chipsVarianEtalase(m)}
       </div>`;
     }).join("") || '<div class="kosong">Belum ada menu di kategori ini</div>'}`;
 };
@@ -688,7 +688,7 @@ const renderEtalase = () => {
 // ===== Logo di semua halaman =====
 const pasangLogo = () => {
   const diIndex = document.body.classList.contains("halaman-index") ||
-    document.body.classList.contains("halaman-layarqr");
+  document.body.classList.contains("halaman-layarqr");
   const lebar = diIndex ? 280 : 200;
   document.querySelectorAll("#login, .wrap").forEach(wadah => {
     if(wadah.querySelector(".logoHK")) return;
@@ -712,8 +712,8 @@ const pasangKredit = () => {
     kredit.className = "kreditAthena no-print";
     kredit.style.cssText = "width:fit-content;text-align:center;margin:36px 0 0 auto";
     kredit.innerHTML = `
-      <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">SUPPORTED BY</span>
-      <img src="athena-tulisan2.jpg" alt="Athena Digital Solutions" style="width:140px!important;height:auto;display:block;margin:0 auto">`;
+    <span style="display:block;font-size:10px;font-weight:700;letter-spacing:3px;color:#8a9682;margin-bottom:2px">SUPPORTED BY</span>
+    <img src="athena-tulisan2.jpg" alt="Athena Digital Solutions" style="width:140px!important;height:auto;display:block;margin:0 auto">`;
     wadah.appendChild(kredit);
   });
 };
@@ -731,7 +731,7 @@ const keluarHalaman = () => {
 const pasangTombolKeluar = () => {
   const kelas = document.body.classList;
   if(kelas.contains("halaman-index") || kelas.contains("halaman-admin") ||
-     kelas.contains("halaman-layarqr")) return;
+  kelas.contains("halaman-layarqr")) return;
   const wadah = document.querySelector(".wrap");
   if(!wadah || wadah.querySelector(".btn-keluar-halaman")) return;
   const tombol = document.createElement("button");
@@ -754,27 +754,27 @@ const pasangPenandaDev = () => {
   }
   if(document.querySelector(".penandaDev")) return;
   if(!document.title.startsWith("[DEV]"))
-    document.title = "[DEV] " + document.title;
+  document.title = "[DEV] " + document.title;
   const ikon = pasangLink("icon", "data:" + "image/svg+xml," + encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
-    "<circle cx='50' cy='50' r='48' fill='#c0392b'/>" +
-    "<text x='50' y='62' font-size='34' font-weight='700' " +
-    "font-family='sans-serif' fill='#fff' text-anchor='middle'>DEV</text></svg>"));
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
+  "<circle cx='50' cy='50' r='48' fill='#c0392b'/>" +
+  "<text x='50' y='62' font-size='34' font-weight='700' " +
+  "font-family='sans-serif' fill='#fff' text-anchor='middle'>DEV</text></svg>"));
   pasangLink("apple-touch-icon", ikon.href);
   const penanda = document.createElement("div");
   penanda.className = "penandaDev no-print";
   penanda.textContent = "DEV";
   penanda.style.cssText =
-    "position:fixed;left:10px;bottom:10px;z-index:9999;" +
-    "background:#c0392b;color:#fff;font-weight:700;font-size:12px;" +
-    "letter-spacing:2px;padding:4px 10px;border-radius:999px;" +
-    "pointer-events:none";
+  "position:fixed;left:10px;bottom:10px;z-index:9999;" +
+  "background:#c0392b;color:#fff;font-weight:700;font-size:12px;" +
+  "letter-spacing:2px;padding:4px 10px;border-radius:999px;" +
+  "pointer-events:none";
   document.body.appendChild(penanda);
 };
 const pasangLogoKredit = () => {
   [pasangLogo, pasangKredit, pasangTombolKeluar, pasangPenandaDev]
-    .forEach(pasang => pasang());
+  .forEach(pasang => pasang());
 };
 if(document.readyState === "loading")
-  document.addEventListener("DOMContentLoaded", pasangLogoKredit);
+document.addEventListener("DOMContentLoaded", pasangLogoKredit);
 else pasangLogoKredit();
