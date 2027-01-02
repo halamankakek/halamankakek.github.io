@@ -34,6 +34,7 @@
 <script src="bersama.js"></script>
 <script>
 let notaQrisTampil = null, totalQrisTampil = null, timerTerima = null;
+let pollingQris = null, tandaQris = "";
 
 // Popup sentuh dari bersama.js: layar penuh dan layar tetap menyala
 siapkanSentuh({});
@@ -63,33 +64,29 @@ async function loginLayarQris(){
   localStorage.setItem("tiketTampilHK", JSON.stringify(
     {tiket: hasil.tiketTampil, kedaluwarsa: hasil.kedaluwarsaTampil}));
   segarkanTombolLayar();
-  cekQris();
+  if(pollingQris) pollingQris.segarkan();
 }
 
 // Poster QRIS dari bersama.js, sama persis dengan popup kasir.
 // Nama pelanggan di atas poster, nominal dan nota sudah di dalam poster.
-const tampilQris = async p => {
+// Kelompok 16: nama ditulis lewat textContent, tidak masuk innerHTML
+const tampilQris = p => {
   if(notaQrisTampil === p.nota && totalQrisTampil === Number(p.total)) return;
   notaQrisTampil = p.nota;
   totalQrisTampil = Number(p.total);
   clearTimeout(timerTerima);
-  el("kotakQrisIsi").innerHTML = `
-    <div class="qrisInfo">${p.nama}</div>
-    <div id="qrIndex">Memuat QRIS...</div>`;
+  const kotak = el("kotakQrisIsi");
+  kotak.innerHTML = "";
+  const infoNama = document.createElement("div");
+  infoNama.className = "qrisInfo";
+  infoNama.textContent = p.nama || "";
+  const wadahQr = document.createElement("div");
+  wadahQr.id = "qrIndex";
+  kotak.append(infoNama, wadahQr);
   el("popupQris").style.display = "flex";
-  try{
-    const c = await buatKanvasQris(p);
-    if(notaQrisTampil !== p.nota) return;
-    el("qrIndex").innerHTML = "";
-    const img = document.createElement("img");
-    img.src = c.toDataURL("image/jpeg", 0.92);
-    img.style.cssText = "width:min(88vw,430px);max-height:86vh;object-fit:contain;height:auto;display:block;margin:0 auto";
-    el("qrIndex").appendChild(img);
-  }catch(e){
-    if(notaQrisTampil !== p.nota) return;
-    el("qrIndex").innerHTML = "";
-    new QRCode(el("qrIndex"), {text:qrisDinamis(p.total), width:300, height:300, correctLevel:QRCode.CorrectLevel.M});
-  }
+  isiPosterQris("qrIndex", p,
+    "width:min(88vw,430px);max-height:86vh;object-fit:contain;height:auto;display:block;margin:0 auto",
+    300, () => notaQrisTampil === p.nota);
 };
 const tampilTerima = () => {
   notaQrisTampil = null;
@@ -107,30 +104,33 @@ const sembunyiQris = () => {
   totalQrisTampil = null;
   el("popupQris").style.display = "none";
 };
+// Kelompok 12: mengembalikan true kalau daftar QRIS berubah,
+// supaya jeda polling balik ke 3 detik, diam jadi 5 detik
 const cekQris = async () => {
   segarkanTombolLayar();
   const tiket = tiketTampil() || tiketAktif();
-  if(!tiket) return;
-  try{
-    const data = await (await fetch(API + "?action=qrisMenunggu&tiket=" +
-      encodeURIComponent(tiket))).json();
-    const daftar = data.pesanan || [];
-    if(notaQrisTampil){
-      const p = daftar.find(x => x.nota === notaQrisTampil);
-      if(p && p.bayar === "Sudah Bayar") return tampilTerima();
-      if(!p || p.status !== "Baru" || !isQris(p)) sembunyiQris();
-    }
-    const menunggu = daftar.filter(p =>
-      p.status === "Baru" && isQris(p) && p.bayar === "Belum Bayar");
-    if(menunggu.length) tampilQris(menunggu[menunggu.length - 1]);
-  }catch(e){}
+  if(!tiket) return false;
+  const data = await (await fetch(API + "?action=qrisMenunggu&tiket=" +
+    encodeURIComponent(tiket))).json();
+  const daftar = data.pesanan || [];
+  const tandaBaru = JSON.stringify(daftar.map(p =>
+    [p.nota, p.status, p.bayar, p.metode, p.total, p.nama]));
+  const berubah = tandaBaru !== tandaQris;
+  tandaQris = tandaBaru;
+  if(notaQrisTampil){
+    const p = daftar.find(x => x.nota === notaQrisTampil);
+    if(p && p.bayar === "Sudah Bayar"){ tampilTerima(); return true; }
+    if(!p || p.status !== "Baru" || !isQris(p)) sembunyiQris();
+  }
+  const menunggu = daftar.filter(p =>
+    p.status === "Baru" && isQris(p) && p.bayar === "Belum Bayar");
+  if(menunggu.length) tampilQris(menunggu[menunggu.length - 1]);
+  return berubah;
 };
 
-// Menu etalase dari bersama.js
-muatEtalase();
-cekQris();
-setInterval(cekQris, 3000);
-setInterval(muatEtalase, 30000);
+// Menu etalase dari bersama.js, polling QRIS jeda 3 sampai 5 detik
+mulaiEtalase();
+pollingQris = aturPolling(cekQris, { jedaAwal: 3000, jedaMaks: 5000 });
 </script>
 <script>
 // Animasi penarik perhatian: jalan setelah 30 detik tanpa sentuhan
