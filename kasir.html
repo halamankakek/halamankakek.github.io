@@ -6,39 +6,6 @@
 <title>Kasir Halaman Kakek</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="gaya.css">
-<style>
-/* Layar lebar Kasir: tablet dan layar besar, pesanan menyamping,
-   yang scroll daftar pesanannya saja */
-@media (min-width:768px){
-  body.halaman-kasir .wrap{max-width:1400px;width:96%}
-  body.halaman-kasir #daftar{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:14px;
-    align-items:start;
-    max-height:calc(100dvh - 430px);
-    min-height:320px;
-    overflow-y:auto;
-    padding:2px 4px 14px;
-    scrollbar-width:thin;
-  }
-  body.halaman-kasir #daftar .order{margin:0}
-  body.halaman-kasir #daftar .kosong{grid-column:1/-1}
-  body.halaman-kasir #omzet{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-  body.halaman-kasir .kotakManual,
-  body.halaman-kasir .kotakKeranjangManual{max-width:900px}
-  body.halaman-kasir #daftarMenuManual{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:10px;
-    align-items:start;
-  }
-}
-@media (min-width:1200px){
-  body.halaman-kasir #daftar{grid-template-columns:repeat(3,1fr)}
-  body.halaman-kasir #daftarMenuManual{grid-template-columns:repeat(3,1fr)}
-}
-</style>
 </head>
 <body class="halaman-kasir">
 
@@ -95,6 +62,19 @@
 <div class="totalManual"><span>Total</span><b id="totalManual">Rp0</b></div>
 <div class="tombolBayar"><button id="manualSimpan" onclick="simpanManual()">Simpan Pesanan</button></div>
 <button class="btn-kembali-keranjang" onclick="tutupKeranjangManual()">Kembali</button>
+</div></div>
+
+<div id="modalDiskon" class="modalTengah"><div class="kotakBayar">
+<h3>🏷️ Diskon</h3>
+<div class="barisBayar"><small id="diskonNota"></small><b id="diskonSubtotal"></b></div>
+<div class="chipDiskon" id="chipDiskonKartu" style="margin-top:14px">
+<button onclick="pilihDiskonKartu(0)">Tanpa</button>
+<button onclick="pilihDiskonKartu(10)">10%</button>
+<button onclick="pilihDiskonKartu(20)">20%</button>
+<button onclick="pilihDiskonKartu(50)">50%</button>
+</div>
+<div class="rincianDiskon" id="rincianDiskonKartu"></div>
+<div class="tombolBayar"><button class="btn-batal-pilih" onclick="tutupDiskon()">Batal</button></div>
 </div></div>
 
 <div id="modalQrisManual" class="modalTengah"><div class="kotakQrisManual">
@@ -352,6 +332,56 @@ diskonPersen=persen;renderManual();
 }
 const bukaKeranjangManual=()=>{renderManual();tampil("modalKeranjangManual",true)};
 const tutupKeranjangManual=()=>tampil("modalKeranjangManual");
+// Diskon kartu pesanan: mengubah diskon pesanan yang sudah ada,
+// dari tombol Diskon di bawah Tambah Pesanan
+let diskonNota=null;
+const subtotalPesanan=p=>p.pesanan.split(", ").reduce((t,s)=>{
+const{nama,qty}=pisahItem(s);return t+hargaBeku(p,nama)*qty;
+},0);
+// Tetap function: dipanggil dari onclick di HTML
+function bukaDiskon(nota){
+const p=cariNota(nota);
+if(!p)return;
+diskonNota=nota;
+const awal=diskonDari(p)?.persen||0,subtotal=subtotalPesanan(p);
+el("diskonNota").textContent=p.nama+" · "+p.nota;
+el("diskonSubtotal").textContent=rp(subtotal);
+document.querySelectorAll("#chipDiskonKartu button").forEach((btn,i)=>
+btn.classList.toggle("aktif",[0,10,20,50][i]===awal));
+const rincian=el("rincianDiskonKartu"),potongan=Math.round(subtotal*awal/100);
+rincian.style.display=potongan>0?"block":"none";
+rincian.innerHTML=potongan>0?`
+<div class="baris"><span>Subtotal</span><span>${rp(subtotal)}</span></div>
+<div class="baris potongan"><span>Diskon ${awal}%</span><span>− ${rp(potongan)}</span></div>
+<div class="baris"><span>Total</span><span>${rp(subtotal-potongan)}</span></div>`:"";
+tampil("modalDiskon",true);
+}
+const tutupDiskon=()=>{tampil("modalDiskon");diskonNota=null};
+async function pilihDiskonKartu(persen){
+const p=cariNota(diskonNota);
+if(!p)return tutupDiskon();
+const awal=diskonDari(p)?.persen||0;
+if(persen===awal)return tutupDiskon();
+if((persen===50||persen>awal)&&
+!(await mintaPinAdmin("Diskon "+persen+"% memerlukan PIN admin")))return;
+const{catatanPerItem,catatanSisa}=pisahCatatan(p);
+const items=p.pesanan.split(", ").map(s=>{
+const{nama,qty}=pisahItem(s);
+return{nama,harga:hargaBeku(p,nama),qty,catatan:catatanPerItem[nama]||""};
+});
+const subtotal=items.reduce((t,x)=>t+x.harga*x.qty,0);
+const potongan=Math.round(subtotal*persen/100),total=subtotal-potongan;
+let bagianCatatan=items.filter(x=>x.catatan.trim()).map(x=>x.nama+": "+x.catatan.trim());
+if(catatanSisa.length)bagianCatatan.push(...catatanSisa);
+if(potongan>0)
+bagianCatatan.push("Diskon "+persen+"%: −"+rp(potongan)+" dari "+rp(subtotal));
+const hasil=await kirim({action:"ubahPesanan",nota:p.nota,
+pesanan:p.pesanan,catatan:bagianCatatan.join(" | "),catatanSisa,
+diskon:potongan>0?{persen,potongan,subtotal}:null,total,
+rincian:items,tiketDiskon:tiketDiskonTerakhir});
+if(!hasil.ok)return popupGagal(hasil.pesan||"Gagal menyimpan diskon, coba lagi");
+tutupDiskon();segarkanMuat();
+}
 
 const renderManual=()=>{
 el("chipKategoriManual").innerHTML=["Semua",...semuaKategoriManual.map(k=>k.nama)].map(k=>
@@ -402,6 +432,9 @@ value="${amanTeks(x.catatan)}" oninput="ubahCatatanManual('${kutip(x.nama)}',thi
 <button type="button" class="btnXCatatan" onclick="batalCatatan('${kutip(x.nama)}')">X</button>
 </div>`:`<button type="button" class="btnCatatan" onclick="bukaCatatan('${kutip(x.nama)}')">+ catatan</button>`}`).join("")
 :`<div class="kosong">Keranjang kosong</div>`;
+// Diskon di Keranjang hanya untuk Pesanan Manual,
+// saat Tambah Pesanan disembunyikan, diubah dari kartu
+document.querySelector(".diskonManual").style.display=modeEdit?"none":"block";
 el("totalManual").textContent=rp(totalKeranjang());
 document.querySelectorAll("#chipDiskon button").forEach((btn,i)=>
 btn.classList.toggle("aktif",[0,10,20,50][i]===diskonPersen));
@@ -661,7 +694,7 @@ return `<div class="barisItem"><span>${amanTeks(nama)} x${qty}</span><span class
 }).join("");
 return `<div class="order ${amanTeks(String(p.status).toLowerCase())} ${menunggu?"verifikasi":""}">
 <div class="atas"><div class="waktu">${tanggalTampil(p)} · ${amanTeks(jamDari(p))} · ${amanTeks(p.nota)}</div></div>
-${p.status==="Baru"&&p.bayar==="Belum Bayar"?`<div class="barisTambah"><button class="btn-tambah-pesanan" onclick="bukaTambahPesanan('${kutip(p.nota)}')">+ Tambah Pesanan</button></div>`:""}
+${p.status==="Baru"&&p.bayar==="Belum Bayar"?`<div class="barisTambah" style="flex-direction:column;align-items:flex-end;gap:6px"><button class="btn-tambah-pesanan" onclick="bukaTambahPesanan('${kutip(p.nota)}')">+ Tambah Pesanan</button><button class="btn-diskon-kartu" onclick="bukaDiskon('${kutip(p.nota)}')">🏷️ Diskon${diskon?" "+diskon.persen+"%":""}</button></div>`:""}
 <div class="nama">${amanTeks(p.nama)}</div>
 <div class="isi">${isiRincian}</div>
 ${diskon?`<div class="barisDiskonOrder"><span>Diskon ${diskon.persen}% <small style="font-weight:400">dari ${rp(diskon.subtotal)}</small></span><span>− ${rp(diskon.potongan)}</span></div>`:""}
@@ -677,11 +710,10 @@ ${p.status!=="Baru"?"":menunggu?`
 <button class="btn-verif" onclick="bayar('${kutip(p.nota)}','Sudah Bayar')">✔️ Verifikasi</button>
 <button class="btn-tolak" onclick="bayar('${kutip(p.nota)}','Belum Bayar')">✖️ Tolak Bayar</button>
 `:sudah?`
-<button class="btn-belum" onclick="bayar('${kutip(p.nota)}','Belum Bayar')">↩️ Belum Bayar</button>
+<button class="btn-belum" onclick="bayar('${kutip(p.nota)}','Belum Bayar')">↩️ Batal Bayar</button>
 `:`
 <button class="btn-bayar" onclick="bukaPilihBayar('${kutip(p.nota)}')">💰 Bayar</button>
 `}
-${p.status!=="Ditolak"&&p.status!=="Selesai"?`<button class="btn-tolak" onclick="tolak('${kutip(p.nota)}')">🚫 Tolak</button>`:""}
 <button class="btn-cetak" onclick="cetakNota('${kutip(p.nota)}')">🖨️ Cetak Nota</button>
 ${p.status==="Selesai"?`<button class="btn-batal-selesai" onclick="batalSelesai('${kutip(p.nota)}')">↩️ Batal Selesai</button>`:""}
 ${p.status!=="Selesai"&&p.bayar!=="Sudah Bayar"?`<button class="btn-hapus" onclick="hapus('${kutip(p.nota)}')">🗑️ Hapus</button>`:""}
@@ -861,14 +893,9 @@ await post({action:"ubahStatus",nota,status:"Baru"});
 gantiTab("masuk");
 }
 async function bayar(nota,bayar){
-if(bayar==="Belum Bayar"&&!(await mintaPinAdmin("Ubah jadi Belum Bayar")))return;
+if(bayar==="Belum Bayar"&&!(await mintaPinAdmin("Batal bayar, ubah jadi Belum Bayar")))return;
 if(bayar==="Belum Bayar"){delete nominalBayar[nota];simpanNominalBayar()}
 post({action:"ubahBayar",nota,bayar});
-}
-async function tolak(nota){
-if(!(await mintaPinAdmin("Tolak pesanan ini")))return;
-if(await tanya("Tolak pesanan ini?",{ikon:"🚫",judul:"Tolak Pesanan",oke:"Tolak",bahaya:true}))
-ubah(nota,"Ditolak");
 }
 async function hapus(nota){
 if(!(await mintaPinAdmin("Hapus pesanan ini")))return;
