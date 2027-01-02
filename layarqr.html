@@ -91,13 +91,20 @@ const tampilQris = p => {
 const tampilTerima = () => {
   notaQrisTampil = null;
   totalQrisTampil = null;
+  // Hitungan diam mulai dari pembayaran diterima
+  if(window.mulaiHitungDiam) mulaiHitungDiam();
   el("kotakQrisIsi").innerHTML = `
     <div class="ikonTerima">✅</div>
     <h3>Pembayaran Diterima</h3>
     <p>Terima kasih, pesananmu segera kami proses</p>`;
   el("popupQris").style.display = "flex";
   clearTimeout(timerTerima);
-  timerTerima = setTimeout(() => el("popupQris").style.display = "none", 4000);
+  timerTerima = setTimeout(() => {
+    el("popupQris").style.display = "none";
+    // Langsung balik ke awal kategori, animasi jalan dari sana
+    pilihKategoriEtalase(null);
+    window.scrollTo(0, 0);
+  }, 4000);
 };
 const sembunyiQris = () => {
   notaQrisTampil = null;
@@ -133,16 +140,30 @@ mulaiEtalase();
 pollingQris = aturPolling(cekQris, { jedaAwal: 3000, jedaMaks: 5000 });
 </script>
 <script>
-// Animasi penarik perhatian: jalan setelah 30 detik tanpa sentuhan
+// Animasi penarik perhatian: jalan setelah 30 detik tanpa sentuhan,
+// selalu dari halaman awal kategori. Selama QRIS atau modal PIN
+// tampil, hitungan ditunda dan diperiksa lagi tiap 5 detik.
 (() => {
   let timer;
+  const mulaiDiam = () => {
+    if(el("popupQris").style.display === "flex" ||
+    (el("modalPw") && el("modalPw").style.display === "flex")){
+      timer = setTimeout(mulaiDiam, 5000);
+      return;
+    }
+    pilihKategoriEtalase(null);
+    window.scrollTo(0, 0);
+    document.body.classList.add("diam");
+  };
   const reset = () => {
     document.body.classList.remove("diam");
     clearTimeout(timer);
-    timer = setTimeout(() => document.body.classList.add("diam"), 30000);
+    timer = setTimeout(mulaiDiam, 30000);
   };
   ["pointerdown","touchstart","keydown","wheel"].forEach(e =>
     document.addEventListener(e, reset, {passive:true}));
+  // Dipanggil tampilTerima: hitungan diam mulai dari pembayaran diterima
+  window.mulaiHitungDiam = reset;
   reset();
 })();
 </script>
