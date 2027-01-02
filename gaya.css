@@ -151,33 +151,136 @@ body.halaman-kasir button {
 }
 
 /* G Gradasi Dalam: atas terang bawah gelap, ditekan terbalik */
-.btn,.btn-admin,#pwOke,#tanyaOke,#pwBatal,#tanyaBatal, body.halaman-index .kembali,body.halaman-index .chip, body.halaman-backend .kembali,body.halaman-backend .btn-sub,body.halaman-backend .hapus,body.halaman-backend .hapus-kat, body.halaman-admin .btn-keluar,body.halaman-admin .btn-pin,body.halaman-admin .tombol button, body.halaman-kasir #btnManual,body.halaman-kasir .tabs button,body.halaman-kasir .btn-tambah-pesanan,body.halaman-kasir .aksi button,body.halaman-kasir .uangCepat button,body.halaman-kasir .tombolBayar button,body.halaman-kasir #manualBatalAtas,body.halaman-kasir .chipKat button,body.halaman-kasir .chipVar button,body.halaman-kasir .chipDiskon button,body.halaman-kasir #barManual,body.halaman-kasir .btnCatatan,body.halaman-kasir .btnXCatatan,body.halaman-kasir .btn-kembali-keranjang,body.halaman-kasir .metodeManual button, body.halaman-laporan .btn-kecil,body.halaman-laporan .cepat button {
+.btn,
+.btn-admin,
+#pwOke,
+#tanyaOke,
+#pwBatal,
+#tanyaBatal,
+body.halaman-index .kembali,
+body.halaman-index .chip,
+body.halaman-backend .kembali,
+body.halaman-backend .btn-sub,
+body.halaman-backend .hapus,
+body.halaman-backend .hapus-kat,
+body.halaman-admin .btn-keluar,
+body.halaman-admin .btn-pin,
+body.halaman-admin .tombol button,
+body.halaman-kasir #btnManual,
+body.halaman-kasir .tabs button,
+body.halaman-kasir .btn-tambah-pesanan,
+body.halaman-kasir .aksi button,
+body.halaman-kasir .uangCepat button,
+body.halaman-kasir .tombolBayar button,
+body.halaman-kasir #manualBatalAtas,
+body.halaman-kasir .chipKat button,
+body.halaman-kasir .chipVar button,
+body.halaman-kasir .chipDiskon button,
+body.halaman-kasir #barManual,
+body.halaman-kasir .btnCatatan,
+body.halaman-kasir .btnXCatatan,
+body.halaman-kasir .btn-kembali-keranjang,
+body.halaman-kasir .metodeManual button,
+body.halaman-laporan .btn-kecil,
+body.halaman-laporan .cepat button {
   background-image: linear-gradient(to bottom,var(--atas) 0%,var(--bawah) 50%,var(--atas) 100%);
   background-size: 100% 200%;
   background-position: 0 0;
   transition:transform .12s ease,background-position .12s ease,box-shadow .12s ease;
 }
 
-.btn:active,.btn-admin:active,#pwOke:active,#tanyaOke:active,#pwBatal:active,#tanyaBatal:active, body.halaman-index .kembali:active,body.halaman-index .chip:active, body.halaman-backend .kembali:active,body.halaman-backend .btn-sub:active,body.halaman-backend .hapus:active,body.halaman-backend .hapus-kat:active, body.halaman-admin .btn-keluar:active,body.halaman-admin .btn-pin:active,body.halaman-admin .tombol button:active, body.halaman-kasir #btnManual:active,body.halaman-kasir .tabs button:active,body.halaman-kasir .btn-tambah-pesanan:active,body.halaman-kasir .aksi button:active,body.halaman-kasir .uangCepat button:active,body.halaman-kasir .tombolBayar button:active,body.halaman-kasir #manualBatalAtas:active,body.halaman-kasir .chipKat button:active,body.halaman-kasir .chipVar button:active,body.halaman-kasir .chipDiskon button:active,body.halaman-kasir #barManual:active,body.halaman-kasir .btnCatatan:active,body.halaman-kasir .btnXCatatan:active,body.halaman-kasir .btn-kembali-keranjang:active,body.halaman-kasir .metodeManual button:active, body.halaman-laporan .btn-kecil:active,body.halaman-laporan .cepat button:active {
+.btn:active,
+.btn-admin:active,
+#pwOke:active,
+#tanyaOke:active,
+#pwBatal:active,
+#tanyaBatal:active,
+body.halaman-index .kembali:active,
+body.halaman-index .chip:active,
+body.halaman-backend .kembali:active,
+body.halaman-backend .btn-sub:active,
+body.halaman-backend .hapus:active,
+body.halaman-backend .hapus-kat:active,
+body.halaman-admin .btn-keluar:active,
+body.halaman-admin .btn-pin:active,
+body.halaman-admin .tombol button:active,
+body.halaman-kasir #btnManual:active,
+body.halaman-kasir .tabs button:active,
+body.halaman-kasir .btn-tambah-pesanan:active,
+body.halaman-kasir .aksi button:active,
+body.halaman-kasir .uangCepat button:active,
+body.halaman-kasir .tombolBayar button:active,
+body.halaman-kasir #manualBatalAtas:active,
+body.halaman-kasir .chipKat button:active,
+body.halaman-kasir .chipVar button:active,
+body.halaman-kasir .chipDiskon button:active,
+body.halaman-kasir #barManual:active,
+body.halaman-kasir .btnCatatan:active,
+body.halaman-kasir .btnXCatatan:active,
+body.halaman-kasir .btn-kembali-keranjang:active,
+body.halaman-kasir .metodeManual button:active,
+body.halaman-laporan .btn-kecil:active,
+body.halaman-laporan .cepat button:active {
   background-position:0 100%;
 }
 
 /* Utama */
-.btn,#pwOke,#tanyaOke.aman,body.halaman-admin .tombol .oke,body.halaman-kasir #btnManual,body.halaman-kasir .tabs button.aktif,body.halaman-kasir .btn-selesai,body.halaman-kasir #bayarSimpan,body.halaman-kasir #manualSimpan,body.halaman-kasir .chipKat button.aktif,body.halaman-kasir #barManual,body.halaman-laporan .cepat button.aktif {
+.btn,
+#pwOke,
+#tanyaOke.aman,
+body.halaman-admin .tombol .oke,
+body.halaman-kasir #btnManual,
+body.halaman-kasir .tabs button.aktif,
+body.halaman-kasir .btn-selesai,
+body.halaman-kasir #bayarSimpan,
+body.halaman-kasir #manualSimpan,
+body.halaman-kasir .chipKat button.aktif,
+body.halaman-kasir #barManual,
+body.halaman-laporan .cepat button.aktif {
   --atas: #4a7054;
   --bawah: #24382b;
   --garis:#24382b;
 }
 
 /* Pendamping, termasuk belum dipilih */
-.btn-admin,#pwBatal,#tanyaBatal,body.halaman-index .kembali,body.halaman-index .chip,body.halaman-backend .kembali,body.halaman-backend .btn-sub,body.halaman-admin .btn-pin,body.halaman-admin .tombol .batal,body.halaman-kasir .tabs button,body.halaman-kasir .btn-tambah-pesanan,body.halaman-kasir .btn-cetak,body.halaman-kasir .btn-hapus,body.halaman-kasir .uangCepat button,body.halaman-kasir #bayarBatal,body.halaman-kasir .btn-batal-qris,body.halaman-kasir .btn-batal-pilih,body.halaman-kasir #manualBatalAtas,body.halaman-kasir .chipKat button,body.halaman-kasir .chipVar button,body.halaman-kasir .chipDiskon button,body.halaman-kasir .btnCatatan,body.halaman-kasir .btn-kembali-keranjang,body.halaman-kasir .metodeManual button,body.halaman-laporan .btn-kecil,body.halaman-laporan .cepat button {
+.btn-admin,
+#pwBatal,
+#tanyaBatal,
+body.halaman-index .kembali,
+body.halaman-index .chip,
+body.halaman-backend .kembali,
+body.halaman-backend .btn-sub,
+body.halaman-admin .btn-pin,
+body.halaman-admin .tombol .batal,
+body.halaman-kasir .tabs button,
+body.halaman-kasir .btn-tambah-pesanan,
+body.halaman-kasir .btn-cetak,
+body.halaman-kasir .btn-hapus,
+body.halaman-kasir .uangCepat button,
+body.halaman-kasir #bayarBatal,
+body.halaman-kasir .btn-batal-qris,
+body.halaman-kasir .btn-batal-pilih,
+body.halaman-kasir #manualBatalAtas,
+body.halaman-kasir .chipKat button,
+body.halaman-kasir .chipVar button,
+body.halaman-kasir .chipDiskon button,
+body.halaman-kasir .btnCatatan,
+body.halaman-kasir .btn-kembali-keranjang,
+body.halaman-kasir .metodeManual button,
+body.halaman-laporan .btn-kecil,
+body.halaman-laporan .cepat button {
   --atas: #ffffff;
   --bawah: #e6edda;
   --garis:#5f7355;
 }
 
 /* Bahaya lembut */
-body.halaman-backend .hapus,body.halaman-backend .hapus-kat,body.halaman-admin .btn-keluar,body.halaman-kasir .btn-tolak,body.halaman-kasir .btnXCatatan,body.halaman-laporan .btn-hapus {
+body.halaman-backend .hapus,
+body.halaman-backend .hapus-kat,
+body.halaman-admin .btn-keluar,
+body.halaman-kasir .btn-tolak,
+body.halaman-kasir .btnXCatatan,
+body.halaman-laporan .btn-hapus {
   --atas: #fff0f0;
   --bawah: #f8cdcd;
   --garis:#c0392b;
@@ -292,7 +395,16 @@ body.halaman-laporan .kosong {
 }
 
 @media(hover:none) {
-  .btn-admin:hover,body.halaman-index .kembali:hover,body.halaman-index .kat:hover .panah,body.halaman-backend .kat:hover .panah,body.halaman-backend .hapus:hover,body.halaman-backend .hapus-kat:hover,body.halaman-backend .ikon-pilih:hover,body.halaman-laporan .btn-kecil:hover,body.halaman-laporan .cepat button:hover,body.halaman-laporan #btnCetak:hover {
+  .btn-admin:hover,
+  body.halaman-index .kembali:hover,
+  body.halaman-index .kat:hover .panah,
+  body.halaman-backend .kat:hover .panah,
+  body.halaman-backend .hapus:hover,
+  body.halaman-backend .hapus-kat:hover,
+  body.halaman-backend .ikon-pilih:hover,
+  body.halaman-laporan .btn-kecil:hover,
+  body.halaman-laporan .cepat button:hover,
+  body.halaman-laporan #btnCetak:hover {
     transform:none;
   }
 }
@@ -553,7 +665,10 @@ body.halaman-kasir .kotak.diskon {
   grid-column:1/-1;
 }
 
-body:is(.halaman-kasir,.halaman-laporan) .kotak.diskon small,body:is(.halaman-kasir,.halaman-laporan) .kotak.diskon b {
+body:is(.halaman-kasir,
+.halaman-laporan) .kotak.diskon small,
+body:is(.halaman-kasir,
+.halaman-laporan) .kotak.diskon b {
   color:#c0392b;
 }
 
@@ -958,11 +1073,13 @@ body.halaman-index.diam .kepala {
   transform-origin:center 30%;
 }
 
-body.halaman-index.diam .grid .kat:nth-child(odd),body.halaman-index.diam #daftar .item:nth-of-type(odd) {
+body.halaman-index.diam .grid .kat:nth-child(odd),
+body.halaman-index.diam #daftar .item:nth-of-type(odd) {
   animation:menuKeluarKiri 22s ease-in-out infinite;
 }
 
-body.halaman-index.diam .grid .kat:nth-child(even),body.halaman-index.diam #daftar .item:nth-of-type(even) {
+body.halaman-index.diam .grid .kat:nth-child(even),
+body.halaman-index.diam #daftar .item:nth-of-type(even) {
   animation:menuKeluarKanan 22s ease-in-out infinite;
 }
 
@@ -998,15 +1115,18 @@ body.halaman-index.diam .grid .kat:nth-child(9),body.halaman-index.diam #daftar 
   animation-delay:-20.24s;
 }
 
-body.halaman-index.diam .grid .kat:nth-child(10),body.halaman-index.diam #daftar .item:nth-of-type(10) {
+body.halaman-index.diam .grid .kat:nth-child(10),
+body.halaman-index.diam #daftar .item:nth-of-type(10) {
   animation-delay:-20.02s;
 }
 
-body.halaman-index.diam .grid .kat:nth-child(11),body.halaman-index.diam #daftar .item:nth-of-type(11) {
+body.halaman-index.diam .grid .kat:nth-child(11),
+body.halaman-index.diam #daftar .item:nth-of-type(11) {
   animation-delay:-19.8s;
 }
 
-body.halaman-index.diam .grid .kat:nth-child(12),body.halaman-index.diam #daftar .item:nth-of-type(12) {
+body.halaman-index.diam .grid .kat:nth-child(12),
+body.halaman-index.diam #daftar .item:nth-of-type(12) {
   animation-delay:-19.58s;
 }
 
@@ -1923,7 +2043,9 @@ body.halaman-kasir .tombolBayar button {
   font-size:14px;
 }
 
-body.halaman-kasir #bayarBatal,body.halaman-kasir .btn-batal-qris,body.halaman-kasir .btn-batal-pilih {
+body.halaman-kasir #bayarBatal,
+body.halaman-kasir .btn-batal-qris,
+body.halaman-kasir .btn-batal-pilih {
   color:#5f7355;
 }
 
@@ -1996,7 +2118,9 @@ body.halaman-kasir .chipKat {
   padding:4px 0 12px;
 }
 
-body.halaman-kasir .chipKat button,body.halaman-kasir .chipVar button,body.halaman-kasir .chipDiskon button {
+body.halaman-kasir .chipKat button,
+body.halaman-kasir .chipVar button,
+body.halaman-kasir .chipDiskon button {
   border: 1.5px solid #dfe5d4;
   border-radius: 999px;
   color: #5f7355;
@@ -2530,7 +2654,38 @@ body.halaman-laporan .infoGrafik {
 }
 
 /* Garis A: semua tombol G */
-.btn,.btn-admin,#pwOke,#tanyaOke,#pwBatal,#tanyaBatal, body.halaman-index .kembali,body.halaman-index .chip, body.halaman-backend .kembali,body.halaman-backend .btn-sub,body.halaman-backend .hapus,body.halaman-backend .hapus-kat, body.halaman-admin .btn-keluar,body.halaman-admin .btn-pin,body.halaman-admin .tombol button, body.halaman-kasir #btnManual,body.halaman-kasir .tabs button,body.halaman-kasir .btn-tambah-pesanan,body.halaman-kasir .aksi button,body.halaman-kasir .uangCepat button,body.halaman-kasir .tombolBayar button,body.halaman-kasir #manualBatalAtas,body.halaman-kasir .chipKat button,body.halaman-kasir .chipVar button,body.halaman-kasir .chipDiskon button,body.halaman-kasir #barManual,body.halaman-kasir .btnCatatan,body.halaman-kasir .btnXCatatan,body.halaman-kasir .btn-kembali-keranjang,body.halaman-kasir .metodeManual button, body.halaman-laporan .btn-kecil,body.halaman-laporan .cepat button {
+.btn,
+.btn-admin,
+#pwOke,
+#tanyaOke,
+#pwBatal,
+#tanyaBatal,
+body.halaman-index .kembali,
+body.halaman-index .chip,
+body.halaman-backend .kembali,
+body.halaman-backend .btn-sub,
+body.halaman-backend .hapus,
+body.halaman-backend .hapus-kat,
+body.halaman-admin .btn-keluar,
+body.halaman-admin .btn-pin,
+body.halaman-admin .tombol button,
+body.halaman-kasir #btnManual,
+body.halaman-kasir .tabs button,
+body.halaman-kasir .btn-tambah-pesanan,
+body.halaman-kasir .aksi button,
+body.halaman-kasir .uangCepat button,
+body.halaman-kasir .tombolBayar button,
+body.halaman-kasir #manualBatalAtas,
+body.halaman-kasir .chipKat button,
+body.halaman-kasir .chipVar button,
+body.halaman-kasir .chipDiskon button,
+body.halaman-kasir #barManual,
+body.halaman-kasir .btnCatatan,
+body.halaman-kasir .btnXCatatan,
+body.halaman-kasir .btn-kembali-keranjang,
+body.halaman-kasir .metodeManual button,
+body.halaman-laporan .btn-kecil,
+body.halaman-laporan .cepat button {
   border:1.5px solid var(--garis);
 }
 
@@ -2681,7 +2836,9 @@ body.halaman-laporan .infoGrafik {
     padding: 15px 17px;
     border-radius:16px;
   }
-  body.halaman-backend .btn:hover,body.halaman-backend .kembali:hover,body.halaman-backend .btn-sub:hover {
+  body.halaman-backend .btn:hover,
+  body.halaman-backend .kembali:hover,
+  body.halaman-backend .btn-sub:hover {
     transform:scale(1.03);
   }
   body.halaman-admin .wrap {
@@ -3015,4 +3172,31 @@ body.halaman-laporan .infoGrafik {
   .btn-keluar-halaman:hover {
     transform:scale(1.03);
   }
+}
+
+/* Popup terbuka: layar utama dikunci, tidak ikut bergerak.
+   Semua halaman: modal bawah/tengah, PIN, tanya, QRIS index,
+   dan latar popup admin. */
+body:has(.modalBawah[style*="flex"],
+.modalTengah[style*="flex"],
+#modalPw[style*="flex"],
+#modalTanya[style*="flex"],
+#popupQris[style*="flex"],
+.latar[style*="flex"]) {
+  overflow:hidden;
+  height:100dvh;
+}
+
+.modalBawah,.modalTengah,#modalPw,#modalTanya,#popupQris,
+body.halaman-admin .latar {
+  overscroll-behavior:contain;
+}
+
+/* Kotak popup tengah yang isinya panjang scroll di dalam */
+.kotakBayar,.kotakQrisManual,.kotakQris,.kotakPw,.kotakTanya,
+body.halaman-admin .kotak {
+  max-height:92dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
 }
