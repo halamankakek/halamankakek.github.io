@@ -5,6 +5,14 @@ const API = location.pathname.includes("halamankakek-dev")
 const QRIS_STATIS = "00020101021126570011ID.DANA.WWW011893600915303853634902090385363490303UMI51440014ID.CO.QRIS.WWW0215ID10266777679430303UMI5204581253033605802ID5922Halaman Kakek, Makanan6011Tasikmalaya61054611563048BCC";
 
 const el = id => document.getElementById(id);
+// Kelompok 16: teks dari data tidak boleh masuk innerHTML mentah.
+// amanTeks untuk isi dan atribut, kutipJs untuk nama di dalam
+// onclick='fungsi(...)' yang dibungkus kutip satu.
+const amanTeks = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const kutipJs = s => String(s ?? "")
+  .replace(/\\/g, "\\\\").replace(/'/g, "\\'")
+  .replace(/\r/g, "\\r").replace(/\n/g, "\\n");
 const rp = n => "Rp" + Number(n).toLocaleString("id-ID");
 const pad = n => String(n).padStart(2, "0");
 const rpSingkat = n => {
@@ -17,6 +25,85 @@ const rpSingkat = n => {
 };
 const tglStr = d =>
   [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join("-");
+const isAktifMenu = x => x.aktif === true || x.aktif === "TRUE" ||
+  x.aktif === "true" || x.aktif === undefined;
+const tanggalDari = p => {
+  if(p.tanggal) return p.tanggal;
+  const d = new Date(p.waktu);
+  return isNaN(d) ? "" : tglStr(d);
+};
+const pisahItem = s => {
+  const m = String(s).match(/^(.*) x(\d+)$/);
+  return m ? { nama: m[1], qty: +m[2] } : { nama: s, qty: 1 };
+};
+// Kelompok 17: format baru catatan menempel di rincian[].catatan dan
+// sisa catatan di catatanSisa, pesanan lama tetap diurai dari teks
+const pisahCatatan = p => {
+  const rincian = Array.isArray(p.rincian) ? p.rincian : [];
+  if(rincian.some(x => x && "catatan" in x)){
+    const catatanPerItem = {};
+    rincian.forEach(x => {
+      if(x.catatan) catatanPerItem[x.nama] = x.catatan;
+    });
+    const catatanSisa = Array.isArray(p.catatanSisa)
+      ? p.catatanSisa.filter(Boolean)
+      : String(p.catatan || "").split(" | ").map(s => s.trim())
+          .filter(s => s && !/^Diskon\s+\d+%:/.test(s));
+    return { catatanPerItem, catatanSisa };
+  }
+  const catatanPerItem = {}, catatanSisa = [];
+  const namaItemPesanan =
+    String(p.pesanan || "").split(", ").map(s => pisahItem(s).nama);
+  String(p.catatan || "").split(" | ").forEach(bagian => {
+    const teks = bagian.trim();
+    if(!teks || /^Diskon\s+\d+%:/.test(teks)) return;
+    const titik = teks.indexOf(": ");
+    const namaCatatan = titik > 0 ? teks.slice(0, titik).trim() : "";
+    const isiCatatan = titik > 0 ? teks.slice(titik + 2).trim() : "";
+    if(namaCatatan && isiCatatan && namaItemPesanan.includes(namaCatatan))
+      catatanPerItem[namaCatatan] = isiCatatan;
+    else catatanSisa.push(teks);
+  });
+  return { catatanPerItem, catatanSisa };
+};
+const hargaMinMax = subs => {
+  if(!subs.length) return null;
+  const grups = [...new Set(subs.map(v => v.grup))];
+  let min = 0, max = 0;
+  grups.forEach(g => {
+    const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
+    min += Math.min(...harga);
+    max += Math.max(...harga);
+  });
+  return { min, max };
+};
+const gerbangAdmin = async bukaPanel => {
+  if(!tiketAdmin()){ kembaliKeAdmin(); return; }
+  try{
+    const hasil = await kirimServer({ action: "cekSesi", tiket: tiketAdmin() });
+    if(!hasil.ok || hasil.jenis !== "admin"){ kembaliKeAdmin(); return; }
+  }catch(e){
+    info("Gagal terhubung, coba muat ulang halaman");
+    return;
+  }
+  bukaPanel();
+};
+const dariAdmin = () =>
+  new URLSearchParams(location.search).get("dari") === "admin";
+const tanpaPopupAdmin = () => dariAdmin() || !!tiketAdmin();
+// Kelompok 6: kirim bertiket
+const kirimBertiket = async (data, tiket, saatTidakBerhak) => {
+  const hasil = await kirimServer({ ...data, tiket });
+  if(!hasil.ok && hasil.pesan === "Tidak berhak") saatTidakBerhak();
+  return hasil;
+};
+// Kelompok 7: format tanggal
+const formatTanggal = (tgl, gaya) =>
+  new Date(tgl + "T00:00:00").toLocaleDateString("id-ID",
+    gaya || {day:"numeric", month:"long", year:"numeric"});
+const labelTanggal = tgl => formatTanggal(tgl);
+// Kelompok 8: filter varian menu
+const cocokVarian = (v, m) => v.kategori === m.kategori && v.menu === m.nama;
 const ambilTiket = nama => sessionStorage.getItem(nama) || "";
 const tiketAdmin = () => ambilTiket("tiketAdmin");
 const tiketKasir = () => ambilTiket("tiketKasir");
@@ -47,6 +134,69 @@ const pasangLink = (rel, href) => {
   link.href = href;
   document.head.appendChild(link);
   return link;
+};
+// Kelompok 12: polling pintar, anti tumpang tindih, berhenti saat tab
+// sembunyi, jeda naik kalau tidak ada perubahan, balik cepat kalau ada
+// perubahan. Fungsi yang dipolling mengembalikan true kalau data berubah.
+const aturPolling = (fn, { jedaAwal, jedaMaks }) => {
+  let timer = null, jeda = jedaAwal, jalan = false, berhenti = false;
+  const jadwal = () => {
+    clearTimeout(timer);
+    if(!berhenti && !document.hidden) timer = setTimeout(tick, jeda);
+  };
+  const tick = async () => {
+    if(berhenti || jalan || document.hidden){ jadwal(); return; }
+    jalan = true;
+    let berubah = false;
+    try{ berubah = await fn(); }catch(e){}
+    jalan = false;
+    jeda = berubah ? jedaAwal : Math.min(jeda * 2, jedaMaks);
+    jadwal();
+  };
+  const saatTerlihat = () => {
+    if(document.hidden) clearTimeout(timer);
+    else { jeda = jedaAwal; tick(); }
+  };
+  const saatOnline = () => { jeda = jedaAwal; tick(); };
+  document.addEventListener("visibilitychange", saatTerlihat);
+  window.addEventListener("online", saatOnline);
+  tick();
+  return {
+    segarkan: () => { jeda = jedaAwal; tick(); },
+    berhenti: () => {
+      berhenti = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", saatTerlihat);
+      window.removeEventListener("online", saatOnline);
+    }
+  };
+};
+// Kelompok 19: error halaman dicatat di perangkat dulu, dikirim
+// ke server sesudah action catatError ada. Maksimal 20 catatan,
+// pesan yang sama dalam 10 detik tidak dicatat berulang.
+const catatErrorHalaman = (pesan, sumber) => {
+  try{
+    const antre = JSON.parse(localStorage.getItem("antreErrorHK") || "[]");
+    const kini = Date.now();
+    if(antre.some(x => x.pesan === pesan && kini - x.waktu < 10000)) return;
+    antre.push({ pesan: String(pesan).slice(0, 300),
+      sumber: String(sumber || location.pathname).slice(0, 200), waktu: kini });
+    localStorage.setItem("antreErrorHK", JSON.stringify(antre.slice(-20)));
+  }catch(e){}
+};
+window.addEventListener("error", e =>
+  catatErrorHalaman(e.message || "Error tanpa pesan",
+    (e.filename || "") + ":" + (e.lineno || "")));
+window.addEventListener("unhandledrejection", e =>
+  catatErrorHalaman(e.reason && e.reason.message || e.reason || "Promise gagal"));
+const kirimAntreError = async () => {
+  let antre = [];
+  try{ antre = JSON.parse(localStorage.getItem("antreErrorHK") || "[]"); }
+  catch(e){}
+  if(!antre.length || !tiketAktif()) return;
+  const hasil = await kirimServer(
+    { action: "catatError", tiket: tiketAktif(), error: antre });
+  if(hasil.ok) localStorage.removeItem("antreErrorHK");
 };
 
 // ===== Penyamaran PIN: tampil titik-titik di semua browser =====
@@ -171,6 +321,29 @@ const mintaPinAdmin = async (judul, pesanSalah) => {
   return true;
 };
 
+// Kelompok 9: login PIN Admin dan Kasir, kolom pin dan tombol btnMasuk
+const loginPin = async ({jenis, namaTiket, wajibIsi, saatBerhasil}) => {
+  const pin = nilaiSamaran(el("pin")).trim();
+  if(wajibIsi && !pin){ info("Masukkan PIN dulu"); return; }
+  const btn = el("btnMasuk");
+  btn.disabled = true; btn.textContent = "Memeriksa...";
+  let hasil = null;
+  try{
+    hasil = await kirimServer({ action: "login", jenis, pin });
+  }catch(e){ info("Gagal terhubung, coba lagi"); }
+  btn.disabled = false; btn.textContent = "Masuk";
+  if(!hasil) return;
+  if(!hasil.ok){ info(hasil.pesan || "PIN salah"); return; }
+  sessionStorage.setItem(namaTiket, hasil.tiket);
+  kosongkanSamaran(el("pin"));
+  // Kelompok 19: kirim antrean error begitu ada tiket
+  kirimAntreError().catch(() => {});
+  saatBerhasil(hasil);
+};
+const enterPin = fn => el("pin").addEventListener("keydown", e => {
+  if(e.key === "Enter") fn();
+});
+
 // ===== Modal tanya dan info =====
 const tanya = (teks, opsi) => {
   opsi = opsi || {};
@@ -274,7 +447,14 @@ const qrisDinamis = total => {
     nominal + kode.slice(posisi) + "6304";
   return kode + crc16(kode);
 };
+// Kelompok 17: format baru diskon tersimpan sebagai objek,
+// pesanan lama tetap dibaca dari teks catatan
 const diskonDari = p => {
+  if(p.diskon && Number(p.diskon.persen) > 0) return {
+    persen: Number(p.diskon.persen),
+    potongan: Number(p.diskon.potongan) || 0,
+    subtotal: Number(p.diskon.subtotal) || 0
+  };
   const pr = String(p.catatan || "").match(
     /Diskon\s+(\d+)%:\s*[−-]\s*Rp([\d.]+)\s+dari\s+Rp([\d.]+)/);
   if(!pr) return null;
@@ -403,6 +583,27 @@ const buatKanvasQris = async p => {
   x.beginPath(); x.roundRect(36, 36, W - 72, H - 72, 104); x.stroke();
   return c;
 };
+// Kelompok 10: poster QRIS Kasir dan LayarQR, gagal buat poster balik ke QR polos
+const isiPosterQris = async (id, p, gayaImg, ukuranCadangan, masihBerlaku) => {
+  el(id).innerHTML = "Memuat QRIS...";
+  try{
+    const c = await buatKanvasQris(p);
+    if(masihBerlaku && !masihBerlaku()) return;
+    el(id).innerHTML = "";
+    const img = document.createElement("img");
+    img.src = c.toDataURL("image/jpeg", 0.92);
+    img.style.cssText = gayaImg;
+    el(id).appendChild(img);
+  }catch(e){
+    if(masihBerlaku && !masihBerlaku()) return;
+    el(id).innerHTML = "";
+    new QRCode(el(id), {text:qrisDinamis(p.total),
+      width:ukuranCadangan, height:ukuranCadangan,
+      correctLevel:QRCode.CorrectLevel.M});
+    el(id).removeAttribute("title");
+    el(id).querySelectorAll("[title]").forEach(x => x.removeAttribute("title"));
+  }
+};
 
 // ===== Best Seller =====
 const peringkatBestSeller = (menuBestSeller, m) =>
@@ -419,21 +620,12 @@ const badgeBestSeller = (menuBestSeller, m, kelas) => {
 // Nama diberi akhiran Etalase supaya tidak bentrok dengan
 // variabel Backend dan Kasir yang namanya mirip.
 const dataEtalase = { menu: [], kategori: [], varian: [], bestSeller: [], katAktif: null };
-const isAktifEtalase = x => x.aktif === true || x.aktif === "TRUE" ||
-  x.aktif === "true" || x.aktif === undefined;
-const varianEtalase = m => dataEtalase.varian.filter(
-  v => v.kategori === m.kategori && v.menu === m.nama);
+const varianEtalase = m => dataEtalase.varian.filter(v => cocokVarian(v, m));
 const hargaRingkasEtalase = m => {
-  const subs = varianEtalase(m);
-  if(!subs.length) return rp(m.harga);
-  const grups = [...new Set(subs.map(v => v.grup))];
-  let min = 0, max = 0;
-  grups.forEach(g => {
-    const harga = subs.filter(v => v.grup === g).map(v => Number(v.harga) || 0);
-    min += Math.min(...harga);
-    max += Math.max(...harga);
-  });
-  return min === max ? rp(min) : rp(min) + " - " + rp(max);
+  const hasil = hargaMinMax(varianEtalase(m));
+  if(!hasil) return rp(m.harga);
+  return hasil.min === hasil.max ? rp(hasil.min)
+    : rp(hasil.min) + " - " + rp(hasil.max);
 };
 const chipsVarianEtalase = m => {
   const subs = varianEtalase(m);
@@ -441,16 +633,26 @@ const chipsVarianEtalase = m => {
   const grups = [...new Set(subs.map(v => v.grup))];
   return grups.map(g => `<div class="baris-chip">${subs
     .filter(v => v.grup === g)
-    .map(v => `<span class="chip">${v.pilihan}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</span>`)
+    .map(v => `<span class="chip">${amanTeks(v.pilihan)}${Number(v.harga) > 0 ? " · " + rp(v.harga) : ""}</span>`)
     .join("")}</div>`).join("");
 };
+let tandaEtalase = "";
 const muatEtalase = async () => {
   const data = await (await fetch(API)).json();
+  const tandaBaru = JSON.stringify(
+    ["menu", "kategori", "varian", "bestSeller"].map(kunci => data[kunci] || []));
+  if(tandaBaru === tandaEtalase) return false;
+  tandaEtalase = tandaBaru;
   ["menu", "kategori", "varian", "bestSeller"].forEach(kunci => {
     dataEtalase[kunci] = data[kunci] || [];
   });
   renderEtalase();
+  return true;
 };
+// Kelompok 12: etalase Index dan LayarQR, segarkan tiap 30 detik,
+// berhenti saat tab sembunyi, langsung segar saat kembali terlihat
+const mulaiEtalase = () =>
+  aturPolling(muatEtalase, { jedaAwal: 30000, jedaMaks: 30000 });
 // Tetap function: dipanggil dari onclick di HTML
 function pilihKategoriEtalase(nama){
   dataEtalase.katAktif = nama;
@@ -459,9 +661,9 @@ function pilihKategoriEtalase(nama){
 const renderEtalase = () => {
   if(!dataEtalase.katAktif){
     el("daftar").innerHTML = `<div class="grid">${dataEtalase.kategori.map(k => `
-      <div class="kat" onclick="pilihKategoriEtalase('${k.nama}')">
-        <div class="ikon">${k.ikon}</div>
-        <div class="teks"><b>${k.nama}</b><small>${dataEtalase.menu.filter(m => m.kategori === k.nama).length} menu</small></div>
+      <div class="kat" onclick="pilihKategoriEtalase('${kutipJs(k.nama)}')">
+        <div class="ikon">${amanTeks(k.ikon)}</div>
+        <div class="teks"><b>${amanTeks(k.nama)}</b><small>${dataEtalase.menu.filter(m => m.kategori === k.nama).length} menu</small></div>
         <div class="panah">›</div>
       </div>`).join("")}</div>`;
     return;
@@ -470,13 +672,13 @@ const renderEtalase = () => {
   el("daftar").innerHTML = `
     <button type="button" class="kembali" onclick="pilihKategoriEtalase(null)"><span class="ikon-tombol">←</span>Semua Kategori</button>
     ${items.map(m => {
-      const aktif = isAktifEtalase(m);
+      const aktif = isAktifMenu(m);
       return `<div class="item ${aktif ? "" : "habis"}">
         <div class="item-atas">
-          <div class="ikon">${m.ikon}</div>
-          <div class="info"><b>${m.nama}</b>${badgeBestSeller(dataEtalase.bestSeller, m, "badge badge-best")}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${m.badge}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
-          <div class="sub-info">${m.kategori} · ${hargaRingkasEtalase(m)}</div>
-          ${m.desc ? `<small>${m.desc}</small>` : ""}</div>
+          <div class="ikon">${amanTeks(m.ikon)}</div>
+          <div class="info"><b>${amanTeks(m.nama)}</b>${badgeBestSeller(dataEtalase.bestSeller, m, "badge badge-best")}${m.badge && !/best seller/i.test(m.badge) ? `<span class="badge">${amanTeks(m.badge)}</span>` : ""}${aktif ? "" : '<span class="label-habis">HABIS</span>'}
+          <div class="sub-info">${amanTeks(m.kategori)} · ${hargaRingkasEtalase(m)}</div>
+          ${m.desc ? `<small>${amanTeks(m.desc)}</small>` : ""}</div>
         </div>
         ${chipsVarianEtalase(m)}
       </div>`;
